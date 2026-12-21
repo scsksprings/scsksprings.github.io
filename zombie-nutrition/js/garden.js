@@ -11,7 +11,7 @@ const garden = (() => {
     wide: {lanes:[.108,.39,.672], rows:[.555,.915], step:.146, offset:.089},
     tall: {lanes:[.108,.52], rows:[.39,.656,.922], step:.207, offset:.069}
   }
-  let last = -1, frame, restTimer, active, layout, resized
+  let last = -1, frame, restTimer, active, layout=plots.wide, resized
   const percent = n => (100*n)+'%'
   const spot = i => {
     const {lanes,rows,step,offset}=layout
@@ -24,11 +24,14 @@ const garden = (() => {
     actor.style.left=percent(x)
     actor.style.top=percent(y)
   }
-  function bed(id) {
-    const box=id==='milk'||id==='sesame'
+  function bed(kind) {
     return `<svg class="soil" viewBox="0 0 160 76" aria-hidden="true" stroke-linejoin="round" stroke-width="3">
       <ellipse cx="80" cy="57" rx="77" ry="17" fill="#548a2e" opacity=".42"/>
-      ${box?`<path d="M29 22H131L127 62H33Z" fill="#edaf60" stroke="#855026"/>
+      ${kind==='basket'?`<g stroke="#975323">
+        <path d="M21 34Q80 13 139 34L123 63Q80 71 37 63Z" fill="#e8a049"/>
+        <path d="M27 43Q78 57 133 43M34 53Q80 66 126 53M49 44L56 62M108 44L102 64M79 48V63" stroke="#b3672c" fill="none"/>
+        <path d="M17 30Q78 43 142 30L140 41Q80 54 18 41Z" fill="#ffd679"/>
+      </g>`:kind==='crate'?`<path d="M29 22H131L127 62H33Z" fill="#edaf60" stroke="#855026"/>
         <path d="M30 35H130M31 49H128M42 23V61M116 24V61" stroke="#b57236"/>`:`
       <path d="M4 52C4 28 49 23 85 26Q148 23 156 49Q160 69 83 69Q8 68 4 52" fill="#985336" stroke="#774226"/>
       <path d="M7 49Q14 30 54 28Q119 20 150 44Q146 59 82 58Q14 58 7 49" fill="#c47a43"/>
@@ -86,6 +89,7 @@ const garden = (() => {
   }
   function arrange() {
     resized=false
+    if(!yard.clientWidth||!yard.clientHeight) return
     layout=narrow.matches?plots.tall:plots.wide
     drawLanes()
     Array.from(grid.children).forEach((b,i)=>{

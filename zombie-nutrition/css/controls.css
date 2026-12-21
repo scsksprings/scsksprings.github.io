@@ -33,8 +33,7 @@ body:has(dialog[open]) { overflow:hidden }
   gap:3px; align-items:stretch; justify-content:start; text-align:left; position:relative;
 }
 .outfit.current,.food-entry.current { border-color:#64ad53; background:#f2ffdf }
-.outfit>div:first-child,.food-entry>div:first-child { display:flex; align-items:center; gap:8px; font-weight:900; font-size:18px }
-.outfit .avatar { width:34%; max-width:90px }
+.food-entry>div:first-child { display:flex; align-items:center; gap:8px; font-weight:900; font-size:18px }
 .outfit small,.food-entry small { display:block; font-weight:700; font-size:13px; color:#28714b }
 .outfit .combo { margin:4px 0; font-size:14px; display:flex; gap:4px; flex-wrap:wrap }
 .combo span { background:#f9edd4; color:#87501a; border-radius:8px; padding:4px 6px }
@@ -57,7 +56,6 @@ details a { color:#226247; margin:4px 12px 4px 0; display:inline-block }
   .album,.food-guide { grid-template-columns:1fr }
   .dialog-top { padding:7px 14px }
   .dialog-content { padding:10px 12px 18px }
-  .outfit .avatar { width:64px }
   .outfit,.food-entry { padding:8px 12px }
   .pill,.plain { gap:4px; padding:6px 10px; font-size:14px }
   .pill .ico,.plain .ico { width:17px }
@@ -77,4 +75,30 @@ details a { color:#226247; margin:4px 12px 4px 0; display:inline-block }
   .plain { padding-inline:0 }
   .round,.arrow { min-width:40px; min-height:40px }
   .controls .pill,.controls .plain { min-height:40px }
+}
+
+.garden-map { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.garden-map button {
+  background:#fffef9; border:2px solid var(--edge); border-radius:17px; flex-wrap:wrap;
+  font-weight:850; font-size:clamp(14px,3.8vw,18px); padding:8px 4px; gap:4px;
+}
+.garden-map button:nth-child(4n+2),.garden-map button:nth-child(4n+3) { background:#fff1d0 }
+.garden-map button.current { background:#eafaaf; border-color:#7ebc4e }
+.garden-map span { display:flex; justify-content:center; width:100% }
+.garden-map svg { width:43%; max-width:88px }
+.garden-map small { font-size:.78em; color:#28714b }
+.outfit>button[data-recipe] {
+  display:grid; width:100%; grid-template-columns:32% auto; text-align:left;
+  gap:4px; justify-content:stretch; font-size:clamp(16px,4vw,18px); font-weight:900;
+}
+.outfit .avatar { width:100%; max-width:87px }
+.outfit .combo { grid-column:1/-1 }
+.outfit:has(.try-on) [data-recipe]>span:nth-child(2) { padding-right:46px }
+.try-on {
+  position:absolute; top:12px; right:9px; border-radius:14px; font-size:14px;
+  padding:5px 8px; background:#ffdc70; color:#784317; font-weight:850;
+}
+@media (min-width:621px) and (max-width:690px), (max-width:370px) {
+  .outfit>button[data-recipe] { grid-template-columns:27% auto; font-size:16px }
+  .try-on { top:7px }
 }

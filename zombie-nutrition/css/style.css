@@ -86,7 +86,7 @@ button.ingredient { position:relative; flex-direction:column; gap:2px; font-size
 }
 .pager .arrow { border:none; min-width:39px; min-height:39px; background:#fff6d6; box-shadow:none; color:#8c441a }
 #page small { font-size:.72em; opacity:.87 }
-#prize { display:flex; justify-content:center; min-width:max(35%,250px); padding:0 20px; background:#fff8d3; pointer-events:none }
+#prize { display:flex; justify-content:center; min-width:max(36%,265px); padding:0 20px; background:#fff8d3; pointer-events:none }
 #prize:empty { display:none }
 #prize.winner { background:#ffe55a }
 @media(max-width:950px) {
@@ -115,8 +115,8 @@ button.ingredient { position:relative; flex-direction:column; gap:2px; font-size
   #yard { border-radius:18px; height:clamp(max(358px,88cqw),calc(100svh - 218px - 10cqw),157cqw) }
   .horizon { height:21%; background-size:144% 100% }
   #paths { mask-image:linear-gradient(transparent 20%,#000 25%) }
-  .pager,#prize { font-size:16px; top:1.5%; height:45px; gap:9px; padding:0 2px; border-width:2px }
-  #prize { min-width:218px }
+  .pager,#prize { font-size:16px; top:1.5%; height:45px; gap:5px; padding:0 2px; border-width:2px }
+  #prize { min-width:235px }
   #listen { margin:5px 1% 3px; font-size:16px; gap:8px; min-height:46px; line-height:1.33; border-radius:16px }
   .controls { padding:12px 0 0; justify-content:space-between; gap:0 }
   #resetBtn { margin:0 }
@@ -167,3 +167,13 @@ button.ingredient { position:relative; flex-direction:column; gap:2px; font-size
 @media(min-width:641px) and (max-width:704px) {
   #recipePortrait { display:none }
 }
+#page { gap:.4em; font-weight:900 }
+#page::after { content:""; width:.38em; height:.38em; border:solid currentColor; border-width:0 .12em .12em 0; transform:translateY(-20%) rotate(45deg) }
+#yard[data-garden="4"] { background:linear-gradient(#b4e967 23%,#c6e45c 52%,#ffbe81) }
+#yard[data-garden="5"] { background:linear-gradient(#b4e967 23%,#8edc81 56%,#5bd1b7) }
+#yard[data-garden="6"] { background:linear-gradient(#b4e967 23%,#89cc5b 50%,#6cb168) }
+#yard[data-garden="7"] { background:linear-gradient(#b4e967 23%,#fae571 60%,#ffaa58) }
+#yard[data-garden="4"] .horizon { filter:hue-rotate(-16deg) }
+#yard[data-garden="5"] .horizon { filter:hue-rotate(16deg) }
+#yard[data-garden="6"] .horizon { filter:hue-rotate(23deg) }
+#yard[data-garden="7"] .horizon { filter:hue-rotate(-23deg) }

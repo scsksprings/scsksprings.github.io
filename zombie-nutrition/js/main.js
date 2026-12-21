@@ -13,9 +13,10 @@
   }
   const unlocked = new Set(loadAlbum())
   const tasted = new Set()
-  const names=['向阳菜园','瓜藤小院','彩虹花圃','丰收农庄']
+  // A replay regrows one recipe, while the meal log still counts unique foods.
+  const picked = new Set()
   const pageOf = id => Math.floor(recipes.indexOf(recipeByFood.get(id))/2)
-  const collected = recipe => recipe.items.filter(id=>tasted.has(id))
+  const collected = recipe => recipe.items.filter(id=>picked.has(id))
   const parts = ['face','coat','hat']
   const rewards = {
     doctor:['亮眼睛和圆眼镜','白大褂','博士帽'],
@@ -25,12 +26,20 @@
     fairy:['精灵耳朵','小翅膀','鲜花冠'],
     artist:['彩色脸蛋','彩虹画衣','画家帽'],
     runner:['闪亮的眼睛','飞毛腿和金牌','闪电发带'],
-    chef:['卷卷胡子','厨师服','星星厨师帽']
+    chef:['卷卷胡子','厨师服','星星厨师帽'],
+    bee:['蜂蜜眼镜','条纹衣和蜂翅','小触角'],
+    bunny:['兔子鼻和胡须','月亮斗篷','长兔耳'],
+    dragon:['小龙牙','火焰龙翼','金龙角'],
+    shark:['小鱼鳃','蓝色鱼鳍','鲨鱼头套'],
+    panda:['熊猫眼','毛绒熊猫服','熊猫耳朵'],
+    tiger:['老虎胡须','条纹长尾巴','虎头帽'],
+    robot:['电子眼罩','机械手臂','信号天线'],
+    knight:['银色护面','星星盾牌','红羽头盔']
   }
   const voice = $('voice')
   const grid = $('vegetableGrid')
   const dialog = $('panel')
-  let page = -1, target = recipes[0], wearing, costume
+  let page = -1, target = recipes[0], preview = false
   let muted = false, narration = '', nextTimer, noteTimer, hintTimer, factTimer
   let playback = 0, auto = false, busy = false
   const queue = []
@@ -66,7 +75,9 @@
     if(play) speak(id)
   }
   function showGoal(play=true) {
-    say('点点园里的菜，<b>我去吃！</b>', 'find-'+target.id, play)
+    const kind=foodById.get(target.items[0]).bed
+    const noun=kind==='basket'?'水果':kind==='crate'?'食物':'园里的菜'
+    say('点点'+noun+'，<b>我去尝尝！</b>', 'find-'+target.id, play)
   }
   function announce(recipe) {
     say('我变成<b>'+recipe.name+'啦！</b>','win-'+recipe.id)
@@ -89,12 +100,13 @@
     grid.replaceChildren(...order.map(id=>{
       const button=el('button','veg-card')
       button.dataset.id=id
-      button.innerHTML=garden.bed(id)+'<span class="plant">'+foodIcon(id)+'</span>'+
+      button.innerHTML=garden.bed(foodById.get(id).bed)+'<span class="plant">'+foodIcon(id)+'</span>'+
         '<span class="name">'+icon('check')+foodById.get(id).name+'</span>'
       button.onclick=()=>pick(id)
       return button
     }))
-    $('page').innerHTML=names[page]+' <small>'+(page+1)+'/'+names.length+'</small>'
+    $('page').innerHTML=gardens[page]+' <small>'+(page+1)+'/'+gardens.length+'</small>'
+    $('page').setAttribute('aria-label',gardens[page]+'，选择院子')
     $('yard').dataset.garden=page
     garden.stop(true)
     garden.arrange()
@@ -102,7 +114,7 @@
   function markGrid() {
     for(const button of grid.children) {
       const id=button.dataset.id
-      const done=tasted.has(id)
+      const done=picked.has(id)
       button.classList.toggle('tasted',done)
       button.classList.toggle('queued',!auto&&queue.includes(id))
       button.setAttribute('aria-label',foodById.get(id).name+(done?'，尝过了，听介绍':'，走过去吃'))
@@ -111,16 +123,25 @@
     $('logBtn').setAttribute('aria-label','本餐尝过 '+tasted.size+' 种，查看营养记录')
     $('albumCount').textContent=unlocked.size+'/'+recipes.length
   }
-  function equip(pieces) {
-    costume=pieces
-    wearing=pieces.every(p=>p===pieces[0])?pieces[0]:null
+  // Never inherit pieces from the previous character or the saved album.
+  function dress(tryOn=false) {
+    preview=tryOn
+    const pieces=target.items.map(id=>(tryOn||picked.has(id))?target.id:'base')
     $('body').innerHTML=zombieArt.scene(pieces)
+  }
+  function startRecipe(recipe) {
+    target=recipe
+    const n=pageOf(recipe.items[0])
+    if(n!==page) drawGrid(n)
+    if(collected(recipe).length===3) recipe.items.forEach(id=>picked.delete(id))
+    dress()
+    drawRecipe()
   }
   const plantFor=id=>grid.querySelector('[data-id="'+id+'"]')
   function hint(id) {
     if(auto) cancel()
     if(busy) return
-    if(tasted.has(id)) { say(foodById.get(id).fact,id); return }
+    if(picked.has(id)) { say(foodById.get(id).fact,id); return }
     clearHint()
     const card=plantFor(id)
     card.classList.add('hint')
@@ -135,47 +156,37 @@
     const got=collected(target)
     const complete=got.length===3
     document.querySelector('.stage').classList.toggle('ready',complete)
-    $('recipeLabel').innerHTML=complete?'变身成功！':'<span>变身食谱 · </span>'+got.length+'/3'
+    $('recipeLabel').innerHTML=preview?'试穿中':complete?'变身成功！':'<span>变身食谱 · </span>'+got.length+'/3'
     $('recipeName').textContent=target.name
     $('recipePortrait').innerHTML=zombieArt.portrait(target.id)
     $('ingredients').replaceChildren(...target.items.map(id=>{
       const food=foodById.get(id)
-      const b=el('button','ingredient'+(tasted.has(id)?' tasted':''))
+      const b=el('button','ingredient'+(picked.has(id)?' tasted':''))
       b.innerHTML=picture(id)+'<span>'+food.name+'</span>'
-      b.setAttribute('aria-label',food.name+(tasted.has(id)?'，已尝过，听介绍':'，在园里找一找'))
+      b.setAttribute('aria-label',food.name+(picked.has(id)?'，已尝过，听介绍':'，在园里找一找'))
       b.onclick=()=>hint(id)
       return b
     }))
     markGrid()
   }
-  function chooseRecipe(recipe,wear=false) {
+  function chooseRecipe(recipe) {
     cancel()
-    target=recipe
-    const n=pageOf(recipe.items[0])
-    if(n!==page) drawGrid(n)
-    if(wear || collected(recipe).length===3) {
-      equip(parts.map(()=>recipe.id))
-      announce(recipe)
-      busy=true
-      garden.celebrate(recipe.name,'all',finish)
-    } else showGoal()
-    drawRecipe()
+    startRecipe(recipe)
+    showGoal()
   }
 
   // Tastes are committed only at the end of the bite. A recipe can be
   // interrupted by another one without losing any of its collected pieces.
   function eat(id) {
     const slot=target.items.indexOf(id)
+    picked.add(id)
     tasted.add(id)
     const complete=collected(target).length===3
     if(complete && !unlocked.has(target.id)) {
       unlocked.add(target.id)
       try { localStorage.setItem(storageKey,JSON.stringify([...unlocked])) } catch {}
     }
-    const pieces=costume.slice()
-    pieces[slot]=target.id
-    if(complete) pieces.fill(target.id)
-    equip(pieces)
+    dress()
     drawRecipe()
     if(complete) announce(target)
     else say(foodById.get(id).fact,id)
@@ -198,7 +209,7 @@
   }
   function pick(id) {
     if(auto) cancel()
-    if(tasted.has(id)) {
+    if(picked.has(id)) {
       if(!busy) say(foodById.get(id).fact,id)
       return
     }
@@ -212,7 +223,7 @@
       if(auto) {
         auto=false
         drawAuto()
-        say('八套变身<b>全找到了！</b>','full')
+        say('所有变身<b>全找到了！</b>','full')
       }
       return
     }
@@ -221,10 +232,10 @@
     clearTimeout(factTimer)
     silence()
     const id=queue.shift()
-    if(pageOf(id)!==page) drawGrid(pageOf(id))
-    target=recipeByFood.get(id)
+    const recipe=recipeByFood.get(id)
+    if(target!==recipe||preview) startRecipe(recipe)
     showGoal(false)
-    drawRecipe()
+    markGrid()
     garden.walk(plantFor(id),()=>eat(id))
   }
   function finish() {
@@ -241,20 +252,19 @@
   function reset() {
     cancel()
     tasted.clear()
+    picked.clear()
     clearTimeout(noteTimer)
     $('notice').textContent=''
-    target=recipes[0]
     drawGrid(0)
-    equip(parts.map(()=>'base'))
-    drawRecipe()
+    startRecipe(recipes[0])
     showGoal(false)
   }
   $('feedAllBtn').onclick=()=>{
     if(auto) { cancel(); return }
-    if(tasted.size===foods.length) reset()
+    if(picked.size===foods.length) reset()
     cancel()
     const order=[target,...recipes.filter(r=>r!==target)]
-    queue.push(...order.flatMap(r=>r.items).filter(id=>!tasted.has(id)))
+    queue.push(...order.flatMap(r=>r.items).filter(id=>!picked.has(id)))
     auto=true
     drawAuto()
     nextBite()
@@ -273,10 +283,16 @@
     else speak(narration)
   }
   for(const [name,step] of [['prev',-1],['next',1]]) {
-    $(name+'Page').onclick=()=>chooseRecipe(recipes[2*((page+step+names.length)%names.length)])
+    $(name+'Page').onclick=()=>chooseRecipe(recipes[2*((page+step+gardens.length)%gardens.length)])
     $(name+'Recipe').onclick=()=>chooseRecipe(recipes[(recipes.indexOf(target)+step+recipes.length)%recipes.length])
   }
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) cancel() })
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted) {
+      dialog.close()
+      reset()
+    }
+  })
 
   const sources=`<details><summary>家长阅读 · 营养资料</summary>
     <p>食谱是游戏里的变身线索，不代表一顿饭的推荐搭配或食量。孩子需要多样化的饮食，吃某种食物不会立刻改变智力、视力或外貌。</p>
@@ -289,6 +305,10 @@
     <a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables" target="_blank" rel="noopener">FDA · 常见蔬菜成分</a>
     <a href="https://www.qingdao.gov.cn/lslm/zt/spaq/spjb/scaq/202111/t20211126_3875630.shtml" target="_blank" rel="noopener">青岛市政府 · 瓜类</a>
     <a href="https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202512/t20251202_4316100.html" target="_blank" rel="noopener">北京市卫健委 · 芝麻</a>
+    <a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version" target="_blank" rel="noopener">FDA · 常见水果成分</a>
+    <a href="https://ods.od.nih.gov/factsheets/VitaminC-Consumer/" target="_blank" rel="noopener">NIH · 水果中的维生素 C</a>
+    <a href="https://ods.od.nih.gov/factsheets/Potassium-Consumer/" target="_blank" rel="noopener">NIH · 钾与肌肉</a>
+    <a href="https://medlineplus.gov/ency/article/002467.htm" target="_blank" rel="noopener">MedlinePlus · 蛋白质的来源</a>
   </details>`
   function openBook(title,html) {
     cancel()
@@ -297,31 +317,62 @@
     dialog.showModal()
     dialog.scrollTop=0
   }
+  function gardenMap() {
+    openBook('想去哪座院子？',`<div class="garden-map">${gardens.map((name,i)=>{
+      const pair=recipes.slice(i*2,i*2+2)
+      return `<button data-yard="${i}" aria-label="${name}，${pair.map(r=>r.name).join('和')}" class="${i===page?'current':''}">
+        <span>${pair.map(r=>zombieArt.portrait(r.id)).join('')}</span>
+        ${name}<small>解锁 ${pair.filter(r=>unlocked.has(r.id)).length}/2</small>
+      </button>`
+    }).join('')}</div>`)
+    for(const b of dialog.querySelectorAll('[data-yard]')) b.onclick=()=>{
+      dialog.close()
+      const first=Number(b.dataset.yard)*2
+      const pair=recipes.slice(first,first+2)
+      chooseRecipe(pair.find(r=>collected(r).length<3)||pair[0])
+    }
+  }
   function album() {
     openBook('变身图鉴 · '+unlocked.size+'/'+recipes.length,`
-      <p>选一套装扮，再去菜园点食物。咕噜每吃一样就变一点，集齐三样就能变身！可以换着吃，顺序不限。</p>
-      <div class="album">${recipes.map((r,i)=>`
-        <button data-recipe="${i}" class="outfit ${target===r?'current':''}">
-          <div><span class="avatar">${zombieArt.portrait(r.id)}</span>
-            <span>${r.name}<small>${unlocked.has(r.id)?(wearing===r.id?'已穿上':'已解锁 · 穿上'):'去收集 · '+collected(r).length+'/3'}</small></span>
-          </div>
-          <div class="combo">${r.items.map(id=>`<span class="${tasted.has(id)?'seen':''}">${foodById.get(id).name}</span>`).join('')}</div>
+      <p>点角色去找三样食物，每吃一样就变一点！集齐后可以再玩一次，也可以单独试穿。</p>
+      <div class="album">${recipes.map((r,i)=>{
+        const got=collected(r).length
+        return `<div class="outfit ${target===r?'current':''}">
+          <button data-recipe="${i}">
+            <span class="avatar">${zombieArt.portrait(r.id)}</span>
+            <span>${r.name}<small>${got===3?'再玩一次':(got?'继续收集':'去收集')+' · '+got+'/3'}</small></span>
+            <span class="combo">${r.items.map(id=>`<span class="${picked.has(id)?'seen':''}">${foodById.get(id).name}</span>`).join('')}</span>
+          </button>
+          ${unlocked.has(r.id)?`<button class="try-on" data-preview="${i}" aria-label="试穿${r.name}">试穿</button>`:''}
           <p>${r.fact}</p>
-        </button>`).join('')}</div>
-      <p class="footnote">图鉴保存在当前浏览器。重开一餐会让菜园重新长满食物，保留已解锁的装扮。</p>${sources}`)
+        </div>`
+      }).join('')}</div>
+      <p class="footnote">换角色时只保留该角色的收集进度。重开一餐，咕噜就会变回原样。已解锁的装扮保存在当前浏览器。</p>${sources}`)
     for(const btn of dialog.querySelectorAll('[data-recipe]')) btn.onclick=()=>{
-      const r=recipes[btn.dataset.recipe]
       dialog.close()
-      chooseRecipe(r,unlocked.has(r.id))
+      chooseRecipe(recipes[btn.dataset.recipe])
+    }
+    for(const btn of dialog.querySelectorAll('[data-preview]')) btn.onclick=()=>{
+      dialog.close()
+      target=recipes[btn.dataset.preview]
+      const n=pageOf(target.items[0])
+      if(n!==page) drawGrid(n)
+      dress(true)
+      drawRecipe()
+      announce(target)
+      busy=true
+      garden.celebrate(target.name,'all',finish)
     }
   }
   function guide(onlyTasted) {
-    const entries=onlyTasted?[...tasted].reverse().map(id=>foodById.get(id)):foods
+    const byGarden=[...recipes.slice(page*2),...recipes.slice(0,page*2)]
+    const ids=onlyTasted?[...tasted].reverse():byGarden.flatMap(r=>r.items)
+    const entries=ids.map(id=>foodById.get(id))
     const nutrients=new Set(entries.flatMap(f=>f.nutrients))
     const intro=onlyTasted?entries.length?
       '<p>这一餐里发现了这些营养成分。</p><div class="tags">'+[...nutrients].map(n=>'<span>'+n+'</span>').join('')+'</div>':
       '<p>还没尝过食物，先去菜园点一株吧！</p>':
-      '<p>点食物听讲解。每种食物都能在变身图鉴里找到它的两个伙伴。</p>'
+      '<p>点食物听讲解。最前面六种来自'+gardens[page]+'。</p>'
     openBook(onlyTasted?'本餐记录 · '+tasted.size+' 种':'营养手册',intro+`
       <div class="food-guide">${entries.map(f=>`
         <button class="food-entry" data-food="${f.id}">
@@ -336,6 +387,7 @@
       speak(b.dataset.food)
     }
   }
+  $('page').onclick=gardenMap
   $('albumBtn').onclick=album
   $('showRecipe').onclick=album
   $('logBtn').onclick=()=>guide(true)

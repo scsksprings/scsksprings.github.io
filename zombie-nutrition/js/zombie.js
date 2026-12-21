@@ -8,7 +8,37 @@ const zombieArt = (() => {
   const sprout=path('M157 62Q125 72 119 32Q151 30 157 55Q151 19 197 18Q196 54 164 57L165 70Z','#97d844','#306646')+
     path('M133 44L156 59L180 33','none','#529c37',4)
   const glasses=(stroke,w)=>[117,201].map(x=>circle(x,143,39,'#ddffff20',stroke,w)).join('')+path('M156 142Q159 139 162 142M77 135L62 131M240 135L260 130','none',stroke,w)
+  const mirror=drawing=>drawing+`<g transform="translate(320 0) scale(-1 1)">${drawing}</g>`
+  const ivory='#fff9e8',teal='#30d8e1',steel='#91aace',fur='#ffab39'
+  const hood=color=>path('M57 151C30 78 75 32 159 32C241 32 285 74 263 153L244 159Q241 90 159 91Q82 90 76 160Z',color)
+  const whiskers=mirror(path('M81 170L33 160M78 179L38 187','none',ink,5))
+  const bolt=path('M171 33L135 68H155L147 91L186 54H165Z',gold)
+  const moon=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${path('M5-22A23 23 0 1 0 23 10Q-6 14 5-22Z',gold,'#915028',3)}</g>`
   const hats={
+    bee:mirror(path('M125 63Q114 19 75 22','none',ink,10)+circle(73,22,16,gold)+circle(68,17,5,ivory,'none'))+
+      path('M57 113Q69 40 155 40Q243 40 261 113Q146 67 57 113Z',gold)+
+      path('M101 87L112 47L131 43L124 86M193 87L185 42L204 46L217 94',ink)+star(158,70,1.08),
+    bunny:mirror(path('M104 77C43-11 128-27 139 63Z',ivory)+path('M112 62Q80 1 112 22Q123 33 125 65Z',pink,'none'))+
+      path('M67 108Q83 48 159 52Q243 48 253 108Q155 74 67 108Z',ivory)+moon(162,71,1.07),
+    dragon:mirror(path('M68 112Q24 113 21 61L81 84Z',red)+path('M87 84Q46 67 69 10Q82 43 119 51Z',gold))+
+      path('M109 64L126 25L150 46L166 6L190 46L216 30L214 71Z','#f15826')+hood('#f36148')+
+      mirror(path('M89 79L118 66L109 88Z',gold))+path('M137 56L158 40L182 55L160 76Z',gold),
+    shark:path('M113 46Q146 4 213 6Q185 26 191 54Z','#3286c4')+hood('#54b7e5')+
+      mirror(path('M71 119L90 120L91 95L111 109L120 90L142 105L155 84Q83 82 71 119Z',ivory)+circle(104,65,10,ink)+circle(101,62,3,'white','none'))+
+      path('M153 71L149 65M167 71L171 65','none',ink,5),
+    panda:mirror(circle(70,54,40,ink)+circle(70,54,24,'#614d63','none'))+hood(ivory)+
+      path('M133 61Q159 81 184 60Q163 93 133 61Z',ink)+
+      path('M228 71Q198 44 234 28L239 55L263 48Q264 74 228 71Z','#74c361'),
+    tiger:mirror(circle(75,54,38,fur)+circle(75,53,21,'#ffdfac'))+hood(fur)+
+      path('M128 47H190M139 65H181M132 83H189M160 46V82','none',ink,8)+mirror(path('M70 76L114 87L63 98Z',ink)),
+    robot:path('M159 18V59','none',ink,10)+circle(159,17,13,red)+
+      path('M44 136V73L86 38H233L276 73V138L244 121L228 92H91L73 125Z',steel)+
+      path('M94 48H226L213 84H108Z',navy)+path('M127 62V72M160 62V72M193 62V72','none',teal,12)+
+      mirror(path('M28 105H68V160H28Z',gold)+circle(47,134,10,teal)),
+    knight:path('M134 54Q130-18 229 11L203 37Q173 16 165 56Z','#f74f51')+
+      path('M56 125Q49 45 159 37Q275 45 264 125L239 127Q197 78 80 125Z',steel)+
+      path('M158 39V78M86 79Q103 59 133 54','none',ivory,8)+
+      path('M49 93Q157 61 270 93L263 113Q158 87 57 113Z',navy)+star(160,78,1.44),
     base:sprout+path('M120 81Q139 70 153 78M166 75Q175 65 188 73','none','#509b80'),
     doctor:path('M82 53V95Q154 69 232 96V49Z','#263157')+
       path('M28 43L159 5L290 43L158 83Z',navy)+path('M48 43L160 13L251 40','none','#7089cc',6)+
@@ -43,6 +73,17 @@ const zombieArt = (() => {
       path('M68 86Q163 61 245 87L244 110Q130 91 71 112Z','#fff5d9')+star(159,88,.8)
   }
   const extras={
+    bee:glasses('#a35a21',9)+glasses('#ffe36a',4)+mirror(path('M94 127L107 117','none','white',5)),
+    bunny:whiskers+path('M147 160Q161 151 173 160L160 174Z',pink)+path('M151 180H168V193H151ZM160 181V192',ivory,ink,2.6),
+    dragon:path('M128 176L137 202L149 180M172 180L183 202L191 176',ivory)+
+      mirror(path('M65 158L90 172L67 179L53 171Z',red)+path('M81 183L99 179L92 194Z',gold)),
+    shark:mirror(path('M63 152L70 169M75 159L81 174M89 169L94 178','none','#345f8e',5))+
+      path('M134 177L144 191L151 180L160 194L169 180L178 191L188 177Z',ivory,ink,2.8),
+    panda:mirror(path('M83 112C38 151 75 219 129 179Q79 180 83 112Z',ink))+path('M145 161Q160 155 174 161L160 175Z',ink),
+    tiger:whiskers+mirror(path('M66 142L91 163L61 157ZM83 184L108 177L98 194Z','#a95020')),
+    robot:path('M58 107H262L255 162L220 176H100L66 163Z','#31769d66',navy,9)+
+      path('M69 116H251L244 155L218 167H100L76 156Z','none',teal,6)+path('M99 123L86 143M190 124L179 143','none',ivory,5),
+    knight:mirror(path('M44 111L73 100L80 154L107 181L94 205L51 170Z',steel)+circle(62,124,9,gold)+path('M61 152L82 178','none',ivory,6)),
     doctor:glasses('#2c3441',7)+path('M91 131L104 119M214 121L226 136','none','white',5),
     scout:path('M219 163L238 207L254 203L234 160Z','#ae7451')+circle(201,143,36,'#fffae122','#885532',8)+circle(201,143,32,'#ffffff1a',gold),
     diver:path('M71 103Q146 91 245 101Q265 162 234 177C209 192 179 178 159 169Q122 190 85 175Q54 161 71 103Z','#6bd7ff38',ink,13)+
@@ -53,8 +94,18 @@ const zombieArt = (() => {
     chef:path('M161 175Q147 158 136 170Q124 182 114 166Q112 194 158 183Q200 195 205 167Q192 182 184 172Q175 161 161 175Z','#684531'),
     fairy:star(233,166,.55)+star(84,165,.43)
   }
-  const coats={base:'#fa9d42',doctor:'#fcfcfb',fairy:'#7cc44f',runner:'#e9543f',diver:'#19aeb4',artist:'#a789e8',chef:'#fff6e8',space:'#e6f4ff',scout:'#dfa35d'}
+  const coats={base:'#fa9d42',doctor:'#fcfcfb',fairy:'#7cc44f',runner:'#e9543f',diver:'#19aeb4',artist:'#a789e8',chef:'#fff6e8',space:'#e6f4ff',scout:'#dfa35d',
+    bee:gold,bunny:'#e9dbff',dragon:'#fd673d',shark:'#51aee5',panda:ink,tiger:fur,robot:'#5784c0',knight:steel}
   const accessories={
+    bee:path('M95 236H228V256H95ZM89 274H233V290H89Z',ink),
+    bunny:path('M107 219L159 266L218 219Z','#995ed3')+moon(159,241,1.2),
+    dragon:path('M129 219H192L204 286H117Z',gold)+path('M133 244H192M127 265H197','none','#ce632c',6),
+    shark:path('M122 217Q160 252 195 217L214 284H108Z',ivory)+star(160,244,1.15),
+    panda:circle(161,268,40,ivory)+path('M127 214Q161 263 193 214Z','#80c434')+circle(160,237,10,gold),
+    tiger:path('M96 220L130 245L90 241M227 220L189 245L230 241M105 260L138 272L100 282M221 260L189 275L224 281',ink)+
+      '<g transform="translate(0 190)">'+bolt+'</g>',
+    robot:path('M122 222H201L193 278H128Z',steel)+circle(162,251,25,navy)+circle(162,251,14,teal),
+    knight:path('M110 223L160 263L211 223Z','#f74f51')+star(160,239,1.1),
     doctor:path('M122 211L132 239L146 240L164 277L185 236L196 236L201 209','#cfeaf8')+
       path('M141 223L156 237L148 264L162 277L174 263L164 238L177 223Z',red)+path('M190 243H214V262H190Z','#fff'),
     runner:path('M127 214L160 253L192 214','none','#334885',13)+circle(160,257,20,gold,'#90542e')+star(160,256,.68),
@@ -65,7 +116,8 @@ const zombieArt = (() => {
     fairy:path('M112 220Q133 264 162 229Q192 267 212 215Z','#98df66')+star(162,239),
     scout:path('M103 218L160 267L221 218Z',red)+star(160,241,.85)
   }
-  const irises={doctor:'#338bc3',scout:'#d78335',space:'#646fe2',diver:'#1aa6a6',fairy:'#6dae4d',artist:'#b158cb',runner:'#e35737',chef:'#975b48'}
+  const irises={doctor:'#338bc3',scout:'#d78335',space:'#646fe2',diver:'#1aa6a6',fairy:'#6dae4d',artist:'#b158cb',runner:'#e35737',chef:'#975b48',
+    bee:'#e78a29',bunny:'#c473c6',dragon:'#ed552c',shark:'#175dcb',panda:'#875740',tiger:'#df8024',robot:teal,knight:'#934cab'}
   function head(hat,face=hat){
     const eyes=[117,201].map((x,i)=>`<g class="blink">
       ${circle(x,142,i?31:33,'#fffff6')}
@@ -92,7 +144,17 @@ const zombieArt = (() => {
       <g class="headdress">${hats[hat]}</g>${extras[face]||""}
     </g>`
   }
-  const boots={base:'#835334',doctor:'#33578a',scout:'#86422f',artist:'#9147ad',chef:'#db4d3b',fairy:'#519940',diver:gold,runner:'#ff5235',space:'#5682bd'}
+  const boots={base:'#835334',doctor:'#33578a',scout:'#86422f',artist:'#9147ad',chef:'#db4d3b',fairy:'#519940',diver:gold,runner:'#ff5235',space:'#5682bd',
+    bee:ink,bunny:'#9c65d1',dragon:'#be3e2f',shark:'#2166b7',panda:ink,tiger:'#693d23',robot:navy,knight:navy}
+  const back={
+    bee:mirror(path('M107 243C40 104-43 223 78 252C17 234 16 310 94 268Z','#ddffff','#34859e',5)+path('M74 230L41 199','none','white',11)),
+    bunny:path('M107 215Q112 271 28 314L77 299L70 327L205 287L180 198Z','#a16cd1')+star(76,282,.82),
+    dragon:mirror(path('M102 250L19 157L11 274L41 253L65 282L82 260L103 289Z','#e34d37')+path('M17 251L26 193L84 246L66 269L42 242Z',gold)),
+    shark:mirror(path('M113 220Q37 191 21 274Q61 248 102 294Z','#408cd4')),
+    tiger:path('M108 276C49 321 26 263 33 225','none',ink,38)+path('M108 276C49 321 26 263 33 225','none',fur,29)+path('M15 243L47 239M22 275L51 261M55 302L66 272','none',ink,11),
+    robot:mirror(path('M41 206H97V300H41L23 270V228Z',navy)+path('M30 237H45V271H30Z',teal)),
+    knight:path('M82 208H232L281 314L162 292L53 318Z','#c93951')
+  }
 
   function leg(role,near){
     // Separate hip and knee pivots keep the planted foot low during a stride.
@@ -119,6 +181,8 @@ const zombieArt = (() => {
           ${role==='base'?'':path('M-30 57H13V70H-31Z',boots[role])}
           ${path('M-27 68Q-43 73-37 95Q-34 108-18 104Q-8 113 2 103Q20 104 20 86Q20 65-2 70Z',role==='space'?'#fff':'#a1eab9')}
           ${path('M-18 103V94M2 101V93','none','#477868',3)}
+          ${role==='robot'?path('M-37 28H17V89L6 107H-32L-43 96Z',steel)+circle(-13,61,17,teal)+path('M-27 86V104M-9 86V104M6 86V101'):''}
+          ${role==='knight'&&near?path('M-77 20L-24 4L25 20Q23 87-24 102Q-73 85-77 20Z',gold)+path('M-64 28L-24 16L13 28Q9 72-24 89Q-58 73-64 28Z',navy)+star(-24,49,1.45):''}
         </g>
       </g>
     </g>`
@@ -129,6 +193,7 @@ const zombieArt = (() => {
       ${leg(role,false)}${leg(role,true)}
       <g class="torso">
         ${wings}
+        ${back[role]||''}
         ${role==='space'?path('M42 198H129V301H42Z','#82acc8')+path('M42 229H86V269H42Z',red):''}
         ${arm(role,false)}
         ${path('M81 286Q82 202 118 190H211Q244 216 235 289Q164 314 81 286Z',coats[role])}

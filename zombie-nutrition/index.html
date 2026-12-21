@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8df">
   <title>僵尸的健康餐 · 咕噜的变身菜园</title>
-  <link rel="stylesheet" href="css/style.css?v=3">
-  <link rel="stylesheet" href="css/zombie.css?v=3">
-  <link rel="stylesheet" href="css/animations.css?v=3">
-  <link rel="stylesheet" href="css/controls.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/zombie.css?v=4">
+  <link rel="stylesheet" href="css/animations.css?v=4">
+  <link rel="stylesheet" href="css/controls.css?v=4">
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -27,7 +27,7 @@
   <main>
     <header>
       <h1><span id="logo" aria-hidden="true"></span>僵尸的健康餐</h1>
-      <button class="pill golden" id="albumBtn"><svg class="ico"><use href="#book"/></svg>变身图鉴<span id="albumCount">0/8</span></button>
+      <button class="pill golden" id="albumBtn"><svg class="ico"><use href="#book"/></svg>变身图鉴<span id="albumCount">0/16</span></button>
       <button class="round" id="muteBtn" aria-label="关闭声音"></button>
     </header>
     <section class="stage" aria-label="咕噜的变身菜园">
@@ -47,7 +47,7 @@
         <div id="paths" aria-hidden="true"></div>
         <div class="pager">
           <button id="prevPage" class="round arrow" aria-label="上一个院子"><svg class="ico back"><use href="#right"/></svg></button>
-          <span id="page" aria-live="polite"></span>
+          <button id="page" aria-live="polite" aria-haspopup="dialog"></button>
           <button id="nextPage" class="round arrow" aria-label="下一个院子"><svg class="ico"><use href="#right"/></svg></button>
         </div>
         <div id="vegetableGrid" role="group" aria-label="点一株，咕噜就会走过去吃"></div>
@@ -65,7 +65,7 @@
     </section>
     <div class="controls">
       <button id="guideBtn" class="plain"><svg class="ico"><use href="#book"/></svg>营养手册</button>
-      <button id="logBtn" class="log">尝过 <span id="count">0/24</span><svg class="ico"><use href="#right"/></svg></button>
+      <button id="logBtn" class="log">尝过 <span id="count">0/48</span><svg class="ico"><use href="#right"/></svg></button>
       <button id="resetBtn" class="pill"><svg class="ico"><use href="#restart"/></svg>重开一餐</button>
       <button id="feedAllBtn" class="pill green"></button>
     </div>
@@ -79,10 +79,10 @@
     <div class="dialog-content" id="dialogContent"></div>
   </dialog>
   <audio id="voice" preload="none"></audio>
-  <script src="js/vegetables.js?v=3"></script>
-  <script src="js/food-art.js?v=3"></script>
-  <script src="js/zombie.js?v=3"></script>
-  <script src="js/garden.js?v=3"></script>
-  <script src="js/main.js?v=3"></script>
+  <script src="js/vegetables.js?v=4"></script>
+  <script src="js/food-art.js?v=4"></script>
+  <script src="js/zombie.js?v=4"></script>
+  <script src="js/garden.js?v=4"></script>
+  <script src="js/main.js?v=4"></script>
 </body>
 </html>

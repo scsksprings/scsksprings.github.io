@@ -1,63 +1,40 @@
-/* Flying Vegetable Animation */
-.flying-veg {
-    position: fixed;
-    z-index: 1000;
-    pointer-events: none;
-    transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+.flying-veg { position:fixed; top:0; left:0; width:72px; height:72px; pointer-events:none; z-index:8 }
+#sparkles i {
+  position:absolute; width:12px; height:19px; background:var(--color); border-radius:4px;
+  animation:confetti .98s ease-out both;
 }
-
-/* Buff Text Float Animation */
-.buff-text {
-    position: absolute;
-    color: #FF5722;
-    font-weight: bold;
-    font-size: 1.5rem;
-    text-shadow: 2px 2px 0 #FFF;
-    pointer-events: none;
-    animation: floatUp 2s forwards;
-    white-space: nowrap;
-    left: 50%;
-    transform: translateX(-50%);
-    top: 50%;
-    z-index: 20;
+#sparkles i:nth-child(odd) { width:25px; height:25px; clip-path:polygon(50% 0,61% 35%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 35%) }
+.character .blink,.character .z-mouth,.character .spoon,.character .head { transform-box:fill-box; transform-origin:center }
+@keyframes confetti {
+  from { transform:translate(0,0) rotate(0) scale(.5) }
+  60% { opacity:1 }
+  to { transform:translate(var(--x),var(--y)) rotate(290deg) scale(1.2); opacity:0 }
 }
-
-@keyframes floatUp {
-    0% {
-        opacity: 0;
-        transform: translate(-50%, 0) scale(0.5);
-    }
-    20% {
-        opacity: 1;
-        transform: translate(-50%, -20px) scale(1.2);
-    }
-    80% {
-        opacity: 1;
-        transform: translate(-50%, -80px) scale(1);
-    }
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -100px) scale(0.8);
-    }
+@media(prefers-reduced-motion:no-preference) {
+  button { transition:background .18s,transform .16s,box-shadow .15s }
+  button:enabled:active { transform:translateY(2px) scale(.98) }
+  .character .blink { animation:blink 4.4s infinite }
+  .character .head { animation:tilt 4s infinite ease-in-out alternate; transform-origin:center bottom }
+  .character .spoon { animation:wave 2s ease-in-out alternate infinite; transform-origin:center bottom }
+  .eating .z-mouth { animation:chew .16s ease-in-out alternate 4 }
+  .eating .head { animation:nod .58s ease-in-out }
+  .transforming>svg { transform-origin:50% 90%; animation:change .66s ease-out }
+  .playing .ico { animation:beat .55s infinite alternate }
+  .hint { animation:hint .45s 4 alternate }
+  @keyframes blink { 0%,92%,96%,100% { transform:scaleY(1) } 94% { transform:scaleY(.07) } }
+  @keyframes tilt { from { transform:rotate(-2deg) } to { transform:rotate(2deg) } }
+  @keyframes wave { to { transform:rotate(7deg) } }
+  @keyframes chew { from { transform:scaleY(1.55) } to { transform:scaleY(.25) } }
+  @keyframes nod { 40% { transform:translateY(7px) rotate(5deg) } }
+  @keyframes change { 0% { transform:scale(.63) } 48% { transform:scale(1.09) rotate(-4deg) } 77% { transform:scale(.95) rotate(3deg) } }
+  @keyframes beat { to { transform:scale(1.11); box-shadow:0 0 0 4px #ffda6685 } }
+  @keyframes hint { to { transform:translateY(-5px); box-shadow:0 0 0 5px #ffb535 } }
 }
-
-/* General Animations */
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
+@media(hover:hover) {
+  .veg-card:hover { transform:translateY(-3px); border-color:#90b853; box-shadow:0 6px #a1bc66 }
+  .round:hover,.pill:hover, .ingredient:hover,.food-entry:hover,.outfit:hover { transform:translateY(-2px); filter:brightness(1.03) }
 }
-
-.shake {
-    animation: shake 0.5s;
-}
-
-@keyframes popIn {
-    0% { transform: scale(0); opacity: 0; }
-    80% { transform: scale(1.1); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
-}
-
-.pop-in {
-    animation: popIn 0.4s ease-out forwards;
+@media(prefers-reduced-motion:reduce) {
+  .hint { outline:4px solid #ffb535 }
+  #sparkles { display:none }
 }

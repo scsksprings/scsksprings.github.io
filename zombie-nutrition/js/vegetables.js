@@ -1,236 +1,42 @@
-const vegetables = [
-    {
-        id: 'spinach',
-        name: '菠菜',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <path d="M50 15 Q80 5 90 30 T80 70 Q50 90 20 70 T10 30 Q20 5 50 15 Z" fill="#4CAF50" stroke="#2E7D32" stroke-width="3"/>
-                <path d="M50 15 Q50 40 50 85" stroke="#388E3C" stroke-width="3" fill="none"/>
-                <g class="veg-face">
-                    <circle cx="35" cy="45" r="5" fill="white"/>
-                    <circle cx="35" cy="45" r="2" fill="black"/>
-                    <circle cx="65" cy="45" r="5" fill="white"/>
-                    <circle cx="65" cy="45" r="2" fill="black"/>
-                    <path d="M40 60 Q50 65 60 60" stroke="#2E7D32" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '补血圣品',
-        nutrition: ['铁', '叶酸', '维生素K', '维生素C'],
-        effects: ['促进造血', '预防贫血', '增强免疫力'],
-        zombieEffect: 'face-color',
-        buffText: '+造血能力 UP!',
-        color: '#4CAF50',
-        description: '大力水手最爱的食物，含有丰富的铁质。'
-    },
-    {
-        id: 'carrot',
-        name: '胡萝卜',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <path d="M30 10 L40 30 L20 20 Z" fill="#2E7D32"/>
-                <path d="M50 10 L60 30 L80 20 Z" fill="#2E7D32"/>
-                <path d="M40 10 L50 30 L60 5 Z" fill="#388E3C"/>
-                <path d="M25 25 Q50 20 75 25 L55 95 Q50 100 45 95 Z" fill="#FF9800" stroke="#E65100" stroke-width="3"/>
-                <g class="veg-face">
-                    <circle cx="40" cy="45" r="6" fill="white"/>
-                    <circle cx="40" cy="45" r="2.5" fill="black"/>
-                    <circle cx="60" cy="45" r="6" fill="white"/>
-                    <circle cx="60" cy="45" r="2.5" fill="black"/>
-                    <path d="M45 60 Q50 65 55 60" stroke="#E65100" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '明眸护卫',
-        nutrition: ['β-胡萝卜素', '维生素A', '膳食纤维'],
-        effects: ['保护视力', '增强夜视能力', '维护皮肤健康'],
-        zombieEffect: 'eyes',
-        buffText: '+夜视能力 UP!',
-        color: '#FF9800',
-        description: '富含胡萝卜素，对眼睛非常好。'
-    },
-    {
-        id: 'broccoli',
-        name: '西兰花',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <path d="M45 60 L40 90 L60 90 L55 60 Z" fill="#8BC34A" stroke="#558B2F" stroke-width="3"/>
-                <circle cx="30" cy="40" r="15" fill="#43A047"/>
-                <circle cx="70" cy="40" r="15" fill="#43A047"/>
-                <circle cx="50" cy="30" r="20" fill="#4CAF50"/>
-                <circle cx="20" cy="55" r="12" fill="#43A047"/>
-                <circle cx="80" cy="55" r="12" fill="#43A047"/>
-                <g class="veg-face">
-                    <circle cx="40" cy="35" r="5" fill="white"/>
-                    <circle cx="40" cy="35" r="2" fill="black"/>
-                    <circle cx="60" cy="35" r="5" fill="white"/>
-                    <circle cx="60" cy="35" r="2" fill="black"/>
-                    <path d="M45 45 Q50 50 55 45" stroke="black" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '肌肉引擎',
-        nutrition: ['蛋白质', '维生素C', '维生素K', '叶酸'],
-        effects: ['促进肌肉生长', '抗氧化', '增强体质'],
-        zombieEffect: 'muscles',
-        buffText: '+力量 UP!',
-        color: '#8BC34A',
-        description: '蔬菜皇冠，增肌减脂必备。'
-    },
-    {
-        id: 'milk',
-        name: '牛奶',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <path d="M30 30 L70 30 L75 90 L25 90 Z" fill="#E3F2FD" stroke="#1976D2" stroke-width="3"/>
-                <path d="M30 30 L40 10 L60 10 L70 30 Z" fill="#BBDEFB" stroke="#1976D2" stroke-width="3"/>
-                <rect x="35" y="50" width="30" height="20" fill="#1976D2" rx="2"/>
-                <text x="50" y="65" font-size="12" fill="white" text-anchor="middle">MILK</text>
-                <g class="veg-face">
-                    <circle cx="40" cy="40" r="4" fill="black"/>
-                    <circle cx="39" cy="39" r="1" fill="white"/>
-                    <circle cx="60" cy="40" r="4" fill="black"/>
-                    <circle cx="59" cy="39" r="1" fill="white"/>
-                    <path d="M45 80 Q50 85 55 80" stroke="#1976D2" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '骨骼强化剂',
-        nutrition: ['钙', '蛋白质', '维生素D'],
-        effects: ['强健骨骼', '促进生长', '预防骨质疏松'],
-        zombieEffect: 'bones',
-        buffText: '+骨密度 UP!',
-        color: '#E3F2FD',
-        description: '白色血液，补钙首选。'
-    },
-    {
-        id: 'sesame',
-        name: '黑芝麻',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <ellipse cx="50" cy="50" rx="30" ry="40" fill="#212121" stroke="#424242" stroke-width="2"/>
-                <g class="veg-face">
-                    <circle cx="40" cy="40" r="6" fill="white"/>
-                    <circle cx="40" cy="40" r="2.5" fill="black"/>
-                    <circle cx="60" cy="40" r="6" fill="white"/>
-                    <circle cx="60" cy="40" r="2.5" fill="black"/>
-                    <path d="M45 60 Q50 55 55 60" stroke="white" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '生发神器',
-        nutrition: ['维生素E', '锌', '铁', '不饱和脂肪酸'],
-        effects: ['滋养头发', '抗衰老', '补肾益精'],
-        zombieEffect: 'hair',
-        buffText: '+发量 UP!',
-        color: '#212121',
-        description: '乌黑亮丽的秘密。'
-    },
-    {
-        id: 'tomato',
-        name: '番茄',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <circle cx="50" cy="55" r="35" fill="#F44336" stroke="#B71C1C" stroke-width="3"/>
-                <path d="M50 20 L35 30 L45 35 L50 55 L55 35 L65 30 Z" fill="#4CAF50" stroke="#1B5E20" stroke-width="2"/>
-                <g class="veg-face">
-                    <circle cx="35" cy="50" r="7" fill="white"/>
-                    <circle cx="35" cy="50" r="3" fill="black"/>
-                    <circle cx="65" cy="50" r="7" fill="white"/>
-                    <circle cx="65" cy="50" r="3" fill="black"/>
-                    <path d="M40 70 Q50 75 60 70" stroke="#B71C1C" stroke-width="2" fill="none"/>
-                    <circle cx="30" cy="65" r="5" fill="#FFCDD2" opacity="0.6"/>
-                    <circle cx="70" cy="65" r="5" fill="#FFCDD2" opacity="0.6"/>
-                </g>
-               </svg>`,
-        label: '美颜果实',
-        nutrition: ['番茄红素', '维生素C', '钾'],
-        effects: ['抗氧化', '美白肌肤', '保护心血管'],
-        zombieEffect: 'skin',
-        buffText: '+颜值 UP!',
-        color: '#F44336',
-        description: '酸甜可口，美容养颜。'
-    },
-    {
-        id: 'cabbage',
-        name: '卷心菜',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <circle cx="50" cy="50" r="40" fill="#C8E6C9" stroke="#388E3C" stroke-width="3"/>
-                <path d="M20 50 Q50 20 80 50" stroke="#4CAF50" stroke-width="2" fill="none"/>
-                <path d="M20 50 Q50 80 80 50" stroke="#4CAF50" stroke-width="2" fill="none"/>
-                <path d="M30 40 Q50 70 70 40" stroke="#4CAF50" stroke-width="2" fill="none"/>
-                <g class="veg-face">
-                    <circle cx="40" cy="45" r="5" fill="white"/>
-                    <circle cx="40" cy="45" r="2" fill="black"/>
-                    <circle cx="60" cy="45" r="5" fill="white"/>
-                    <circle cx="60" cy="45" r="2" fill="black"/>
-                    <path d="M45 60 Q50 65 55 60" stroke="#2E7D32" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '天然胃菜',
-        nutrition: ['维生素U', '膳食纤维', '钾'],
-        effects: ['养胃护胃', '助消化', '调节血压'],
-        zombieEffect: 'tummy',
-        buffText: '+消化力 UP!',
-        color: '#C8E6C9',
-        description: '富含维生素U，对胃部健康有很大帮助。'
-    },
-    {
-        id: 'cucumber',
-        name: '黄瓜',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <rect x="25" y="15" width="50" height="70" rx="15" fill="#8BC34A" stroke="#33691E" stroke-width="3"/>
-                <circle cx="35" cy="25" r="2" fill="#558B2F"/>
-                <circle cx="65" cy="30" r="2" fill="#558B2F"/>
-                <circle cx="30" cy="70" r="2" fill="#558B2F"/>
-                <circle cx="60" cy="75" r="2" fill="#558B2F"/>
-                <g class="veg-face">
-                    <circle cx="40" cy="45" r="5" fill="white"/>
-                    <circle cx="40" cy="45" r="2" fill="black"/>
-                    <circle cx="60" cy="45" r="5" fill="white"/>
-                    <circle cx="60" cy="45" r="2" fill="black"/>
-                    <path d="M45 60 Q50 55 55 60" stroke="#33691E" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '补水神器',
-        nutrition: ['水分', '维生素C', '丙醇二酸'],
-        effects: ['清热解毒', '减肥', '美容补水'],
-        zombieEffect: 'skin',
-        buffText: '+水润度 UP!',
-        color: '#8BC34A',
-        description: '含水量高达96%，是夏季补水的最佳选择。'
-    },
-    {
-        id: 'eggplant',
-        name: '茄子',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <path d="M30 30 Q50 10 70 30 Q85 50 75 80 Q50 95 25 80 Q15 50 30 30" fill="#7B1FA2" stroke="#4A148C" stroke-width="3"/>
-                <path d="M25 25 L35 15 L50 10 L65 15 L75 25 L50 35 Z" fill="#4CAF50" stroke="#1B5E20" stroke-width="2"/>
-                <g class="veg-face">
-                    <circle cx="40" cy="45" r="5" fill="white"/>
-                    <circle cx="40" cy="45" r="2" fill="black"/>
-                    <circle cx="60" cy="45" r="5" fill="white"/>
-                    <circle cx="60" cy="45" r="2" fill="black"/>
-                    <path d="M45 60 Q50 65 55 60" stroke="white" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '紫色奇迹',
-        nutrition: ['花青素', '维生素P', '维生素E'],
-        effects: ['抗衰老', '保护血管', '降低胆固醇'],
-        zombieEffect: 'face-color',
-        buffText: '+气色 UP!',
-        color: '#7B1FA2',
-        description: '皮中的花青素是天然的抗氧化剂。'
-    },
-    {
-        id: 'wintermelon',
-        name: '冬瓜',
-        icon: `<svg viewBox="0 0 100 100" class="veg-svg">
-                <ellipse cx="50" cy="50" rx="35" ry="45" fill="#E0F7FA" stroke="#006064" stroke-width="3"/>
-                <path d="M30 20 Q50 15 70 20" stroke="#80DEEA" stroke-width="2" fill="none"/>
-                <g class="veg-face">
-                    <circle cx="40" cy="45" r="5" fill="white"/>
-                    <circle cx="40" cy="45" r="2" fill="black"/>
-                    <circle cx="60" cy="45" r="5" fill="white"/>
-                    <circle cx="60" cy="45" r="2" fill="black"/>
-                    <path d="M45 60 Q50 65 55 60" stroke="#006064" stroke-width="2" fill="none"/>
-                </g>
-               </svg>`,
-        label: '消肿利器',
-        nutrition: ['丙醇二酸', '钾', '维生素C'],
-        effects: ['利尿消肿', '清热解暑', '减肥降脂'],
-        zombieEffect: 'tummy',
-        buffText: '+轻盈度 UP!',
-        color: '#E0F7FA',
-        description: '不含脂肪，热量极低，减肥人士的理想食材。'
-    }
-];
+// 共用一份食材表，食物篮、语音和变身图鉴使用相同的 id。
+const foods = [
+  ['broccoli', '西兰花', '胆碱、维生素C', '西兰花里有胆碱，大脑需要它。'],
+  ['carrot', '胡萝卜', '胡萝卜素、膳食纤维', '胡萝卜的橙色来自胡萝卜素。'],
+  ['tomato', '番茄', '维生素C、钾', '酸酸甜甜的番茄里有维生素C。'],
+  ['potato', '土豆', '淀粉、胆碱、钾', '土豆里有淀粉，能给身体提供能量。'],
+  ['cucumber', '黄瓜', '水分、钾', '咔嚓！脆脆的黄瓜里有好多水分。'],
+  ['pumpkin', '南瓜', '胡萝卜素、膳食纤维', '南瓜的橙色，来自天然的色素。'],
+  ['pepper', '红甜椒', '维生素C、膳食纤维', '红甜椒不辣，还含有维生素C。'],
+  ['cauliflower', '菜花', '胆碱、膳食纤维', '白白的菜花，和西兰花一样，也有胆碱。'],
+  ['wintermelon', '冬瓜', '水分、钾', '冬瓜的瓜肉里藏着好多水分。'],
+  ['spinach', '菠菜', '叶酸、铁、胡萝卜素', '菠菜的绿叶里也有胡萝卜素。'],
+  ['pea', '豌豆', '蛋白质、膳食纤维、维生素C', '圆圆的小豌豆里有植物蛋白。'],
+  ['loofah', '丝瓜', '水分、膳食纤维', '丝瓜水分多，煮熟了软软的。'],
+
+  ['eggplant', '茄子', '花青素、膳食纤维', '茄子皮的紫色，来自花青素。'],
+  ['corn', '玉米', '淀粉、膳食纤维', '玉米是谷物，玉米粒里有淀粉。'],
+  ['cabbage', '卷心菜', '膳食纤维、维生素C', '卷心菜一层又一层，叶子里有膳食纤维。'],
+  ['milk', '牛奶', '钙、蛋白质', '骨头和牙齿都需要牛奶里的钙。'],
+  ['purpleYam', '紫薯', '花青素、淀粉', '紫薯切开也是紫色的，里面有花青素。'],
+  ['asparagus', '芦笋', '叶酸、膳食纤维', '芦笋像一支小铅笔，里面有叶酸。'],
+  ['edamame', '毛豆', '蛋白质、膳食纤维', '毛豆是嫩嫩的大豆，里面有蛋白质。'],
+  ['lotus', '莲藕', '淀粉、膳食纤维', '莲藕里有淀粉，你能数出几个小洞？'],
+  ['purpleCabbage', '紫甘蓝', '花青素、膳食纤维', '紫甘蓝的叶子里藏着花青素。'],
+  ['lettuce', '生菜', '膳食纤维、水分', '生菜叶子脆脆的，里面有膳食纤维。'],
+  ['sweetPotato', '红薯', '淀粉、膳食纤维', '软软的红薯里有淀粉，也有膳食纤维。'],
+  ['sesame', '黑芝麻', '不饱和脂肪、蛋白质', '小小的黑芝麻里有油，也有蛋白质。']
+].map(([id, name, nutrients, fact]) => ({id, name, nutrients:nutrients.split('、'), fact}))
+
+const recipes = [
+  ['doctor','僵尸博士',['broccoli','potato','cauliflower'],'胆碱','这三样食物都含有胆碱。大脑和神经传递消息时会用到它。','大脑传递消息，需要胆碱来帮忙。'],
+  ['scout','夜行侦探',['carrot','pumpkin','spinach'],'胡萝卜素','身体可以把一部分胡萝卜素转成维生素A，眼睛看东西需要它。','眼睛看东西，需要维生素A。'],
+  ['space','太空船长',['tomato','pepper','pea'],'维生素C','番茄和甜椒里的维生素C，能帮身体吸收植物里的铁。','维生素C能帮身体吸收植物里的铁。'],
+  ['diver','深海潜水员',['cucumber','wintermelon','loofah'],'水分','这三种瓜都含有很多水分。吃瓜菜之外，也要记得喝水。','瓜里有水分，平时也要记得喝水哦！'],
+  ['fairy','森林精灵',['cabbage','asparagus','lettuce'],'膳食纤维','蔬菜中的膳食纤维有助于肠道正常工作。','蔬菜里的膳食纤维，能帮肠道动起来。'],
+  ['artist','魔法画家',['eggplant','purpleCabbage','purpleYam'],'花青素','这些食物的紫色来自花青素。找一找，哪一种只有皮是紫色的？','花青素给这些食物染上了紫色。'],
+  ['runner','短跑冠军',['corn','sweetPotato','lotus'],'淀粉','淀粉是碳水化合物的一种，身体可以用它来获取能量。','淀粉能给身体提供能量。'],
+  ['chef','星级大厨',['milk','sesame','edamame'],'蛋白质','牛奶和植物里都能找到蛋白质。身体长大和修复组织都需要它。','身体长大需要蛋白质。']
+].map(([id,name,items,topic,fact,tip]) => ({id,name,items,topic,fact,tip}))
+
+const foodById = new Map(foods.map(food => [food.id,food]))
+const recipeByFood = new Map(recipes.flatMap(recipe => recipe.items.map(id => [id,recipe])))

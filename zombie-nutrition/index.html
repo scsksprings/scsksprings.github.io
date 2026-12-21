@@ -1,101 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>僵尸的健康餐 - 蔬菜营养科普</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/zombie.css">
-    <link rel="stylesheet" href="css/animations.css">
-    <link rel="stylesheet" href="css/controls.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8df">
+  <title>僵尸的健康餐 · 咕噜的变身食谱</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/zombie.css?v=2">
+  <link rel="stylesheet" href="css/animations.css?v=2">
+  <link rel="stylesheet" href="css/controls.css?v=2">
 </head>
 <body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21M5 9L8 10M16 10L19 9M5 13L8 14M16 14L19 13"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></symbol>
+    <symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3ZM16 9L22 15M16 15L22 9"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M4 4V11H11M4 11A8.5 8.5 0 1 1 6.5 18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M9 4L17 12L9 20" stroke-width="3.5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M4 12L10 18L21 6" stroke-width="3.5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V8A5 5 0 1 1 17 8V10M5 10H19V21H5ZM12 15V17"/></symbol>
+    <symbol id="dish" viewBox="0 0 24 24"><path d="M2 19H22M3 15C4 3 20 3 21 15ZM12 6V3M10 3H14"/></symbol>
+    <symbol id="basket" viewBox="0 0 24 24"><path d="M2 10H22L19 21H5ZM5 10L10 3M19 10L14 3M9 14L10 17M15 14L14 17"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></symbol>
+  </svg>
+  <main>
     <header>
-        <h1>僵尸的健康餐 🧟‍♂️🥬</h1>
+      <h1><span id="logo" aria-hidden="true"></span>僵尸的健康餐</h1>
+      <button class="pill golden" id="albumBtn"><svg class="ico"><use href="#book"/></svg>变身图鉴<span id="albumCount">0/8</span></button>
+      <button class="round" id="muteBtn" aria-label="关闭声音"></button>
     </header>
-
-    <main class="container">
-        <!-- 左侧蔬菜选择区 -->
-        <section class="vegetable-section">
-            <div class="nutrition-summary">
-                <h3>已摄入营养 📊</h3>
-                <div id="nutritionList" class="nutrition-tags">
-                    <span class="empty-msg">还没吃东西呢...</span>
-                </div>
-            </div>
-            <div class="vegetable-grid" id="vegetableGrid">
-                <!-- 蔬菜卡片将通过JS动态生成 -->
-            </div>
-        </section>
-
-        <!-- 右侧僵尸展示区 -->
-        <section class="zombie-section">
-            <div class="zombie-container">
-                <!-- 僵尸角色 -->
-                <div class="zombie" id="zombie">
-                    <div class="z-hair"></div>
-                    <div class="z-head">
-                        <div class="z-face">
-                            <div class="z-eyes">
-                                <div class="z-eye left"></div>
-                                <div class="z-eye right"></div>
-                            </div>
-                            <div class="z-mouth"></div>
-                            <div class="z-cheeks"></div>
-                        </div>
-                    </div>
-                    <div class="z-body">
-                        <div class="z-torso">
-                            <div class="z-stomach"></div>
-                        </div>
-                        <div class="z-arms">
-                            <div class="z-arm left"></div>
-                            <div class="z-arm right"></div>
-                        </div>
-                        <div class="z-legs">
-                            <div class="z-leg left"></div>
-                            <div class="z-leg right"></div>
-                        </div>
-                    </div>
-                    <!-- 骨骼层 (默认隐藏/叠加) -->
-                    <div class="z-skeleton-overlay"></div>
-                </div>
-                
-                <!-- Buff文字容器 -->
-                <div id="buffContainer" class="buff-container"></div>
-            </div>
-            
-            <div class="controls">
-                <button id="resetBtn" class="btn btn-secondary">🔄 重置僵尸</button>
-                <button id="feedAllBtn" class="btn btn-primary">🥗 全部投喂</button>
-            </div>
-        </section>
-    </main>
-
-    <!-- 底部知识卡片区 -->
-    <div id="infoPanel" class="info-panel hidden">
-        <button class="close-btn" id="closePanel">×</button>
-        <div class="info-content">
-            <div class="info-img" id="infoImg"></div>
-            <div class="info-details">
-                <h2 id="infoName">蔬菜名称</h2>
-                <div class="tags" id="infoTags"></div>
-                <div class="nutrition-box">
-                    <h3>营养成分</h3>
-                    <ul id="infoNutrition"></ul>
-                </div>
-                <div class="effects-box">
-                    <h3>健康功效</h3>
-                    <ul id="infoEffects"></ul>
-                </div>
-                <p id="infoDesc" class="info-desc"></p>
-            </div>
+    <section class="stage" aria-label="咕噜的野餐桌">
+      <div class="scenery"></div>
+      <div class="character" id="zombie" aria-hidden="true"></div>
+      <div id="plate" aria-hidden="true"></div>
+      <div id="sparkles" aria-hidden="true"></div>
+      <div class="speech">
+        <button id="listen" aria-label="再听一遍">
+          <svg class="ico"><use href="#sound"/></svg>
+          <span id="speechText" aria-live="polite"></span>
+        </button>
+      </div>
+      <div class="recipe">
+        <div class="recipe-title">
+          <button id="prevRecipe" class="round arrow" aria-label="上一个变身食谱"><svg class="ico back"><use href="#right"/></svg></button>
+          <button id="showRecipe" aria-label="打开变身图鉴">
+            <span id="recipePortrait"></span>
+            <span><small id="recipeLabel"></small><strong id="recipeName"></strong></span>
+          </button>
+          <button id="nextRecipe" class="round arrow" aria-label="下一个变身食谱"><svg class="ico"><use href="#right"/></svg></button>
         </div>
-    </div>
+        <div id="ingredients" aria-label="食谱中的食物"></div>
+      </div>
+    </section>
 
-    <!-- 引入脚本 -->
-    <script src="js/vegetables.js"></script>
-    <script src="js/zombie.js"></script>
-    <script src="js/main.js"></script>
+    <section class="pantry" aria-label="食物篮">
+      <div class="toolbar">
+        <h2><svg class="ico"><use href="#basket"/></svg>食物篮</h2>
+        <button id="logBtn" class="log">尝过 <span id="count">0/24</span><svg class="ico"><use href="#right"/></svg></button>
+        <div class="pager">
+          <button id="prevPage" class="round arrow" aria-label="上一篮"><svg class="ico back"><use href="#right"/></svg></button>
+          <span id="page" aria-live="polite"></span>
+          <button id="nextPage" class="round arrow" aria-label="下一篮"><svg class="ico"><use href="#right"/></svg></button>
+        </div>
+      </div>
+      <div class="vegetable-grid" id="vegetableGrid"></div>
+      <div class="controls">
+        <button id="guideBtn" class="plain"><svg class="ico"><use href="#book"/></svg>营养手册</button>
+        <button id="resetBtn" class="pill"><svg class="ico"><use href="#restart"/></svg>重开一餐</button>
+        <button id="feedAllBtn" class="pill green"></button>
+      </div>
+    </section>
+    <div id="notice" role="status"></div>
+  </main>
+  <dialog id="panel" aria-labelledby="dialogTitle">
+    <div class="dialog-top">
+      <h2 id="dialogTitle"></h2>
+      <button id="closePanel" class="round" aria-label="关闭"><svg class="ico"><use href="#close"/></svg></button>
+    </div>
+    <div class="dialog-content" id="dialogContent"></div>
+  </dialog>
+  <audio id="voice" preload="none"></audio>
+  <script src="js/vegetables.js?v=2"></script>
+  <script src="js/food-art.js?v=2"></script>
+  <script src="js/zombie.js?v=2"></script>
+  <script src="js/main.js?v=2"></script>
 </body>
 </html>

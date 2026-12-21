@@ -16,4 +16,5 @@
 
 - `garden.js` 管理题目、语音播放和反馈。
 - `art.js` 绘制原创角色和花园插画，`garden.css` 控制排版与动效。
-- `sounds/` 中的 19 段语音由 Piper 在本地合成，使用 `zh_CN-huayan-medium` 和 `en_US-lessac-medium`。运行游戏时只播放 MP3。需要换成家长的声音时，可用同名录音替换。
+- `sounds/` 包含 24 段普通话语音和 6 段英语语音。中文用 Kokoro v1.1-zh 的 `zf_017` 音色合成，英文用 Piper 的 `en_US-lessac-medium` 音色合成。游戏直接播放 MP3，无需在线语音服务。
+- 中文文件名中的数字表示朵数。`task` 和 `done` 对应目标数量，`count` 对应当前开花数量，`more` 表示还差几朵，`less` 表示多浇了几朵。例如还差两朵时播放 `more2.mp3`。可以用同名的家长录音替换网页中的声音。

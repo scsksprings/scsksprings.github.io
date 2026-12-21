@@ -76,7 +76,7 @@
   function play(name, then) {
     stop()
     const id = playId
-    player.src = 'sounds/' + name + '.mp3'
+    player.src = 'sounds/' + name + '.mp3' + (isMath() ? '?v=zh2' : '')
     player.onended = () => {
       if (id !== playId) return
       bubble.classList.remove('sg-playing')
@@ -93,7 +93,7 @@
     })
   }
   function speak() {
-    if (isMath()) play(current().won ? 'done' : 'task'+target())
+    if (isMath()) play((current().won ? 'done' : 'task') + target())
     else play(current().won ? target() : 'find-'+target())
   }
   function renderPrompt() {
@@ -101,7 +101,7 @@
     const goal = target()
     if (isMath()) {
       prompt.innerHTML = game.won ? '好香呀！' : '给 <b>'+goal+'</b> 朵花浇水'
-      clue.innerHTML = game.won ? goal+' 朵花，正正好' : art.drop.repeat(goal)
+      clue.innerHTML = game.won ? '刚好 '+goal+' 朵' : art.drop.repeat(goal)
     } else {
       prompt.textContent = game.won ? goal : '咕噜想吃什么？'
       clue.textContent = game.won ? words[goal] : game.hint ? englishLabel(goal) : '听一听，选水果'
@@ -208,8 +208,9 @@
     } else {
       const difference = target()-game.watered.length
       if (!difference) return success()
-      render(difference>0?'还差 '+difference+' 朵，再浇浇':'多了 '+(-difference)+' 朵，点花收回')
-      play(difference>0?'more':'less')
+      const amount = Math.abs(difference)
+      render(difference>0?'还差 '+amount+' 朵，接着浇吧':'多了 '+amount+' 朵，点花收回')
+      play((difference>0?'more':'less') + amount)
     }
   })
   bubble.addEventListener('click',speak)

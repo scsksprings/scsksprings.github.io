@@ -50,6 +50,7 @@ const zombieArt = (() => {
     space:circle(49,141,24,'#e6f1ff')+circle(49,141,14,navy)+circle(269,141,24,'#e6f1ff')+circle(269,141,14,navy),
     artist:circle(81,167,8,'#6350e1','none')+circle(90,183,5,'#f69922','none')+circle(230,176,7,'#2fbadf','none'),
     runner:path('M74 167L92 165M226 165L244 168','none','white',5),
+    chef:path('M161 175Q147 158 136 170Q124 182 114 166Q112 194 158 183Q200 195 205 167Q192 182 184 172Q175 161 161 175Z','#684531'),
     fairy:star(233,166,.55)+star(84,165,.43)
   }
   const coats={base:'#fa9d42',doctor:'#fcfcfb',fairy:'#7cc44f',runner:'#e9543f',diver:'#19aeb4',artist:'#a789e8',chef:'#fff6e8',space:'#e6f4ff',scout:'#dfa35d'}
@@ -64,9 +65,17 @@ const zombieArt = (() => {
     fairy:path('M112 220Q133 264 162 229Q192 267 212 215Z','#98df66')+star(162,239),
     scout:path('M103 218L160 267L221 218Z',red)+star(160,241,.85)
   }
-  function head(role){
-    const eyes=[117,201].map((x,i)=>`<g class="blink">${circle(x,142,i?31:33,'#fffff6')}${circle(x+3,145,15,'#263841','none')}${circle(x-2,139,5.5,'white','none')}${circle(x+10,150,2.7,'white','none')}</g>`).join('')
+  const irises={doctor:'#338bc3',scout:'#d78335',space:'#646fe2',diver:'#1aa6a6',fairy:'#6dae4d',artist:'#b158cb',runner:'#e35737',chef:'#975b48'}
+  function head(hat,face=hat){
+    const eyes=[117,201].map((x,i)=>`<g class="blink">
+      ${circle(x,142,i?31:33,'#fffff6')}
+      ${face==='base'?circle(x+4,145,15,'#263841','none'):
+        circle(x+4,144,22,irises[face])+circle(x+4,142,15,'#1c3344','none')+
+        path(`M${x-4} 156q10 7 19-1`,'none','#b3faff',4)}
+      ${circle(x-2,138,6,'white','none')}${circle(x+11,149,3,'white','none')}
+    </g>`).join('')
     return `<g class="head">
+      ${face==='fairy'?path('M75 135L23 114Q31 184 77 173M246 135L297 114Q290 184 244 173','#8fdca5'):''}
       ${[65,254].map(x=>circle(x,153,23,'#73c6a6')+circle(x,154,12,'#4aa38b','none')).join('')}
       ${path('M62 119Q66 57 160 54Q256 52 257 132L255 161C256 236 55 241 62 159Z','#72c9a6')}
       ${path('M69 129Q79 58 160 65Q241 64 249 128Q260 200 172 207Q70 215 69 154Z','#a4e6b8','none')}
@@ -80,25 +89,55 @@ const zombieArt = (() => {
         ${path('M144 192Q159 181 178 191Q162 205 144 192Z','#ff8184','none')}
         ${path('M137 179L150 180V189H140Z','#fffce0',ink,2)}
       </g>
-      ${hats[role]}${extras[role]||''}
+      <g class="headdress">${hats[hat]}</g>${extras[face]||""}
     </g>`
   }
-  function scene(role){
-    return `<svg aria-hidden="true" viewBox="0 0 320 340" stroke-linecap="round" stroke-linejoin="round">
-      <ellipse cx="160" cy="287" rx="142" ry="21" fill="#b8553840"/>
-      ${path('M63 268Q63 216 109 197H210Q251 201 257 270Q160 282 63 268Z',coats[role])}
-      ${path('M94 264L118 221M223 223L235 268')}
-      ${accessories[role]||path('M117 214V257H202V214M119 247H202','none','#388089',17)+circle(118,249,6,gold)+circle(202,249,6,gold)}
-      ${head(role)}
-      <g class="spoon">
-        ${path('M63 263L29 196','none',ink,15)}${path('M63 263L29 196','none','#d6f2ff',7)}
-        ${path('M42 207C7 227 -13 168 14 161C33 154 51 183 42 207Z','#b6dce8')}${path('M11 181Q10 170 21 170','none','white',5)}
+  const boots={base:'#835334',doctor:'#33578a',scout:'#86422f',artist:'#9147ad',chef:'#db4d3b',fairy:'#519940',diver:gold,runner:'#ff5235',space:'#5682bd'}
+
+  function leg(role,near){
+    // Separate hip and knee pivots keep the planted foot low during a stride.
+    return `<g transform="translate(${near?120:196} 286)">
+      <g class="leg ${near?'near':'far'}">
+        ${path('M-22-5H22L19 45H-19Z',role==='base'?'#328897':navy)}
+        <g class="shin" transform="translate(0 35)">
+          ${path('M-18-8H18V42H-18Z','#a1e3b3')}
+          ${path('M-24 15H19L25 26Q50 26 48 54H-26Z',boots[role])}
+          ${path('M-26 49H48V59Q19 64-26 58Z','#fff0b6')}
+          ${path('M17 26L14 34M29 29L26 35','none','white',5)}
+          ${role==='diver'?path('M18 43L77 34L88 57H27Z',gold):''}
+          ${role==='runner'?path('M-18 38Q-52 28-52 9L-15 20Z',gold):''}
+        </g>
       </g>
-      ${[0,1].map(i=>`<g transform="${i?'translate(320 0) scale(-1 1)':''}">${path('M40 268Q26 246 49 237Q71 226 84 252L85 270Q81 286 69 279Q60 287 51 277Q40 282 40 268Z','#98e4b4')}${path('M51 276V263M69 279L66 265','none','#316450',3)}</g>`).join('')}
-      <ellipse cx="161" cy="311" rx="122" ry="18" fill="#a7412f33"/>
-      <ellipse cx="160" cy="296" rx="118" ry="27" fill="#aedddf" stroke="${ink}" stroke-width="4"/>
-      <ellipse cx="160" cy="291" rx="118" ry="26" fill="#fffef2" stroke="${ink}" stroke-width="4"/>
-      <ellipse cx="160" cy="292" rx="88" ry="16" fill="#eaf7eb" stroke="#82c7c5" stroke-width="4"/>
+    </g>`
+  }
+  function arm(role,near){
+    return `<g transform="translate(${near?100:221} 229)">
+      <g class="arm ${near?'near':'far'}">
+        ${path('M-15-4Q-38 12-31 51L8 55L21 8Z',coats[role])}
+        <g class="forearm">
+          ${path('M-29 37H7L12 74H-26Z',role==='base'?'#8cdeb0':coats[role])}
+          ${role==='base'?'':path('M-30 57H13V70H-31Z',boots[role])}
+          ${path('M-27 68Q-43 73-37 95Q-34 108-18 104Q-8 113 2 103Q20 104 20 86Q20 65-2 70Z',role==='space'?'#fff':'#a1eab9')}
+          ${path('M-18 103V94M2 101V93','none','#477868',3)}
+        </g>
+      </g>
+    </g>`
+  }
+  function scene([face,role,hat]){
+    const wings=role==='fairy'?[0,1].map(i=>`<g transform="${i?'translate(320) scale(-1 1)':''}">${path('M110 241C32 120-24 199 37 251C-2 299 54 316 105 269Z','#f3ffce','#3c8765',6)}${path('M86 245L40 211M86 255L45 271','none','#99d788',7)}</g>`).join(''):''
+    return `<svg aria-hidden="true" viewBox="0 0 320 386" stroke-linecap="round" stroke-linejoin="round">
+      ${leg(role,false)}${leg(role,true)}
+      <g class="torso">
+        ${wings}
+        ${role==='space'?path('M42 198H129V301H42Z','#82acc8')+path('M42 229H86V269H42Z',red):''}
+        ${arm(role,false)}
+        ${path('M81 286Q82 202 118 190H211Q244 216 235 289Q164 314 81 286Z',coats[role])}
+        ${role==='base'?path('M81 299L92 255H115V212H131V246H191V212H208V254L232 256L239 300Q164 318 81 299Z','#36a3ab')+circle(123,256,7,gold)+circle(200,256,7,gold)+path('M143 266H184V283Q162 297 143 283Z','#67c3cf'):
+          path('M86 279Q160 294 232 278L235 301Q155 319 85 301Z',role==='doctor'?coats[role]:boots[role])}
+        ${accessories[role]||''}
+        ${arm(role,true)}
+        ${head(hat,face)}
+      </g>
     </svg>`
   }
   function portrait(role){

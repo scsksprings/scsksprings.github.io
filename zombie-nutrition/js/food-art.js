@@ -1,4 +1,4 @@
-// Each food shares the same 100 x 100 drawing space in the basket, recipe and plate.
+// Each food shares the same 100 x 100 drawing space in the garden, recipe and guide.
 const foodIcon = (() => {
   const ink='#523b2c', leaf='#78c74c', deep='#33814b', lime='#bde461'
   const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')

@@ -1,118 +1,63 @@
-.stage {
-  --scene-height: clamp(280px,30cqw,348px);
-  position:relative; height:var(--scene-height); isolation:isolate;
-  border-radius:32px; overflow:hidden; background:#b1eafa;
-  box-shadow:0 4px 0 #dec191,0 8px 16px #b1915026;
+#vegetableGrid .veg-card {
+  position:absolute; width:min(14cqw,24cqh); aspect-ratio:1; transform:translate(-50%,-86%);
+  border-radius:43%; display:block; font-weight:900; color:#5f361e; font-size:clamp(15px,3.5cqh,21px);
 }
-.scenery { position:absolute; inset:0; background:url('../assets/bg-kitchen.svg') center center/100% 100% no-repeat; z-index:-1 }
-.character { position:absolute; width:calc(.94 * var(--scene-height)); left:35.3%; bottom:.8%; transform:translateX(-50%) }
-#plate { position:absolute; left:35.3%; bottom:10%; display:flex; justify-content:center; transform:translateX(-50%); align-items:end }
-#plate svg { width:calc(.168 * var(--scene-height)); margin:0 -4px; filter:drop-shadow(0 3px 1px #79390e2b) }
-#plate svg:nth-child(2){ transform:translateY(4px) }
-#sparkles { position:absolute; pointer-events:none; left:35.3%; top:49% }
-.speech { position:absolute; width:21.5%; left:2.1%; top:15%; transform:rotate(-2.3deg) }
-#listen {
-  position:relative; width:100%; border-radius:25px; background:#fffef6; color:#244239;
-  padding:15px 14px 18px; font-size:clamp(17px,1.85cqw,22px); line-height:1.48; flex-direction:column; gap:6px;
-  font-weight:800; box-shadow:0 5px #41775540; text-wrap:balance;
+.soil { position:absolute; width:142%; left:-21%; top:49% }
+.plant { display:block; position:absolute; inset:0; pointer-events:none }
+.plant svg { filter:drop-shadow(0 3px #522e2926); transform-origin:50% 87% }
+.name {
+  position:absolute; display:flex; align-items:center; justify-content:center; gap:4px; top:89%;
+  left:50%; transform:translateX(-50%); white-space:nowrap; padding:2px .69em;
+  line-height:1.25; border-radius:11px; border:2px solid #985826;
+  background:linear-gradient(#fffae4,#ffebae); box-shadow:0 3px #b3743a;
 }
-#listen::after { position:absolute; content:""; right:-17px; top:56%; width:26px; height:26px; background:#fffef6; clip-path:polygon(0 0,100% 72%,0 100%) }
-#listen .ico { color:#a4531c; background:#ffde66; box-shadow:0 2px #ecaa43; padding:7px; width:38px; height:38px; border-radius:50% }
-#speechText:has(b) { display:grid; justify-items:center; gap:4px }
-#speechText b { font-size:1.05em; color:var(--orange) }
-#speechText.long { font-size:.86em }
-.recipe {
-  background:var(--cream); border-radius:23px; position:absolute; width:40.5%; right:4.5%; top:9%; height:81%;
-  display:flex; flex-direction:column; padding:1.7% 2.5% 1.4%; justify-content:space-evenly; gap:5px;
-  box-shadow:0 5px 0 #e6cf9a,0 9px 14px #6b501e35; border:3px solid white;
+.name .ico { width:.91em; height:.91em }
+.veg-card:not(.tasted) :is(.name .ico,.shoot),
+.veg-card.tasted :is(.plant,.leaves) { display:none }
+.tasted .name { background:#ecffc5; color:#337135; box-shadow:0 2px #6b962d; border-color:#78a439 }
+.veg-card.tasted .soil { width:112%; left:-6%; top:57% }
+.veg-card:is(.picked,.hint,.queued)::before {
+  content:""; position:absolute; inset:3% -15% -10%; border-radius:50%;
+  box-shadow:0 0 12px 7px #fff7a6aa; background:radial-gradient(#ffff38 25%,#fff95055 68%,transparent 70%);
 }
-.recipe::before { content:""; position:absolute; width:26%; height:22px; top:-11px; left:37%; background:repeating-linear-gradient(120deg,#ffc955 0 8px,#ffe489 8px 16px); opacity:.95; transform:rotate(-3deg); border-radius:2px }
-.recipe-title { justify-content:space-between; line-height:1.23; gap:4px }
-#showRecipe { gap:.75cqw; text-align:left; color:var(--ink) }
-#recipePortrait { width:7.4cqw }
-#recipeName { display:block; font-size:clamp(20px,2.55cqw,30px); font-weight:900 }
-#recipeLabel { display:block; font-size:clamp(13px,1.4cqw,16px); color:#ac5423; margin-bottom:3px }
-#ingredients { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center }
-.ingredient { position:relative; flex-direction:column; gap:3px; font-size:clamp(15px,1.67cqw,20px); color:#58442d }
-.ingredient .veg-icon { width:min(76%,8.7cqw); background:#f9f1d8; border-radius:50%; border:2px dashed #e4bd7d; padding:4px }
-.ingredient .veg-icon::before,.ingredient .veg-icon::after { content:none }
-.ingredient.tasted .veg-icon { background:#e5f7b8; border:2px solid #88bd43 }
-.ingredient .check { right:-5%; top:-4% }
-.ingredient + .ingredient::before { content:"+"; color:#cf9051; font-size:1.55em; font-weight:900; position:absolute; top:34%; left:0; transform:translate(-50%,-50%) }
-.ready .recipe { background:#fff5c6; border-color:#ffe168 }
-.ready #recipeLabel { color:#167045 }
-@media(min-width:851px) and (max-height:885px) {
-  .stage { --scene-height:clamp(252px,37vh,30cqw) }
-  .ingredient .veg-icon { width:clamp(64px,8cqw,11vh) }
-  .recipe { padding-block:1% }
-  #recipePortrait { width:clamp(51px,7.2cqw,9.5vh) }
+.veg-card:is(.picked,.hint,.queued) .name { background:#ffec67; border-color:#b76a20 }
+.veg-card:is(.picked,.hint)::after {
+  content:""; position:absolute; left:50%; bottom:98%; width:26%; height:22%; transform:translateX(-50%);
+  background:#ff782c; clip-path:polygon(0 0,50% 28%,100% 0,100% 48%,50% 100%,0 48%);
 }
-@media(max-width:850px) {
-  .stage { --scene-height:clamp(235px,36cqw,270px); border-radius:25px }
-  .recipe { width:40%; right:2.5%; padding:2% 1% 1% }
-  .speech { width:24%; top:10% }
-  .character,#plate,#sparkles { left:39% }
-  .character { width:min(35cqw,calc(.94 * var(--scene-height))) }
-  #listen { padding:11px; font-size:16px }
-  #listen .ico { width:32px; height:32px; padding:5px }
-  #recipeName { font-size:18px }
-  #recipeLabel { font-size:12px }
-  #recipePortrait { width:6.5cqw }
-  .ingredient .veg-icon { width:9.5cqw; padding:1px }
-  .ingredient .check { width:19px; height:19px }
+#zombie {
+  position:absolute; pointer-events:none; width:min(16.5cqw,29cqh); aspect-ratio:320/386;
+  transform:translate(-50%,-100%); z-index:2;
 }
-@media(max-width:680px), (min-width:621px) and (max-height:540px) {
-  .stage { --scene-height:clamp(172px,48cqw,235px); height:auto; padding-top:var(--scene-height); background:#fffae9; border-radius:23px }
-  .scenery { height:var(--scene-height); background-size:169% 100%; background-position:25% 0 }
-  .character,#plate,#sparkles { left:27% }
-  .character { width:calc(.925 * var(--scene-height)); top:0; bottom:auto }
-  #plate { top:calc(.715 * var(--scene-height)); bottom:auto }
-  #sparkles { top:calc(.45 * var(--scene-height)) }
-  .speech { top:calc(.11 * var(--scene-height)); width:43%; left:auto; right:4%; transform:rotate(1.5deg) }
-  #listen { font-size:clamp(15px,4.3cqw,20px); gap:4px; padding:9px 7px 11px; border-radius:18px; line-height:1.38 }
-  #listen::after { left:-16px; transform:scaleX(-1) }
-  #listen .ico { width:30px; height:30px }
-  .recipe { position:relative; inset:auto; width:100%; height:auto; border:0; border-radius:0; gap:3px; padding:4px 3% 7px; box-shadow:none }
-  .recipe::before { display:none }
-  #showRecipe { gap:6px; text-align:center }
-  #showRecipe>span:last-child { display:flex; align-items:center; gap:7px }
-  #recipePortrait { width:46px }
-  #recipeLabel { font-size:13px; margin:0 }
-  #recipeName { font-size:clamp(16px,4.65cqw,20px) }
-  .ingredient { flex-direction:row; gap:2px; font-size:clamp(13px,3.5cqw,17px); min-height:44px }
-  .ingredient .veg-icon { width:clamp(39px,11.5cqw,55px) }
-  .ingredient .check { left:-12%; top:-8%; width:18px; height:18px }
-  .ingredient+.ingredient::before { top:50%; font-size:1.15em }
+#zombie .shadow { position:absolute; bottom:-3%; left:14%; width:72%; height:11%; background:#68492245; border-radius:50% }
+.pose { transform:scaleX(var(--dir,1)) }
+#body { transform:translateY(var(--bob,0%)); transform-origin:50% 96% }
+#body svg { filter:drop-shadow(0 1px 0 #633c363f) }
+#body .leg { transform-origin:0 0 }
+#body .leg.near { transform:rotate(var(--swing,0deg)) }
+#body .leg.far { transform:rotate(calc(-1 * var(--swing,0deg))) }
+#body .leg.near .shin { transform:translateY(35px) rotate(var(--lift,0deg)) }
+#body .leg.far .shin { transform:translateY(35px) rotate(var(--back,0deg)) }
+#body .torso { transform-origin:160px 282px; transform:rotate(var(--lean,0deg)) }
+#body .arm.near { transform:rotate(calc(0deg - var(--swing,0deg) - var(--reach,0deg))) }
+#body .arm.far { transform:rotate(calc(var(--swing,0deg) - var(--reach,0deg))) }
+#body .forearm { transform-origin:0 38px; transform:rotate(-19deg) }
+#body .z-mouth { transform-box:fill-box; transform-origin:center; transform:scaleY(var(--open,1)) }
+#zombie[data-phase=walking] .head { transform-origin:160px 219px; transform:rotate(6deg) translateX(10px) }
+#zombie[data-phase=eating] .head { transform-origin:160px 219px; transform:rotate(-5deg) }
+.veg-card.picked { z-index:3 }
+#sparkles { position:absolute; left:50%; pointer-events:none }
+#sparkles i {
+  position:absolute; width:clamp(10px,1.65cqw,20px); aspect-ratio:1; background:var(--color);
+  clip-path:polygon(50% 0,63% 32%,98% 34%,72% 58%,80% 95%,50% 74%,19% 95%,27% 58%,1% 34%,37% 32%);
 }
-
-#recipeLabel,#recipeName { white-space:nowrap }
-@media(max-width:400px) {
-  #recipeLabel span { display:none }
-  #recipeLabel { font-size:13px; order:2 }
-  #recipePortrait { width:40px }
-  #showRecipe,#showRecipe>span:last-child { gap:4px }
+#sparkles i:nth-child(2n) { clip-path:none; border-radius:50%; width:clamp(6px,.8cqw,10px) }
+@media(max-width:640px) {
+  #vegetableGrid .veg-card { width:min(23cqw,17.5cqh); font-size:clamp(14px,3.1cqh,18px) }
+  #zombie { width:min(25cqw,21.6cqh) }
+  .name { padding:2px .56em; border-radius:9px }
 }
-@media(max-width:360px) {
-  #recipePortrait { width:32px }
-  .ingredient { font-size:12px }
-  .ingredient .veg-icon { width:35px }
-  .speech { width:45%; right:3% }
-}
-
-@media(min-width:621px) and (max-height:540px) {
-  .stage { --scene-height:clamp(143px,46svh,224px); align-self:center; width:100% }
-  .character { width:min(49%,calc(.94 * var(--scene-height))); top:auto; bottom:calc(100% - var(--scene-height) + 3px) }
-  #plate { top:auto; bottom:calc(100% - var(--scene-height) + 10%); left:27% }
-  #plate svg { width:min(8cqw,calc(.17 * var(--scene-height))) }
-  .speech { width:45%; right:3%; top:calc(.08 * var(--scene-height)) }
-  #listen { font-size:clamp(13px,1.9cqw,17px); padding:7px; gap:3px }
-  #listen .ico { width:28px; height:28px }
-  .recipe { padding:3px 2% 5px }
-  #showRecipe,#showRecipe>span:last-child { gap:3px }
-  #recipeLabel span { display:none }
-  #recipeLabel { font-size:12px; order:2 }
-  #recipePortrait { width:4.5cqw }
-  #recipeName { font-size:clamp(14px,2.1cqw,18px) }
-  .ingredient { font-size:clamp(12px,1.6cqw,16px) }
-  .ingredient .veg-icon { width:clamp(30px,4.5cqw,49px) }
+@media(min-width:641px) and (max-height:590px) {
+  #vegetableGrid .veg-card { font-size:13px }
+  .name { padding:0 7px; box-shadow:0 2px #b3743a }
 }

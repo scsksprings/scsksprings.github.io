@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>芽芽小院 · 数学和英语</title>
+  <link rel="stylesheet" href="garden.css">
+  <style>
+    :root { color-scheme: light dark }
+    body { margin: 0; min-height: 100svh; display: grid; align-items: center; background: light-dark(#eef6ec,#132d30) }
+    #sprout-game { max-width: 960px; margin: auto }
+  </style>
+</head>
+<body>
+<div id="sprout-game" lang="zh-CN">
+  <header>
+    <h1>
+      <svg viewBox="0 0 54 48" aria-hidden="true">
+        <path d="M28 34Q25 2 51 5Q54 31 28 34Z" fill="#74c946" stroke="#267152" stroke-width="3"/>
+        <path d="M27 37Q5 37 3 15Q27 11 27 37Z" fill="#b3e544" stroke="#267152" stroke-width="3"/>
+        <path d="M13 23Q25 30 26 43Q29 26 40 16" fill="none" stroke="#267152" stroke-linecap="round" stroke-width="3.5"/>
+      </svg>
+      芽芽小院
+    </h1>
+    <nav aria-label="选择科目">
+      <button data-mode="math" aria-pressed="true"><span>123</span>数学</button>
+      <button data-mode="english" aria-pressed="false"><span>ABC</span>英语</button>
+    </nav>
+  </header>
+  <main aria-label="小僵尸咕噜的花园">
+    <div class="sg-scene">
+      <div class="sg-land" aria-hidden="true"></div>
+      <div class="sg-friend" aria-hidden="true"></div>
+      <button class="sg-bubble" aria-label="听题">
+        <span class="sg-speaker">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="currentColor" d="M3 11H8L15 5Q17 4 17 7V25Q17 28 15 27L8 21H3Q2 21 2 20V12Q2 11 3 11"/>
+            <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M21 11Q25 16 21 21M25 7Q33 16 25 25"/>
+          </svg>
+        </span>
+        <span class="sg-prompt"><strong></strong><span class="sg-clue"></span></span>
+      </button>
+      <div class="sg-bed" role="group" aria-label="花圃"></div>
+    </div>
+    <footer>
+      <div class="sg-suns" role="img"></div>
+      <div class="sg-tip" aria-live="polite" aria-atomic="true"></div>
+      <button class="sg-action"></button>
+    </footer>
+  </main>
+  <audio preload="none"></audio>
+</div>
+<script src="art.js"></script>
+<script src="garden.js"></script>
+</body>
+</html>

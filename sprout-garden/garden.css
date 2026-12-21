@@ -1,0 +1,140 @@
+#sprout-game {
+  --paper: light-dark(#fffcf0,#203d40);
+  --ink: light-dark(#214c43,#f8f9e8);
+  --leaf: light-dark(#106953,#9de6b9);
+  container-type: inline-size;
+  width: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  font: 600 16px/1.35 ui-rounded, "Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px light-dark(#18482a20,#ffffff24);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+#sprout-game * { box-sizing: border-box }
+#sprout-game svg { display: block; width: 100%; height: auto; pointer-events: none; overflow: visible }
+#sprout-game button {
+  font: inherit; color: inherit; text-align: center; cursor: pointer; touch-action: manipulation;
+  padding: 0; border: 0; background: transparent; transition: transform .14s; user-select: none;
+}
+#sprout-game button:focus-visible { outline: 4px solid #854aea; outline-offset: 1px }
+#sprout-game button:disabled { cursor: default }
+#sprout-game button:enabled:active { transform: translateY(3px) }
+#sprout-game header, #sprout-game footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: clamp(10px,2.1cqw,18px) 3.5cqw;
+}
+#sprout-game h1 {
+  font-family: inherit; font-size: clamp(17px,3.5cqw,32px); font-weight: 900; line-height: 1.25;
+  display: flex; align-items: center; gap: .65cqw; color: var(--leaf); margin: 0; letter-spacing: .04em;
+  white-space: nowrap;
+}
+#sprout-game h1 svg { width: 1.37em }
+#sprout-game nav { display: flex; gap: 3px; background: light-dark(#e9efdf,#152f31); border-radius: 32px; padding: 4px }
+#sprout-game nav button {
+  border-radius: 26px; padding: 0 2.4cqw; min-height: 44px; min-width: 64px;
+  display: flex; align-items: center; justify-content: center; gap: .42em;
+  font-weight: 800; font-size: clamp(15px,2.5cqw,21px);
+}
+#sprout-game nav span { font: 900 .8em/1 ui-rounded,system-ui,sans-serif; letter-spacing: -.04em }
+#sprout-game nav button[aria-pressed="true"] { color: white; background: #167456; box-shadow: 0 2px 4px #17432929 }
+#sprout-game nav button[aria-pressed="true"] span { color: #feeb8d }
+#sprout-game[data-subject="english"] nav button[aria-pressed="true"] { background: #6449a8 }
+#sprout-game .sg-scene {
+  position: relative; isolation: isolate; background: linear-gradient(#96dff9, #e4f9f2 51%, #b4df5d 52%, #8ed858);
+  height: max(280px,49cqw); overflow: hidden;
+}
+#sprout-game .sg-land { position: absolute; inset: 0; z-index: -1 }
+#sprout-game .sg-land svg { height: 100% }
+#sprout-game .sg-friend { position: absolute; width: 25%; right: 9%; bottom: 47.5% }
+#sprout-game .sg-friend .sg-joy, #sprout-game.sg-won .sg-friend .sg-wait { display: none }
+#sprout-game.sg-won .sg-friend .sg-joy { display: block }
+#sprout-game .sg-bubble {
+  display: flex; align-items: center; justify-content: center;
+  position: absolute; left: 11%; top: 12%; width: 50%; gap: 2.1cqw; padding: 2cqw;
+  min-height: 14cqw; color: #174744; background: #fffff7; border: solid 3px #fff;
+  border-radius: 4cqw; box-shadow: 0 5px 0 #3a958a47, 0 4px 15px #407c7f12;
+}
+#sprout-game .sg-bubble::before {
+  content: ""; position: absolute; left: 99%; top: 48%; width: 4.2cqw; height: 3.5cqw;
+  background: #fffff7; clip-path: polygon(0 0, 100% 55%, 0 100%);
+}
+#sprout-game .sg-speaker {
+  display: grid; place-items: center; flex-shrink: 0; width: max(42px,8cqw); aspect-ratio: 1;
+  border-radius: 50%; background: linear-gradient(#ffea79,#ffc439); color: #744213;
+  box-shadow: 0 3px 0 #db8f25, inset 0 2px #fff4b5;
+}
+#sprout-game .sg-speaker svg { width: 58% }
+#sprout-game .sg-prompt { display: grid; justify-items: center; gap: .6cqw }
+#sprout-game .sg-prompt strong { font-size: clamp(17px,3.9cqw,36px); font-weight: 900; line-height: 1.22 }
+#sprout-game .sg-prompt b { color: #cf4d22; font-size: 1.23em }
+#sprout-game .sg-clue {
+  display: flex; gap: .6cqw; justify-content: center; align-items: center;
+  min-height: 3.1cqw; font-size: clamp(13px,2.2cqw,20px); color: #336762;
+}
+#sprout-game .sg-clue svg { width: max(15px,2.5cqw) }
+#sprout-game .sg-bed {
+  position: absolute; bottom: 3%; left: 3%; right: 3%; height: 46%;
+  display: flex; align-items: end; justify-content: space-evenly;
+}
+#sprout-game .sg-bed button { width: 20%; height: 100%; display: flex; align-items: end; justify-content: center; border-radius: 18px }
+#sprout-game .sg-bed button svg { max-height: 100% }
+#sprout-game .sg-bed .sg-fruit { width: 29%; max-width: 24cqw }
+#sprout-game .sg-bed .sg-fruit svg { width: 100%; height: 100% }
+#sprout-game .sg-bloom, #sprout-game .sg-fruit .sg-check,
+#sprout-game .sg-flower[aria-pressed="true"] .sg-bud { display: none }
+#sprout-game .sg-flower[aria-pressed="true"] .sg-bloom,
+#sprout-game .sg-fruit.sg-picked .sg-check { display: block }
+#sprout-game .sg-bed .sg-object { transform-box: fill-box; transform-origin: center bottom; transition: transform .22s }
+#sprout-game .sg-bed .sg-dim { opacity: .59 }
+#sprout-game footer { min-height: 86px; gap: 1.5cqw; padding-bottom: max(14px,2.3cqw) }
+#sprout-game .sg-suns { display: flex; align-items: center; width: 19cqw; gap: .8cqw }
+#sprout-game .sg-suns svg { width: 5.7cqw }
+#sprout-game .sg-suns .sg-empty { filter: grayscale(1); opacity: .38 }
+#sprout-game .sg-tip { font-size: clamp(15px,2.55cqw,22px); text-align: center; text-wrap: balance }
+#sprout-game .sg-action {
+  min-width: 21cqw; padding: .58em 1.25em; min-height: 44px; font-weight: 800;
+  font-size: clamp(16px,2.65cqw,23px); display: flex; justify-content: center; align-items: center;
+  gap: .4em; color: #fff; background: #0c805a; border-radius: 99px; box-shadow: 0 4px #08573c; white-space: nowrap;
+}
+#sprout-game .sg-action svg { width: 1.05em }
+#sprout-game .sg-action.sg-help { background: #684aae; box-shadow: 0 4px #46307c }
+#sprout-game .sg-action.sg-rest { background: #316d75; box-shadow: 0 4px #215159 }
+@container (max-width: 560px) {
+  #sprout-game .sg-scene { height: max(255px,65cqw) }
+  #sprout-game .sg-bubble { left: 4%; width: 57%; top: 11%; min-height: 23cqw; gap: 1.8cqw; border-radius: 22px }
+  #sprout-game .sg-friend { width: 33%; right: 3%; bottom: 47% }
+  #sprout-game .sg-prompt strong { font-size: max(16px,4.4cqw) }
+  #sprout-game .sg-bed { left: 1%; right: 1%; bottom: 5% }
+  #sprout-game .sg-bed .sg-fruit { max-width: 30cqw; width: 30% }
+  #sprout-game .sg-suns { width: auto; gap: 1px }
+  #sprout-game .sg-suns svg { width: 6.3cqw }
+  #sprout-game .sg-tip { font-size: clamp(14px,3.5cqw,17px) }
+  #sprout-game .sg-action { padding: .5em .8em; gap: .25em }
+  #sprout-game footer { min-height: 78px }
+}
+@container (max-width: 415px) {
+  #sprout-game nav span { display: none }
+  #sprout-game .sg-bubble { padding: 1.6cqw; width: 58%; min-height: 80px }
+  #sprout-game .sg-bed { bottom: 7% }
+  #sprout-game .sg-action { padding: .5em .72em; min-width: 86px }
+  #sprout-game .sg-action svg { width: .9em }
+  #sprout-game .sg-speaker { width: 36px }
+}
+@media (hover:hover) {
+  #sprout-game .sg-bed button:enabled:hover .sg-object { transform: translateY(-5px) rotate(-3deg) }
+  #sprout-game .sg-bubble:hover, #sprout-game .sg-action:hover { filter: brightness(1.04) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sprout-game .sg-playing .sg-speaker { animation: sgPulse .65s infinite alternate }
+  #sprout-game .sg-bloom, #sprout-game .sg-check, #sprout-game .sg-joy {
+    transform-box: fill-box; transform-origin: center; animation: sgOpen .42s both
+  }
+  #sprout-game .sg-friend .sg-head { transform-origin: 50% 80%; animation: sgSway 4s ease-in-out infinite alternate }
+  #sprout-game .sg-miss .sg-object { animation: sgTilt .4s }
+  @keyframes sgOpen { from { transform: scale(.4) } 62% { transform: scale(1.11) } to { transform: scale(1) } }
+  @keyframes sgPulse { to { transform: scale(1.07); box-shadow: 0 0 0 6px #fbd25755 } }
+  @keyframes sgSway { from { transform: rotate(-2deg) } to { transform: rotate(3deg) } }
+  @keyframes sgTilt { 25% { transform: rotate(-8deg) } 70% { transform: rotate(5deg) } }
+}

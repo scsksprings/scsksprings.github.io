@@ -1,0 +1,101 @@
+/* 三个场景共用的首领面板。博士和植物在数豆板的两旁。 */
+#game.fight #level{background:linear-gradient(#c268d8,#8534ac);border-color:#552275;text-shadow:0 2px #65237b}
+#game.fight #level svg{display:none}
+#game.fight #plant{width:23%;height:89%}
+#game.fight #countBoard{width:45%}
+#rival{
+  width:28%;height:117%;align-self:flex-end;position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  font-size:clamp(14px,calc(1.44 * var(--unit)),30px);line-height:1.25
+}
+#vehicle{width:100%;flex:1;min-height:0;position:relative;isolation:isolate;margin-top:.3em}
+#vehicle::before{content:"";position:absolute;left:15%;bottom:-2%;width:70%;height:14%;border-radius:100%;background:#32300c45;filter:blur(2px);z-index:-1}
+#vehicle img{width:100%;height:100%;object-fit:contain;object-position:center bottom;animation:rumble 2s ease-in-out infinite;transform-origin:50% 88%;filter:drop-shadow(0 3px 1px #43271344)}
+#game[data-zone=orchard] #vehicle img{animation:floatShip 3s ease-in-out infinite}
+@keyframes rumble{50%{transform:translateY(-1.4%) rotate(-1.5deg)}}
+@keyframes floatShip{50%{transform:translateY(-5%) rotate(2.5deg)}}
+.bossPanel{
+  position:relative;z-index:1;min-width:88%;padding:.33em .64em .48em;
+  border:.14em solid #422253;border-radius:1em;background:linear-gradient(165deg,#9150b2,#522472);
+  box-shadow:inset 0 .12em #fbd6ff75,0 .15em #382048,0 .28em .13em #372d4940;
+  white-space:nowrap;color:white;text-shadow:0 .08em #501067
+}
+.bossTitle{display:flex;align-items:center;justify-content:space-between;gap:.65em}
+#health{font-family:Arial,sans-serif;color:#fff596;font-weight:900}
+#meter{display:flex;gap:.12em;background:#40184a;border-radius:1em;padding:.16em;margin-top:.18em;height:1.08em}
+#meter i{flex:1;border-radius:.14em;background:linear-gradient(#fff7be 4%,#ffb333 20%,#ff6447 55%,#f83a54 85%,#c9144c)}
+#meter i:first-child{border-radius:1em .14em .14em 1em}
+#meter i:last-child{border-radius:.14em 1em 1em .14em}
+#meter .spent{background:#68456f;box-shadow:inset 0 .14em .14em #0005}
+#impact{position:absolute;z-index:2;left:9%;top:35%;font:1000 2.6em/1 Arial,sans-serif;color:#fff344;text-shadow:0 .06em .06em #852122;-webkit-text-stroke:.11em #b43018;paint-order:stroke fill;animation:popDamage .48s ease-out both}
+@keyframes popDamage{0%{transform:scale(.68)}45%{transform:scale(1.26) translateY(-18%)}100%{transform:translateY(-46%) rotate(-8deg)}}
+#boostPower{display:block;font-size:clamp(13px,1.6vw,17px);color:#196724}
+#boost>div{margin-right:auto;line-height:1.35}
+#evolution{width:clamp(60px,6vw,92px);height:clamp(61px,7.6vh,92px);object-fit:contain;filter:drop-shadow(0 2px 2px #60341844)}
+#boost #upgrade{white-space:nowrap}
+#words{grid-row:2/8}
+@media(max-aspect-ratio:5/4){
+  #game.fight #plant{align-self:flex-end;height:78%}
+  #rival{height:97%;font-size:1.57vw}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #rival{font-size:clamp(11px,3.25dvh,16px);height:117%}
+  #game.fight #countBoard{width:44%;font-size:3.4dvh;padding:.45em .52em}
+  #game.fight #beads>*{font-size:3.6dvh}
+  .bossPanel{padding:.23em .5em .28em}
+  #evolution{height:47px;width:48px}
+  #boost>div{line-height:1.2}
+  #boostPower,#boost #boostName,#boost #boostDesc{font-size:13px;line-height:1.22}
+}
+@media(min-aspect-ratio:4/5) and (max-width:670px){
+  #rival{font-size:12px}
+  #ride{display:none}
+  #boost #upgrade{font-size:13px;padding-inline:.43em}
+  #evolution{width:34px}
+}
+@media(max-aspect-ratio:4/5){
+  #game.fight .field{height:36.5%}
+  #game.fight #plant{left:6%;bottom:1%;width:36%;height:46%}
+  #game.fight #countBoard{width:93%;font-size:min(3.8vw,2.27dvh);padding:.49em .62em .42em}
+  #game.fight #countTip{margin-top:.35em}
+  #rival{position:absolute;bottom:0;right:2%;width:53%;height:55%;font-size:clamp(11px,3.05vw,22px)}
+  .bossPanel{padding:.22em .48em .29em;border-width:2px}
+  .bossTitle{gap:.46em}
+  #meter{margin-top:.12em;height:1em}
+  #game.fight #rankTag{bottom:-3%;font-size:clamp(12px,3.3vw,21px)}
+  #evolution{width:14vw;height:15vw}
+  #boost #boostName{font-size:clamp(13px,3.6vw,18px)}
+  #boost #boostPower,#boost #boostDesc{font-size:clamp(12px,3.3vw,17px)}
+  #boost #upgrade{font-size:clamp(13px,3.5vw,18px);padding-inline:.65em}
+  #game[data-phase=result] #receipt{font-size:min(4vw,26px);white-space:nowrap}
+}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
+  #game.fight #countBoard{width:min(92%,58dvh)}
+  #game.fight #plant{height:44%;left:11%}
+  #rival{height:47%;width:47%;right:4%;font-size:2.1dvh}
+}
+@media(max-width:354px) and (orientation:portrait){
+  #evolution{width:12vw}
+  #boost #upgrade{font-size:12px;padding-inline:.4em}
+  #game.fight #rankTag{font-size:11px}
+}
+/* 只有一排豆子时，把下半屏空位留给座驾。 */
+@media(max-aspect-ratio:4/5){
+  #game.fight .field:has(#beads>:last-child:nth-child(10)) #rival{height:62%}
+  #game.fight .field:has(#beads>:last-child:nth-child(10)) #plant{height:50%}
+  #album{max-width:97vw}
+  #boost>div{line-height:1.18}
+  #boost #boostName,#boost #boostDesc{line-height:1.23}
+  #album #boost #upgrade{--size:38px}
+  #album #plantList b{white-space:nowrap;font-size:min(3.75vw,17px)}
+}
+@media(max-aspect-ratio:4/5) and (max-height:670px){
+  #album{max-height:97dvh;padding:8px 6px 7px}
+  #album h2{font-size:21px;margin-bottom:.1em}
+  #album #teams{margin-bottom:4px}
+  #album #info{margin-top:3px}
+  #album #boost{margin-top:7px;padding:3px 4px 6px}
+  #album .face.large{margin:.2em auto .25em}
+  #album #teams h3{font-size:14px;line-height:1.25}
+  #album .entry b{margin:0}
+}

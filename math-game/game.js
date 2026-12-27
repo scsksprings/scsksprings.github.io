@@ -21,13 +21,23 @@
   // 图鉴共用一袋种子。达到要求就能用，不扣种子。
   const H = window.Harvest;
   const P=window.Progress, L=window.Learning;
-  const saveKey='math-game-garden-v12';
+  const B=window.Battles;
+  const saveKey='math-game-garden-v13';
+  const stages=[6,12,18];
+  let battle=null;
+  const battles={}, medals=[];
   let memoryOK=true, data, exercise=null, practice=0;
   function readSave(key){
     try {return JSON.parse(localStorage.getItem(key));} catch {return null;}
   }
-  const raw=readSave(saveKey);
+  const raw=readSave(saveKey) || readSave('math-game-garden-v12');
   data=raw && typeof raw==='object' && !Array.isArray(raw) ? P.clean(raw) : P.migrate(readSave('math-game-garden-v11'));
+  // 各场未结束的首领战单独保存。旧版通关记录继续有效，金冠从首次打赢时算起。
+  for(const stage of stages){
+    const saved=raw?.battles?.[stage];
+    if(stage<=data.cleared+1 && B.valid(stage,saved) && saved.hp>0)battles[stage]=saved;
+    if(stage<=data.cleared && Array.isArray(raw?.medals) && raw.medals.includes(stage))medals.push(stage);
+  }
   const isCampaign=()=>!secret && !practice;
   const levelId=()=>practice || level+1;
   const answers=$('answers');
@@ -36,8 +46,11 @@
   level = data.current-1;
   const look = id => H.roster.find(x=>x.id===id);
   const asset = id => './art/'+id+'.webp';
+  const portrait=(id,pose,rank=data.ranks[id])=>asset(rank>1 ? id+'-'+rank+'-'+pose : look(id).art.replace('ready',pose));
+  const skill={cuke:'藤蔓咬击',pea:'豌豆弹',ice:'冰雪风暴',berry:'草莓泡泡'};
+  const combo=rank=>['','单发','双连击','三连击'][rank];
   function storeState(){
-    try {localStorage.setItem(saveKey,JSON.stringify(data));memoryOK=true;} catch {memoryOK=false;}
+    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals}));memoryOK=true;} catch {memoryOK=false;}
     $('storageNote').hidden=memoryOK;
   }
   function updateCounter() {
@@ -51,13 +64,11 @@
   function setPlant(id) {
     if(id!==chosenPlant)releaseIce();
     chosenPlant = id;
-    const item=look(id);
-    plant.setAttribute('aria-label',item.name);
     plant.dataset.hero=id;
     setRank(id);
     showSkill();
     for(const pose of ['ready','bite','happy']){
-      plant.querySelector('.'+pose).src=asset(item.art.replace('ready',pose));
+      plant.querySelector('.'+pose).src=portrait(id,pose);
     }
     for(const key of tray.children){
       key.setAttribute('aria-label',(id==='cuke' ? '吃 ' : '捉 ')+key.dataset.n+' 只');
@@ -88,19 +99,26 @@
   };
   function setRank(id) {
     const rank=data.ranks[id];
-    $('rankTag').textContent=rank+' 级';
+    const label=rank+' 级'+(battle?' · 攻击 '+B.damage(rank):'');
+    $('rankTag').textContent=label;
+    plant.setAttribute('aria-label',look(id).name+'，'+label);
     plant.dataset.rank=rank;
   }
   function drawUpgrade(){
     const id=data.plant, cost=P.price(data,id), button=$('upgrade');
     const rank=data.ranks[id], amount=10+P.bonus(data,id);
-    $('boostName').textContent=look(id).name+' · '+rank+' 级';
-    $('boostDesc').textContent='每关 '+amount+' 金币'+(cost ? ' → '+(rank===1?12:15)+' 金币' : ' · 已满级');
+    const preview=cost?rank+1:rank;
+    $('evolution').src=portrait(id,'ready',preview);
+    $('evolution').alt=preview+' 级'+look(id).name+'造型';
+    $('boostPower').textContent='攻击 '+B.damage(rank)+(cost?'→'+B.damage(preview):'')+' · '+combo(preview);
+    $('boostDesc').textContent='每关金币 '+amount+(cost?'→'+(rank===1?12:15):'');
+    $('boostName').textContent=look(id).name+' '+rank+(cost?'→'+preview:'')+' 级';
     button.disabled=cost===null||cost>data.coins;
     button.textContent=cost ? (button.disabled?'还差 '+(cost-data.coins)+' 金币':'升级 · '+cost+' 金币') : '已满级';
     button.title=cost ? '升级需要 '+cost+' 枚金币' : '已经是最高等级';
     for(const card of $('plantList').children){
       const hero=card.dataset.id;
+      card.querySelector('.portrait').src=portrait(hero,'ready');
       if(look(hero).cost<=data.seeds)card.querySelector('small').textContent=data.ranks[hero]+' 级'+(hero===id?' ✓':'');
     }
   }
@@ -111,8 +129,8 @@
     storeState();
     updateCounter();
     drawUpgrade();
-    if(chosenPlant===id)setRank(id);
-    guide.textContent=look(id).name+'升到 '+data.ranks[id]+' 级啦！每关得 '+(10+P.bonus(data,id))+' 枚金币。';
+    if(chosenPlant===id&&!won){setPlant(id);instruct();}
+    guide.textContent=look(id).name+'升到 '+data.ranks[id]+' 级啦！'+skill[id]+combo(data.ranks[id])+'，攻击力 '+B.damage(data.ranks[id])+'！';
     fx.play('unlock');
     const card=$('plantList').querySelector('[aria-pressed=true]');
     if(motion()&&card?.animate)card.animate([{transform:'scale(1)'},{transform:'translateY(-6px) scale(1.08)'},{transform:'scale(1)'}],{duration:550});
@@ -149,6 +167,7 @@
       if(choice.cost<=data.seeds)cell.querySelector('small').textContent=chosen?'已选':'选我';
     }
     showInfo(item);
+    if(battle&&!won&&item.type==='zombie')guide.textContent='已选'+item.name+'，普通关再见！这关要打咕噜博士。';
     drawUpgrade();
     fx.play('tap');
   }
@@ -171,7 +190,7 @@
       card.onclick=()=>select(item);
       $(item.type+'List').append(card);
     }
-    guide.textContent='选一株植物和一队僵尸，种子不会扣掉哦！';
+    guide.textContent=battle&&!won?'换植物也能接着打哦！':'选植物看新造型，升级就能学会连击！';
     drawUpgrade();
     album.showModal();
     album.scrollTop=0;
@@ -185,6 +204,8 @@
     $('solved').hidden=id!=='result';
     $('countBoard').hidden=id!=='play'||!exercise;
     $('game').classList.toggle('math',id==='play'&&!!exercise);
+    $('rival').hidden=id!=='play'||!battle;
+    $('game').classList.toggle('fight',!$('rival').hidden);
     answers.hidden=!exercise;
     tray.hidden=!!exercise;
     $('make').disabled=id==='compare';
@@ -254,7 +275,8 @@
     }
     if(unlocked?.type==='zombie')plant.removeAttribute('data-rank');
     $('announcement').textContent=unlocked?'解锁了'+unlocked.name+'！':(P.price(data,data.plant) && data.coins>=P.price(data,data.plant)?'去图鉴升级'+look(data.plant).name+'吧！':'已收集 '+data.seeds+' 粒金种子');
-    $('relation').textContent=a+(a===b?' = ':a>b?' > ':' < ')+b;
+    if(battle)goal.textContent='打败咕噜博士啦！';
+    $('relation').textContent=battle?'答对 '+battle.solved+' 题':a+(a===b?' = ':a>b?' > ':' < ')+b;
     $('live').textContent=$('relation').textContent+'，获得两粒金种子和'+gain+'枚金币，'+$('announcement').textContent;
     fx.play(unlocked?'unlock':'win');
     confetti();
@@ -411,7 +433,10 @@
       const {a,b,op}=exercise;
       $('undo').hidden=true;
       message(value(a)+' '+op+' '+value(b)+' = <span>?</span>');
-      prompt.textContent=op==='+'?'合起来有几颗？':'还剩几颗？';
+      if(battle){
+        const left=Math.ceil(battle.hp/B.damage(data.ranks[chosenPlant]));
+        prompt.textContent=(battle.solved?'再答对 ':'答对 ')+left+' 题就赢啦！';
+      }else prompt.textContent=op==='+'?'合起来有几颗？':'还剩几颗？';
       return;
     }
     const normal=chosenPlant==='cuke';
@@ -428,40 +453,52 @@
   function checkpoint(){
     if(!isCampaign())return;
     data.current=level+1;
-    data.checkpoint={level:level+1,first,exercise,puzzle,hero:chosenPlant};
+    if(battle){
+      battles[level+1]=battle;
+      data.checkpoint=null;
+    }else data.checkpoint={level:level+1,first,exercise,puzzle,hero:chosenPlant};
     storeState();
   }
   const goodPuzzle=q=>q&&[q.left,q.right].every(n=>Number.isInteger(n)&&n>=1&&n<=5)&&['more','less'].includes(q.ask);
-  function resume(){
+  function resume(preview=false){
     practice=0;
     secret=null;
     level=data.current-1;
     const cp=data.checkpoint;
-    start(null,cp?.level===level+1?cp:null);
+    start(null,cp?.level===level+1?cp:null,preview);
   }
-  function start(previous=null,cp=null){
+  function start(previous=null,cp=null,preview=false){
     releaseIce();
     recent=previous;
     won=false;
     first=null;
     puzzle=null;
     exercise=null;
-    const code=levelId(), math=!secret&&code>=7;
-    if(math){
+    const code=levelId();
+    battle=isCampaign()&&B.spec(code)?battles[code]||B.start(code):null;
+    const math=!secret&&(!!battle||code>=7);
+    if(battle){
+      exercise=battle.q;
+      const boss=B.spec(code);
+      $('ride').textContent=' · '+boss.name;
+      $('vehicle').querySelector('img').src=asset(boss.art);
+      $('vehicle').querySelector('img').alt='咕噜博士驾驶'+boss.name;
+      showHealth(battle);
+    }else if(math){
       exercise=L.valid(code,cp?.exercise)?cp.exercise:L.make(code);
       if(exercise!==cp?.exercise)cp=null;
     }
     total=math?1:secret?secret[0]+secret[1]:levels[level];
-    $('level').querySelector('span').textContent=secret?'亲子挑战':practice?'自由练习':'第 '+code+' 关';
+    $('level').querySelector('span').textContent=secret?'亲子挑战':practice?'自由练习':'第 '+code+' 关'+(battle?' · BOSS':'');
     $('game').dataset.zone=secret||code<=6?'garden':code<=12?'orchard':'snow';
     plant.className='';
     setScene('play');
     setPlant(data.plant);
     tray.setAttribute('aria-label','选择本次数量');
-    pack.hidden=false;
+    pack.hidden=!!battle;
     $('live').textContent='';
     $('sparkles').replaceChildren();
-    lineUp();
+    if(battle)pack.replaceChildren();else lineUp();
     if(math)drawQuestion();
     else if(cp&&pairs(total).some(pair=>pair[0]===cp.first)){
       first=cp.first;
@@ -469,14 +506,14 @@
       arrange();
     }
     setBusy(false);
-    if((math||first!==null)&&goodPuzzle(cp?.puzzle)){
+    if(!battle&&(math||first!==null)&&goodPuzzle(cp?.puzzle)){
       const player=look(cp.hero);
       if(player?.type==='plant'&&player.cost<=data.seeds)setPlant(cp.hero);
       finish(math?exercise.answer:total-first,cp.puzzle);
       return;
     }
     instruct();
-    checkpoint();
+    if(!preview)checkpoint();
   }
   // 每五颗间隔一下，每行十颗。绿色和橙色合起来，减掉的用红线划掉。
   function drawQuestion(){
@@ -525,7 +562,7 @@
     if(n!==answer){
       fx.play('hint');
       prompt.textContent=n>answer?'多了一点，再试试':'少了一点，再试试';
-      $('countTip').textContent=answer===0?'全划掉了，还剩几颗？':'点没划掉的豆子数一数';
+      $('countTip').textContent=op==='+'?'点绿豆和橙豆一起数':answer===0?'全划掉了，还剩几颗？':'点没划掉的豆子数一数';
       if(motion()&&button.animate)button.animate([{translate:'0'},{translate:'-6px'},{translate:'6px'},{translate:'0'}],{duration:280});
       return;
     }
@@ -533,12 +570,12 @@
     setBusy(true);
     button.classList.add('pressed');
     message(value(a)+' '+op+' '+value(b)+' = '+value(answer));
+    if(battle)return attackBoss(n,keyboard);
     const target=pack.lastElementChild, rect=target.getBoundingClientRect(), origin=plant.getBoundingClientRect();
     const moving=motion()&&!!target.animate;
     plant.className='eating';
     prompt.textContent=chosenPlant==='ice'?'雪花冻住它啦！':'答对啦！';
-    if(chosenPlant==='cuke')fx.play('bite');
-    else await shoot(origin.left+origin.width*.75,origin.top+origin.height*.53,rect,0,moving);
+    await fireAt(target);
     if(chosenPlant==='ice')await freeze(target,moving);
     if(moving){
       const dx=origin.left+origin.width*.70-(rect.left+rect.width/2);
@@ -547,6 +584,55 @@
     setBusy(false);
     finish(answer);
     if(keyboard)$('left').focus({preventScroll:true});
+  }
+  function showHealth(state){
+    const max=B.spec(state.stage).hp, bar=$('meter');
+    bar.setAttribute('aria-valuemax',max);
+    bar.setAttribute('aria-valuenow',state.hp);
+    $('health').textContent=state.hp+' / '+max;
+    bar.innerHTML='<i></i>'.repeat(state.hp)+'<i class="spent"></i>'.repeat(max-state.hp);
+  }
+  function fireAt(target,win=false){
+    return window.Attacks.fire({hero:chosenPlant,rank:data.ranks[chosenPlant],origin:plant,
+      target,layer:$('sparkles'),win,motion:motion()});
+  }
+  async function attackBoss(n,keyboard){
+    const rank=data.ranks[chosenPlant], next=B.hit(battle,n,rank);
+    const dealt=battle.hp-next.hp;
+    const victory=next.hp===0;
+    let payout;
+    // 先存下整次命中或结算，再播动画。刷新后既不会丢掉已答的题，也不会重复发奖。
+    if(victory){
+      payout=P.reward(data,battle.stage,chosenPlant);
+      data=payout.state;
+      delete battles[battle.stage];
+      if(!medals.includes(battle.stage))medals.push(battle.stage);
+    }else battles[battle.stage]=next;
+    storeState();
+    plant.className='eating';
+    prompt.textContent=skill[chosenPlant]+(rank>1?' · '+combo(rank):'')+'！';
+    const effect=fireAt($('vehicle'),victory);
+    await wait(motion()?410:80);
+    showHealth(next);
+    const popup=$('impact');
+    popup.textContent='−'+dealt;
+    popup.hidden=false;
+    await effect;
+    popup.hidden=true;
+    battle=next;
+    exercise=battle.q;
+    setBusy(false);
+    if(victory){
+      updateCounter();
+      finish(n,null,payout);
+      if(keyboard)$('next').focus({preventScroll:true});
+    }else{
+      plant.className='';
+      drawQuestion();
+      instruct();
+      $('live').textContent='击中！博士还剩 '+battle.hp+' 点体力。';
+      if(keyboard)answers.firstElementChild.focus({preventScroll:true});
+    }
   }
   function hint(kind,n,delta) {
     fx.play('hint');
@@ -584,12 +670,15 @@
     const w = Math.min(target.width, target.height * 438 / 494);
     const mouthX = target.left + target.width/2 + w*.21;
     const mouthY = target.bottom - w*494/438*.49;
+    // 升级后对首个目标发动连击，捉到的数量仍按孩子选的数字计算。
+    const empowered=data.ranks[chosenPlant]>1;
+    if(empowered)await fireAt(selected[0]);
     await Promise.all(selected.map(async (j,i) => {
       const rect = j.getBoundingClientRect(), dx = mouthX - rect.left - rect.width/2, dy = mouthY-rect.top-rect.height/2;
       const arc = Math.min(rect.height*.76,Math.abs(dx)*.19);
       const k = moving ? 395 + (i*22) : 80;
       if(moving) await wait(125*i);
-      if(ranged) await shoot(target.left+target.width/2+w*.32,target.bottom-w*.48,rect,i,moving);
+      if(ranged&&(!empowered||i)) await shoot(target.left+target.width/2+w*.32,target.bottom-w*.48,rect,i,moving);
       if(chosenPlant==='ice')await freeze(j,moving);
       j.classList.add('nibble');
       if(moving){
@@ -623,7 +712,7 @@
       if(keyboard) button.focus({preventScroll:true});
     }
   }
-  function finish(n,restored=null) {
+  function finish(n,restored=null,payout=null) {
     won = true;
     pack.hidden = true;
     plant.className = 'full';
@@ -637,7 +726,10 @@
     $('live').textContent = a + (op==='+'?' 加 ':' 减 ') + b + ' 等于 ' + answer + (compare.hidden?'':'，'+compare.textContent);
     $('again').textContent = secret ? '再出一题' : exercise?'再练一题':pairs(total).length>1?'换个方法':'再玩一次';
     $('next').textContent = !isCampaign() ? '回去闯关' : end ? '查看地图' : level+1<data.cleared ? '继续闯关':'下一关';
-    showPrizeQuestion(restored);
+    if(payout){
+      $('again').textContent='再战一次';
+      showWin(payout.unlocked,null,null,payout.gain);
+    }else showPrizeQuestion(restored);
   }
   function confetti() {
     if(!motion() || !plant.animate) return;
@@ -665,7 +757,7 @@
   function openEditor() {
     if(busy || editor.open || tutorial.open) return;
     resetDraft();
-    $('handoff').querySelector('img').src=asset(look(data.plant).art.replace('ready','happy'));
+    $('handoff').querySelector('img').src=portrait(data.plant,'happy');
     fx.play('open');
     editor.showModal();
   }
@@ -732,7 +824,7 @@
   function openMap(){
     if(busy)return;
     fx.play('open');
-    window.Trail.open({current:data.current,cleared:data.cleared,saved:memoryOK,onPick:id=>{
+    window.Trail.open({current:data.current,cleared:data.cleared,saved:memoryOK,battles,medals,onPick:id=>{
       if(id===19||id===20){
         secret=null;
         practice=id;
@@ -760,5 +852,7 @@
   updateCounter();
   makeKeys(tray,eat);
   makeKeys($('picker'),pick);
-  resume();
+  const completed=data.cleared===18&&data.current===18&&!battles[18];
+  resume(completed);
+  if(completed)openMap();
 })();

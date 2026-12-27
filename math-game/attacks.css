@@ -1,0 +1,43 @@
+/* Boss 战的粒子均在单独的透明层，尺寸由座驾和植物的实际大小确定。 */
+.boss-fx {position:absolute;inset:0;pointer-events:none;isolation:isolate}
+.boss-fx span {position:absolute;display:block}
+.boss-fx svg {width:100%;height:100%;overflow:visible}
+.boss-fx.fx-cuke {--tint:#cdff3e;--edge:#519a16}
+.boss-fx.fx-pea {--tint:#dfff55;--edge:#5aa41b}
+.boss-fx.fx-ice {--tint:#a4f8ff;--edge:#17a8ff}
+.boss-fx.fx-berry {--tint:#ffb1e3;--edge:#ff53aa}
+.boss-fx .fx-bolt {z-index:2;filter:drop-shadow(0 2px 2px #38531d66)}
+.boss-fx.tier-2 .fx-bolt {filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #20baff)}
+.boss-fx.tier-3 .fx-bolt {filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffaf00)}
+.boss-fx.tier-3 .fx-last:after {
+  content:"";position:absolute;inset:-17%;border:clamp(2px,.26vw,5px) solid #ffda35;
+  border-radius:50%;box-shadow:0 0 0 1px #f3900b,inset 0 0 0 1.5px white
+}
+.boss-fx.fx-pea .fx-bolt {
+  border-radius:50%;border:clamp(2px,.19vw,4px) solid #256019;
+  background:radial-gradient(circle at 29% 24%,white 6%,#f4ffbd 9%,#d7ff54 19%,#75c718 58%,#399014 81%);
+  box-shadow:inset 0 2px #eaff99,0 0 6px #ceff63
+}
+.boss-fx.fx-berry .fx-bolt,.boss-fx.fx-berry .fx-splinter {
+  border-radius:50%;border:clamp(1px,.20vw,4px) solid #f358a5;
+  background:radial-gradient(ellipse at 31% 19%,white 5%,#ffcfef91 10%,#ff77d577 41%,#ffe5fc6e 65%,#ff95d4d1 70%);
+  box-shadow:inset 0 2px 4px white,inset 0 -4px 5px #ffebfc,0 0 6px #ffd7ed
+}
+.boss-fx .fx-vine path {stroke-dasharray:100;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.boss-fx .vine-top,.boss-fx .vine-low {transform-origin:10% 50%}
+.boss-fx .fx-splinter {background:var(--tint);border-radius:50%;box-shadow:0 0 4px var(--edge)}
+.boss-fx.fx-ice .fx-splinter {border-radius:0;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background:linear-gradient(110deg,#f0ffff,#30caff)}
+.boss-fx.fx-cuke .fx-splinter {border-radius:70% 0;background:linear-gradient(45deg,#5aa725 40%,#e3ff59 43%,#94da41 56%)}
+.boss-fx .fx-glint {
+  background:white;clip-path:polygon(50% 0,61% 33%,93% 7%,68% 40%,100% 50%,67% 61%,93% 93%,61% 68%,50% 100%,39% 68%,7% 93%,32% 60%,0 50%,33% 39%,7% 7%,39% 32%)
+}
+.boss-fx.tier-3 .fx-glint {background:#ffef58}
+.boss-fx .fx-ring {
+  border:clamp(3px,.4vw,7px) solid var(--tint);border-radius:50%;
+  box-shadow:inset 0 0 0 2px white,0 0 7px var(--edge),0 0 0 1px var(--edge)
+}
+.boss-fx .fx-crystal {
+  background:linear-gradient(133deg,#8cedff77 24%,#e6ffffbb 24% 30%,#4bc8ff66 30% 55%,#e6ffffbb 55% 58%,#4bc8ff88 58%);
+  border:3px solid #d6ffff;border-radius:19% 12% 21% 8%;box-shadow:inset 0 0 13px #0ca2fc,0 0 4px #0e95d6
+}
+.boss-fx .fx-puff {background:radial-gradient(circle at 35% 20%,#fff,#fff8d8 59%,#ffda97);border-radius:50%}

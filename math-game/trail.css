@@ -1,7 +1,7 @@
 /* 地图坐标由 trail.js 提供，显示和触控共用一套关卡按钮。 */
 #trail{
   --map-font:clamp(14px,min(2.7vw,2.5dvh),20px);
-  --pin:clamp(37px,min(11.5vw,8.3dvh),76px);
+  --node:clamp(37px,min(11.5vw,8.3dvh),76px);
   width:min(96vw,900px,116dvh);max-width:96vw;max-height:94dvh;
   padding:12px clamp(7px,1.5vw,17px) 21px;overscroll-behavior:contain;
   font-size:var(--map-font);overflow-x:hidden;
@@ -22,7 +22,7 @@
   border:3px solid #704117;border-radius:1.2em;
   box-shadow:inset 0 2px 4px #3828093b,inset 0 0 0 2px #fffc,0 3px #f2b647;
 }
-#trail .terrain{position:absolute;inset:0}
+#trail .terrain{position:absolute;inset:0;container-type:size}
 #trail .route{position:absolute;left:0;top:0;width:100%;height:100%;fill:none;filter:drop-shadow(0 2px 1px #51361855)}
 #trail .route path{vector-effect:non-scaling-stroke;stroke-width:.94em;stroke:#a26121}
 #trail .route path:nth-child(2){stroke:#ffebb0;stroke-width:.76em}
@@ -38,6 +38,7 @@
 #trail .zone-1{--edge:#69310f;--tag:#bb470b}
 #trail .zone-2{--edge:#0a4162;--tag:#0976a5}
 #trail .stop{
+  --pin:var(--node);
   --edge:#743510;--side:#e7750b;--upper:#fff481;--lower:#ffb30b;
   position:absolute;translate:-50% -50%;width:var(--pin);height:var(--pin);
   border-radius:50%;font:1000 calc(.48 * var(--pin))/1 'Arial Rounded MT Bold',Arial,sans-serif;
@@ -96,7 +97,7 @@
   #trail .stop i{border-width:1.5px}
 }
 @media(max-height:540px) and (min-width:480px){
-  #trail{--pin:clamp(36px,12dvh,57px);width:min(96vw,780px);padding:4px 8px 13px;border-width:3px;border-radius:22px}
+  #trail{--node:clamp(36px,12dvh,57px);width:min(96vw,780px);padding:4px 8px 13px;border-width:3px;border-radius:22px}
   #trail .trail-head{flex-direction:row;gap:1.15em;margin:0 auto 5px;padding:0 38px;min-height:33px}
   #trailTitle{font-size:1.4em}
   #trail .trail-close{top:4px;right:11px;--size:30px;font-size:15px}
@@ -114,3 +115,43 @@
   #trail .practice b{font-size:13px}
   #trail .trail-head p{font-size:13px}
 }
+/* 座驾上方显示挑战状态，下方单独放关号和锁或金冠。 */
+#trail .boss-stop{
+  --boss-size:calc(var(--pin) * 1.13);
+  --flag:#9a2542;
+  width:var(--boss-size);height:var(--boss-size);
+  border-radius:35%;border-color:#782739;
+  background:radial-gradient(circle at 50% 45%,#fff9c8 12%,#ffbd39 75%,#ed6622);
+  box-shadow:inset 0 0 0 .08em #fff8be,0 .1em 0 #aa2d25,0 .19em .1em #47210960;
+}
+@supports (container-type:size){
+  #trail .stop{--pin:min(var(--node),12.3cqw)}
+  #trail .boss-stop{--boss-size:min(calc(var(--pin) * 1.13),13.6cqw,max(35px,16.8cqh))}
+}
+#trail .boss-stop::before,#trail .boss-stop[aria-current]::after{display:none}
+#trail .boss-stop img{
+  position:absolute;inset:1% -3% auto;width:106%;height:87%;object-fit:contain;
+  filter:drop-shadow(0 1px 1px #58240c88);
+}
+#trail .boss-stop .boss-flag,#trail .boss-stop .boss-no{
+  position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;justify-content:center;
+  white-space:nowrap;border:1.5px solid #632a1b;line-height:1;box-shadow:0 1px 0 #642b17;
+}
+#trail .boss-stop .boss-flag{
+  bottom:91%;height:1.47em;padding:0 .35em;border-radius:.55em .55em .35em .35em;
+  font-size:clamp(11px,calc(.22 * var(--boss-size)),17px);font-weight:1000;
+  color:white;background:var(--flag);text-shadow:0 1px #29173777;
+}
+#trail .boss-stop .boss-no{
+  top:83%;min-width:1.57em;height:1.28em;gap:.05em;
+  font-size:clamp(14px,calc(.36 * var(--boss-size)),29px);
+  padding:0 .18em;border-radius:1em;color:#512a18;background:linear-gradient(#fffdeb,#ffea99);
+}
+#trail .boss-no svg{width:1em;height:1em}
+#trail .boss-stop.waiting{background:#fff2d0;border-color:#735134;--flag:#794961}
+#trail .boss-stop.waiting img{filter:saturate(.6)}
+#trail .boss-stop.defeated{--flag:#2a762b;background:linear-gradient(#eaffe5,#86d746);border-color:#27551c}
+#trail .boss-stop.ongoing{--flag:#1566a2;background:linear-gradient(#d9f9ff,#5dc3ff);border-color:#11517a}
+#trail .boss-stop[aria-current]{outline:3px solid #fff;outline-offset:1px;filter:drop-shadow(0 0 .25em #ffb800)}
+#trail .boss-stop[aria-current] .boss-flag{background:#c93a15}
+#trail .boss-stop:not(:disabled):active{transform:translateY(1px)}

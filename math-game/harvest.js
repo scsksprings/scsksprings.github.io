@@ -4,6 +4,7 @@
   const roster = Object.freeze([
     { id: 'cuke', type: 'plant', name: '大嘴瓜', cost: 0, art: 'ready', detail: '啊呜两口，吃得刚刚好！' },
     { id: 'pea', type: 'plant', name: '豌豆射手', cost: 2, art: 'pea-ready', detail: '噗噗！发射小豌豆！' },
+    { id: 'ice', type: 'plant', name: '寒冰菇', cost: 6, art: 'ice-ready', detail: '点雪花，让僵尸停下来慢慢数！' },
     { id: 'berry', type: 'plant', name: '草莓泡泡', cost: 8, art: 'berry-ready', detail: '吹个粉泡泡，包住小僵尸！' },
     { id: 'jelly', type: 'zombie', name: '果冻小队', cost: 0, art: 'blue', detail: '蹦蹦跳跳，排好队等你数！' },
     { id: 'giant', type: 'zombie', name: '巨人僵尸', cost: 4, art: 'giant', detail: '换上一只大个子，也只算一只！' },

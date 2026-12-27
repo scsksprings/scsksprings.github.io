@@ -1,0 +1,213 @@
+/* 数学菜园 V1.2 */
+#game[data-zone=orchard]{background-image:url("./art/orchard.webp")}
+#game[data-zone=snow]{background-image:url("./art/snow.webp")}
+#game[data-zone=snow] #level{background:linear-gradient(#4ab6f8,#0469bf);border-color:#164078;text-shadow:0 2px #08629b}
+#game[data-zone=snow] #level svg{display:none}
+.money{width:1.48em;height:1.48em;flex-shrink:0}
+#mapButton{--tint:#dfff91;--bottom:#a1e754;--lip:#6eb433;--rim:#24551b;padding:0 .71em 0 .45em;gap:.22em}
+#mapButton svg{height:1.7em;width:1.79em;transform:rotate(-6deg)}
+#collection .money{width:1.75em;height:1.75em;margin-left:.2em}
+#collection.canGrow:after{content:'↑';position:absolute;right:-.48em;top:-.55em;width:1.35em;height:1.35em;line-height:1.26;color:white;text-shadow:0 2px #ad3a09;font-family:Arial,sans-serif;font-weight:1000;font-size:1.15em;background:#ff6724;border:2px solid #8e3105;border-radius:50%;box-shadow:inset 0 2px #ffb654;z-index:2}
+#plant #rankTag{position:absolute;bottom:-4%;left:50%;transform:translateX(-50%);z-index:2;color:#fff;background:linear-gradient(#69b236,#367512);border:2px solid #225316;box-shadow:0 2px 0 #143611a6,inset 0 2px #daff8c91;font-weight:1000;font-size:clamp(13px,1.2vw,23px);text-shadow:0 1px #2c601e;line-height:1.53;white-space:nowrap;padding:0 .74em;border-radius:1em}
+#plant:not([data-rank]) #rankTag,#game[data-phase=result] #rankTag{display:none}
+#plant[data-rank="2"] #rankTag{color:#fff;background:linear-gradient(#47b9ff,#2279c6);border-color:#174a86}
+#plant[data-rank="3"] #rankTag{color:#803904;background:linear-gradient(#fff691,#ffbe18);border-color:#803904;text-shadow:0 1px #fffecc}
+#plant[data-rank="3"] #rankTag:before{content:'★ '}
+#plant:is([data-rank="2"],[data-rank="3"]) img{filter:drop-shadow(0 0 4px white) drop-shadow(0 0 8px #51d6ff)}
+#plant[data-rank="3"] img{filter:drop-shadow(0 0 5px white) drop-shadow(0 0 13px #ffd200)}
+#coinPrize em{font-style:normal}
+#receipt #coinPrize{background:linear-gradient(#fff7c3,#ffd048)}
+#coinPrize .money{height:1.23em;width:1.23em}
+#album{width:min(96vw,665px)}
+#album .entry .portrait{height:clamp(52px,10vh,108px)}
+#plantList{grid-template-columns:repeat(4,minmax(0,1fr))}
+#plantList .entry[aria-pressed=true] small{min-width:3.5em}
+#boost{display:flex;align-items:center;justify-content:space-between;background:#ffe8a5;border:2px solid #dea74b;border-radius:17px;margin:12px 0 0;text-align:left;padding:7px 12px 10px;gap:.35em}
+#boostName,#boostDesc{display:block;line-height:1.36;color:#703704;font-size:clamp(15px,1.8vw,18px)}
+#boostDesc{font-size:clamp(13px,1.5vw,16px);color:#735019}
+#upgrade{font-size:clamp(15px,1.55vw,18px);--size:2.34em;padding-inline:.8em}
+#upgrade:disabled{--tint:#fff9e8;--bottom:#fff0bd;color:#855214;box-shadow:0 2px 0 #a56426;border-color:#b4782c}
+#album .entry.locked small{font-size:clamp(12px,1.5vw,15px)}
+#album .entry.locked small img{width:.9em;height:1.13em}
+#album #info{margin-top:.6em}
+#album #teams{gap:5px}
+#album .face.large{margin-top:.35em}
+#words{grid-row:2/7}
+#sparkles .shot{scale:var(--power,1)}
+#sparkles .shot.ice{width:1.13em;height:1.13em;display:grid;place-content:center;background:radial-gradient(#d7ffff,#59cafa7a 56%,transparent 70%);color:#efffff;font:900 clamp(33px,4.55vw,85px)/1 Arial,sans-serif;text-shadow:0 0 3px #0264bf,0 2px 3px #007bff,0 0 7px #26ceff}
+#pack .jelly.frozen img{animation:none;filter:brightness(1.17) saturate(.64) drop-shadow(0 0 .25em #e8ffff)}
+.iceBlock{position:absolute;inset:0 0 -1%;border:3px solid #b9ffff;color:#fff;background:linear-gradient(134deg,#43c5fe80 3%,#b3f9ff85 21%,#fcffffbc 23% 27%,#3cb9ff4a 28% 60%,#eaffff94 61% 65%,#1b88dd99 67% 100%);box-shadow:inset 0 0 0 .11em #1b93de99,inset 0 0 .55em .1em #8eefff,0 0 .12em .06em #0780cc,0 0 .46em #dcffff;animation:crystal .22s ease-out;display:flex;align-items:flex-end;justify-content:flex-end;line-height:1;font-size:clamp(20px,3.55vw,66px);text-shadow:0 2px #2b8ccb;border-radius:22% 12% 20% 10%}
+@keyframes crystal{from{opacity:.4;transform:scale(.4)}72%{transform:scale(1.07)}to{transform:scale(1)}}
+/* 两排十格。第五格和第六格之间留下更明显的空隙。 */
+#game.math #goal{font-size:1.15em;letter-spacing:.08em;font-family:Arial,sans-serif;padding:.52em .91em .34em}
+#game.math .field{width:min(95vw,calc(99 * var(--unit)));align-items:center;bottom:35%;height:35%}
+#game.math #plant{width:22.5%;height:94%}
+#game.math #pack{width:22.5%;display:flex;align-items:flex-end;height:94%;gap:0;bottom:0;justify-content:center}
+#game.math #pack .jelly{max-width:none;max-height:none;height:84%;width:88%;align-self:end;aspect-ratio:auto}
+#game.math #pack .giant{height:100%;width:100%;aspect-ratio:auto}
+#game.math #pack .jelly:before{max-width:100%}
+#countBoard{
+  width:54%;background:linear-gradient(153deg,#fffde9,#ffe6ab);border:.18em solid #914f1d;border-radius:1.15em;
+  box-shadow:inset 0 0 0 .19em #fffef7,0 .2em 0 #df8835,0 .33em 0 #77390e,0 .55em .4em #39250838;
+  padding:.78em .8em .65em;text-align:center;
+  font-size:clamp(13px,1.62vw,29px)
+}
+#beads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) .26fr repeat(5,minmax(0,1fr));gap:.29em .18em}
+#beads>:nth-child(10n+6){grid-column:7}
+#beads>*{position:relative;aspect-ratio:1;border-radius:50%;width:100%;min-width:0;display:grid;place-items:center;background:radial-gradient(circle at 32% 21%,#fff 3%,#cfef78 14%,#82c930 50%,#3d9421 82%);border:.11em solid #327413;box-shadow:inset 0 -.1em 0 #103b112b,0 .12em .05em #592e132a;color:white;text-shadow:0 1px 2px #143919,0 0 3px #143919;font:1000 min(2vw,3.5dvh)/1 Arial,sans-serif}
+#beads .space{background:#eedcaf;border-color:#d6b880;box-shadow:inset 0 2px 2px #87511f1f}
+#beads .added{background:radial-gradient(circle at 32% 21%,white 3%,#ffe883 14%,#ffa417 50%,#f06e14 82%);border-color:#b95509}
+#beads .gone{background:#d3e5b1;border-color:#9fa980}
+#beads .gone:after{content:'';position:absolute;width:112%;height:12%;background:#e13d19;transform:rotate(-43deg);border-radius:1em;box-shadow:0 1px 0 white}
+#beads button:not(:empty){background:#247225}
+#beads button.added:not(:empty){background:#bd550c}
+#countTip{color:#78420b;font-size:1em;line-height:1.3;margin-top:.5em}
+#game.math #turn{--key:min(9.75vw,14.1dvh)}
+#answers .key{width:calc(var(--key)*1.25);font-size:calc(.51*var(--key))}
+#game.math #prompt{padding-inline:.85em}
+@media(max-aspect-ratio:5/4){
+  #game.math .field{bottom:36%}
+  #game.math #turn{--key:14vw}
+  #game.math #plant,#game.math #pack{height:80%;align-self:center}
+  #countBoard{font-size:1.95vw}
+  #game.math #pack .jelly{height:90%}
+}
+@media(min-aspect-ratio:4/5) and (max-width:1030px){
+  #collection .bookname,#make svg{display:none}
+  #collection{min-width:0;padding-right:.44em}
+  #make{padding-inline:.6em}
+  nav{gap:1vw}
+  h1{width:min(24vw,39vh)}
+  nav .face{font-size:clamp(14px,1.85vw,19px)}
+}
+@media(max-aspect-ratio:4/5){
+  #game{--edgey:max(1.75dvh,env(safe-area-inset-top))}
+  header{align-items:center}
+  h1{width:31%}
+  nav{gap:1.3vw}
+  #mapButton,#make{position:absolute;top:max(12vw,46px);padding:0 .58em;font-size:clamp(14px,3.65vw,20px);--size:clamp(34px,8.5vw,49px)}
+  #mapButton{left:0}
+  #make{right:0}
+  #mapButton svg{width:1.55em}
+  #collection{padding-right:.34em}
+  #collection .money{margin-left:.16em;width:1.5em;height:1.5em}
+  #collection b{font-size:1.08em}
+  #collection .bank{display:block;width:1.9em;height:1.9em}
+  #mission{top:24.5%}
+  #game.math #goal{font-size:1.34em}
+  #game.math .field{bottom:34%;height:33%;justify-content:center;align-items:flex-end;width:98%}
+  #game.math #plant,#game.math #pack{position:absolute;bottom:0;width:22.5%;height:70%;align-self:flex-end}
+  #game.math #plant{left:0}
+  #game.math #pack{right:0}
+  #countBoard{align-self:center;width:68%;font-size:3.7vw;margin-bottom:15vw}
+  #beads{grid-template-columns:repeat(5,minmax(0,1fr)) .3fr repeat(5,minmax(0,1fr))}
+  #beads>*{font-size:3.3vw}
+  #beads button:before{content:'';position:absolute;inset:-4px}
+  #game.math #turn{--key:19vw}
+  #game.math #prompt{font-size:clamp(17px,4.6vw,32px)}
+  #game[data-phase=result] #receipt{font-size:clamp(14px,4.1vw,32px);gap:.3em}
+  #receipt span,#receipt b{padding:.13em .37em}
+  #game[data-phase=result] .equation{font-size:6.4vw}
+  #game[data-phase=result] #announcement{font-size:clamp(13px,3.4vw,25px)}
+  #game[data-phase=result] #solved{width:67%}
+  #album{max-height:93dvh;padding:13px 8px 12px}
+  #album .entry{font-size:clamp(13px,3.6vw,17px)}
+  #album .entry small{font-size:clamp(12px,3.4vw,15px)}
+  #album .entry.locked small{font-size:clamp(11px,3.1vw,14px)}
+  #plantList{gap:1.25vw}
+  #album .balance{font-size:14px}
+  #album .balance b{font-size:1.15em}
+  #boost{padding:5px 7px 8px;margin-top:9px;gap:3px}
+  #upgrade{font-size:clamp(13px,3.6vw,16px);padding-inline:.46em;--size:2.53em}
+  #info{margin-top:.32em}
+  #album .round{right:8px;top:8px;--size:34px}
+}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
+  #game.math #plant,#game.math #pack{width:18%}
+  #game.math .field{bottom:31%;height:37%}
+  #game.math #countBoard{font-size:3.33vw;margin-bottom:12vw;width:64%}
+  #game.math #turn{--key:min(18vw,12.7dvh)}
+  #game.math #bottom{bottom:5%}
+  #mission{top:25.6%}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #game.math #turn{--key:13.45dvh}
+  #game.math #pack{height:89%}
+  #game.math #goal{font-size:1.07em}
+  #countBoard{width:min(54%,80dvh);font-size:3.7dvh;padding:.48em .62em}
+  #beads{gap:.24em .17em}
+  #countTip{margin-top:.32em}
+  #album{width:min(96vw,900px)}
+  #teams{grid-template-columns:1.35fr 1fr;gap:1.8vw;align-items:start}
+  #album #teams{gap:0 1.5vw}
+  #album #teams .portrait{height:clamp(45px,14vh,76px)}
+  #boost{padding:3px 8px 7px;margin-top:8px}
+  #boostName,#boostDesc,#album .entry.locked small{font-size:13px}
+  #album #upgrade{--size:31px;font-size:14px}
+  #album #info{margin:.3em 0 0}
+  #album .face.large{position:absolute;right:9%;bottom:14%;margin:0}
+  #album .round{right:7px;top:5px}
+}
+@media(max-height:455px) and (orientation:landscape){
+  #game.math #mission{top:23%}
+  #game.math .field{height:34%;bottom:34%}
+  #game.math #prompt{font-size:15px}
+  #game.math #bottom{bottom:3.4%}
+  #game .field #rankTag{bottom:-10%;font-size:11px}
+  #game.math #pack{height:85%}
+}
+@media(min-aspect-ratio:4/5) and (max-width:675px){
+  #collection .divider,#make span{display:none}
+  #make svg{display:block}
+  #collection .bank{width:1.65em;height:1.65em}
+  #make{width:var(--size);padding:0}
+  nav{gap:.76vw}
+  nav .face{font-size:14px;--size:clamp(32px,7vw,40px)}
+  #mapButton{padding-inline:.34em}
+  #mapButton svg{display:none}
+  #collection .money{margin-left:0}
+  #collection .journal{width:1.3em;height:1.3em}
+  h1{width:19vw}
+}
+#holdStill{position:absolute;z-index:3;bottom:-8%;left:12.5%;translate:-50% 0;--tint:#eaffff;--bottom:#72dffe;--rim:#115695;--lip:#38aadb;--size:clamp(35px,4.35dvh,64px);font-size:clamp(16px,1.47vw,29px);padding-inline:.87em}
+#holdStill[aria-pressed=true]{--bottom:#b0d5f7;--tint:#faffff}
+#game .field:has(#holdStill:not([hidden])) #rankTag{display:none}
+#pack.chilled .jelly img{animation-play-state:paused;filter:saturate(.5) drop-shadow(0 0 2px white) drop-shadow(0 0 6px #5debff)}
+#pack.chilled .jelly:before{z-index:1;inset:3% 4% 0;transform:none;height:auto;width:auto;max-width:none;pointer-events:none;border-radius:20%;border:2px solid #c0ffff;background:linear-gradient(135deg,#2fbcff47 30%,#e1ffffa1 31% 35%,#299bff3b 36%);box-shadow:inset 0 0 12px #48b2ffe6,0 1px 4px #027fca}
+#pack.chilled .jelly.marked:after{z-index:2}
+@media(max-aspect-ratio:4/5){
+  #holdStill{left:16%;bottom:-6%;--size:clamp(31px,8.4vw,47px);font-size:clamp(14px,3.6vw,21px);padding-inline:.55em}
+  #game.math .field{top:33.2%;height:35%;bottom:auto}
+  #game.math #plant,#game.math #pack{width:min(35%,16.5dvh);height:46%;bottom:0}
+  #game.math #plant{left:8%}
+  #game.math #pack{right:8%}
+  #game.math #countBoard{position:absolute;top:0;width:93%;font-size:3.8vw;margin:0;padding:.67em .63em .46em}
+  #beads>*{font-size:4.1vw}
+  #game.math #rankTag{bottom:-9%}
+  #game.math #pack .jelly{height:93%;width:100%}
+}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
+  #game.math .field{top:33.4%;height:36.7%}
+  #game.math #plant,#game.math #pack{height:40%;width:22%}
+  #game.math #countBoard{width:min(92%,61dvh);font-size:min(3.6vw,2.4dvh);padding:.48em .62em .4em}
+  #game.math #countTip{margin-top:.28em}
+  #beads>*{font-size:2.8dvh}
+  #game.math #rankTag{font-size:12px}
+}
+@media(max-aspect-ratio:4/5) and (max-height:670px){
+  #album .balance{font-size:13px}
+  #album #teams .portrait{height:47px}
+  #album .entry{padding:3px 1px 2px}
+  #album #teams{margin-top:4px;gap:2px}
+  #album .face.large{--size:33px;font-size:16px}
+  #album #info{font-size:13px}
+  #boost{padding-block:3px 6px}
+}
+@media(orientation:landscape) and (max-height:480px){
+  #holdStill{--size:29px;font-size:14px;bottom:-11%}
+  #game #mission{top:24%}
+  #game header{top:max(1.2dvh,env(safe-area-inset-top))}
+  #game nav{padding-top:0}
+  #game .field{bottom:34.4%;height:32%}
+  #game.math .field{height:34%;bottom:33%}
+}

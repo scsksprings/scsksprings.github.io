@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#75cfef">
-<title>大嘴瓜吃僵尸 · 数学小菜园 V1.1</title>
-<meta name="description" content="点一点，数一数。两步捉果冻，比多少，收种子。和家人一起解锁菜园里的新伙伴。">
+<title>大嘴瓜吃僵尸 · 数学小菜园 V1.2</title>
+<meta name="description" content="点一点，数一数。在 18 关中学分合、比多少和 20 以内加减法，收种子、赚金币、升级植物。">
 <!-- 亲子创作区
-  每个整数代表这一关出现的果冻僵尸数量。可以调整关卡顺序，或用 2 到 10 的整数增加关卡。
+  每个整数代表这一关出现的果冻僵尸数量。可以把前六关的数量改成 2 至 10 的整数。
   孩子想改过关时说的话，也可以直接点游戏右上角的问号。
 -->
 <script>
@@ -18,15 +18,36 @@
 </script>
 <link rel="icon" href="./art/ready.webp">
 <link rel="preload" as="image" href="./art/garden.webp">
-<link rel="stylesheet" href="./style.css?v=1.1">
+<link rel="stylesheet" href="./style.css?v=1.2">
+<link rel="stylesheet" href="./garden.css?v=1.2">
+<link rel="stylesheet" href="./trail.css?v=1.2">
 <script src="./rules.js" defer></script>
-<script src="./feedback.js?v=1.1" defer></script>
-<script src="./harvest.js?v=1.1" defer></script>
-<script src="./game.js?v=1.1" defer></script>
+<script src="./feedback.js?v=1.2" defer></script>
+<script src="./harvest.js?v=1.2" defer></script>
+<script src="./learning.js?v=1.2" defer></script>
+<script src="./progress.js?v=1.2" defer></script>
+<script src="./trail.js?v=1.2" defer></script>
+<script src="./game.js?v=1.2" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
   <defs>
+    <linearGradient id="sunGold" x2="0.4" y2="1"><stop stop-color="#fff585"/><stop offset="1" stop-color="#ffa50b"/></linearGradient>
+    <symbol id="goldCoin" viewBox="0 0 40 40">
+      <circle cx="20" cy="21" r="18" fill="#df7404" stroke="#8c450c" stroke-width="2.5"/>
+      <circle cx="20" cy="18.5" r="16.8" fill="url(#sunGold)" stroke="#a45807" stroke-width="1.5"/>
+      <circle cx="20" cy="18.5" r="13" fill="#ffad07" stroke="#ffe452" stroke-width="2"/>
+      <path d="M20 7l3.4 7.3L31 15.5l-5.5 5.4 1.2 7.9-6.7-3.7-6.8 3.7 1.4-7.9L9 15.5l7.6-1.2z" fill="#fff379" stroke="#d07707" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M6.8 14Q9 7 17 5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mapArt" viewBox="0 0 44 40">
+      <g stroke="#7b4215" stroke-linejoin="round" stroke-width="2.3">
+      <path d="M3 8l12-4 14 5 12-4-1 27-12 4-13-5-13 4z" fill="#fff8cb"/>
+      <path d="M15 4v27l13 5 1-27Z" fill="#f6d484"/>
+      <path d="M6 26Q12 13 21 23t14 0" stroke-dasharray="3 3" fill="none"/>
+      <path d="M32 2a8 8 0 0 0-7 12l7 10 7-10a8 8 0 0 0-7-12Z" fill="#ff6840"/><circle cx="32" cy="10" r="3" stroke="none" fill="white"/>
+      </g>
+    </symbol>
     <symbol id="pencil" viewBox="0 0 32 32">
       <g transform="rotate(40 16 16)" stroke="#743713" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
         <path d="M10 8h12v15l-6 7-6-7Z" fill="#fff5d0"/><path d="M10 6h12v16l-3-1-3 2-3-2-3 1Z" fill="#ffad27"/><path d="M16 9v11" stroke="#fff57e"/><path fill="#ff7463" d="M10 9V4a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v5Z"/><path d="M10 7h12v3H10Z" fill="#fff3dd"/><path d="m14 27 2 3 2-3Z" fill="#76320e"/>
@@ -46,9 +67,11 @@
   <header>
     <h1><img src="./art/title.webp" alt="大嘴瓜吃僵尸" draggable="false"></h1>
     <nav aria-label="游戏工具">
+      <button class="face" id="mapButton" aria-haspopup="dialog" aria-label="关卡地图" title="关卡地图与加减法练习"><svg aria-hidden="true"><use href="#mapArt"/></svg>地图</button>
       <button class="face" id="collection" aria-haspopup="dialog">
         <img class="bank" src="./art/bag.webp" alt=""><b id="amount">0</b>
-        <span class="divider"></span><img class="journal" src="./art/book.webp" alt=""><span class="bookname">图鉴</span>
+        <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="wallet">0</b>
+        <span class="divider"></span><img class="journal" src="./art/book.webp" alt=""><span class="bookname">图鉴升级</span>
       </button>
       <button class="face gold" id="make" aria-label="我来出题"><svg aria-hidden="true"><use href="#pencil"/></svg><span>我来出题</span></button>
       <button class="face round" id="audio" aria-label="音效" aria-pressed="true" title="关闭音效"><svg aria-hidden="true"><use href="#soundOn"/></svg></button>
@@ -60,17 +83,23 @@
     <h2 id="goal">分两口吃光 <strong>5</strong> 只果冻僵尸</h2>
   </section>
   <div class="field" id="field">
-    <div id="plant" role="img" aria-label="大嘴黄瓜">
+    <div id="plant" role="img" aria-label="大嘴瓜"><b id="rankTag" aria-hidden="true"></b>
       <img src="./art/ready.webp" alt="" class="ready" draggable="false">
       <img src="./art/bite.webp" alt="" class="bite" draggable="false">
       <img src="./art/happy.webp" alt="" class="happy" draggable="false">
     </div>
+    <button type="button" class="face" id="holdStill" hidden aria-pressed="false" aria-label="冰冻数数" title="点一下让僵尸停下来，再逐只点数">❄ 冻住</button>
+    <section id="countBoard" aria-label="数一数" hidden>
+      <div id="beads" role="group" aria-label="点一颗，数一颗"></div>
+      <p id="countTip"></p>
+    </section>
     <div id="pack" role="group" aria-label="点一下果冻僵尸，数一数"></div>
     <div id="solved" hidden>
       <div class="equation"></div>
       <p id="compare" hidden></p>
       <div id="receipt">
         <b id="relation"></b><span><img src="./art/seed.webp" alt="金种子"> +2</span>
+        <span aria-label="获得金币" id="coinPrize"><svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><em></em></span>
       </div>
       <p id="announcement"></p>
     </div>
@@ -82,7 +111,7 @@
       <button class="basket" id="right" aria-label="右边的篮子"><span class="pile"></span><b></b></button>
     </div>
     <p id="tips" role="status"></p>
-    <div id="prize"><img src="./art/seed.webp" alt="">选对收 2 粒金种子</div>
+    <div id="prize"><img src="./art/seed.webp" alt="">选对收 2 粒种子和金币</div>
   </section>
   <div id="bottom">
     <div id="turn">
@@ -90,6 +119,7 @@
         <p id="prompt" role="status">第一口吃几只？</p>
         <button id="undo" class="face" hidden>重选</button>
       </div>
+      <div id="answers" class="tray" role="group" aria-label="选择答案" hidden></div>
       <div class="tray" id="tray" role="group" aria-label="选择这一口吃几只"></div>
     </div>
     <div id="after" hidden>
@@ -100,13 +130,16 @@
   <div id="sparkles" aria-hidden="true"></div>
   <span class="sr-only" id="live" aria-live="polite"></span>
 </main>
+<dialog id="trail" aria-labelledby="trailTitle"></dialog>
 <dialog id="album" aria-labelledby="albumtitle">
   <button class="face round close" aria-label="关闭图鉴"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   <h2 id="albumtitle"><img src="./art/book.webp" alt="">菜园图鉴</h2>
-  <div class="balance"><img src="./art/seed.webp" alt="">已收集 <b id="stock">0</b> 粒<span id="forecast"></span></div>
+  <div class="balance"><img src="./art/seed.webp" alt="">已收集 <b id="stock">0</b> 粒 <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="goldCount">0</b> 金币<span id="forecast"></span></div>
   <p id="storageNote" hidden>浏览器未开启本地存储，进度仅在本页保留。</p>
   <div id="teams">
-    <section aria-labelledby="plants"><h3 id="plants">植物</h3><div class="entries" id="plantList"></div></section>
+    <section aria-labelledby="plants"><h3 id="plants">植物</h3><div class="entries" id="plantList"></div>
+      <div id="boost"><div><b id="boostName"></b><small id="boostDesc"></small></div><button class="face gold" id="upgrade"></button></div>
+    </section>
     <section aria-labelledby="zombies"><h3 id="zombies">僵尸</h3><div class="entries" id="zombieList"></div></section>
   </div>
   <p id="info" role="status"></p>
@@ -118,6 +151,8 @@
   <div class="guide"><img src="./art/blue.webp" alt=""><p><b>分两次捉完</b>点僵尸数一数。每次捉 1 到 5 只，巨人也算 1 只。</p></div>
   <div class="guide"><img src="./art/bag.webp" alt=""><p><b>比一比，收种子</b>按题目选多或少。一样多就点等号。答对收 2 粒，点图鉴换伙伴。</p></div>
   <div class="guide"><svg aria-hidden="true"><use href="#pencil"/></svg><p><b>我来出题</b>选两个数让家人猜。两次捉完就行！</p></div>
+  <div class="guide"><svg aria-hidden="true"><use href="#mapArt"/></svg><p><b>地图和加减法</b>第 7 关起练加减法，也能在地图里直接练。两色合起来，划掉的不用数。进度保存在这个浏览器。</p></div>
+  <div class="guide"><img src="./art/ice-ready.webp" alt=""><p><b>升级植物</b>收 6 粒种子解锁寒冰菇，点雪花能冻住僵尸慢慢数。过关得金币，点图鉴选植物升级，以后用它能赚更多金币。</p></div>
   <form id="words">
     <label for="cheer">过关时说什么？</label>
     <div><input type="text" id="cheer" autocomplete="off" maxlength="12" aria-describedby="limit"><button id="restore" type="button">恢复默认</button></div>

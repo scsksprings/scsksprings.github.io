@@ -2,7 +2,7 @@
   'use strict';
   // 和孩子一起改的地方。每关的总数可以是 2 到 10。
   const cfg = window.GardenConfig || {};
-  const levels = Array.isArray(cfg.levels) && cfg.levels.length && cfg.levels.every(n=>Number.isInteger(n) && n>=2 && n<=10)
+  const levels = Array.isArray(cfg.levels) && cfg.levels.length === 6 && cfg.levels.every(n=>Number.isInteger(n) && n>=2 && n<=10)
     ? cfg.levels : [5, 6, 7, 8, 9, 10];
   const defaultCheer = String(cfg.cheer || '啊呜！两口刚刚好！').slice(0,12);
   let cheer = defaultCheer;
@@ -20,13 +20,20 @@
   const value = n => '<strong>' + n + '</strong>';
   // 图鉴共用一袋种子。达到要求就能用，不扣种子。
   const H = window.Harvest;
-  const saveKey = 'math-game-garden-v11';
-  let memoryOK=true, data;
-  try {data=H.clean(JSON.parse(localStorage.getItem(saveKey)),levels.length);}
-  catch {data=H.clean(null);}
+  const P=window.Progress, L=window.Learning;
+  const saveKey='math-game-garden-v12';
+  let memoryOK=true, data, exercise=null, practice=0;
+  function readSave(key){
+    try {return JSON.parse(localStorage.getItem(key));} catch {return null;}
+  }
+  const raw=readSave(saveKey);
+  data=raw && typeof raw==='object' && !Array.isArray(raw) ? P.clean(raw) : P.migrate(readSave('math-game-garden-v11'));
+  const isCampaign=()=>!secret && !practice;
+  const levelId=()=>practice || level+1;
+  const answers=$('answers');
   const album=$('album'), guide=$('info'), collection=$('collection');
   let puzzle=null, chosenPlant, comparing=false;
-  level = Math.min(data.level,levels.length-1);
+  level = data.current-1;
   const look = id => H.roster.find(x=>x.id===id);
   const asset = id => './art/'+id+'.webp';
   function storeState(){
@@ -35,14 +42,20 @@
   }
   function updateCounter() {
     $('amount').textContent=data.seeds;
-    collection.setAttribute('aria-label','菜园图鉴，已收集 '+data.seeds+' 粒金种子');
-    collection.title='打开图鉴，切换植物和僵尸';
+    $('wallet').textContent=data.coins;
+    $('goldCount').textContent=data.coins;
+    collection.classList.toggle('canGrow',H.roster.some(a=>a.type==='plant'&&a.cost<=data.seeds&&P.price(data,a.id)!==null&&P.price(data,a.id)<=data.coins));
+    collection.setAttribute('aria-label','菜园图鉴，已收集 '+data.seeds+' 粒金种子，'+data.coins+' 枚金币，升级植物');
+    collection.title='切换伙伴，花金币升级植物';
   }
   function setPlant(id) {
+    if(id!==chosenPlant)releaseIce();
     chosenPlant = id;
     const item=look(id);
     plant.setAttribute('aria-label',item.name);
     plant.dataset.hero=id;
+    setRank(id);
+    showSkill();
     for(const pose of ['ready','bite','happy']){
       plant.querySelector('.'+pose).src=asset(item.art.replace('ready',pose));
     }
@@ -50,6 +63,60 @@
       key.setAttribute('aria-label',(id==='cuke' ? '吃 ' : '捉 ')+key.dataset.n+' 只');
     }
   }
+  // 手动冰冻让整队停下来，方便按自己的节奏点数。它本身不减少数量。
+  function showSkill(){
+    $('holdStill').hidden=chosenPlant!=='ice' || !!exercise || won || comparing;
+  }
+  function releaseIce(){
+    pack.classList.remove('chilled');
+    $('holdStill').setAttribute('aria-pressed','false');
+    $('holdStill').textContent='❄ 冻住';
+  }
+  $('holdStill').onclick=()=>{
+    if(busy||won||chosenPlant!=='ice'||exercise)return;
+    if(pack.classList.contains('chilled')){
+      releaseIce();
+      fx.play('tap');
+      $('live').textContent='冻住的果冻又能动啦！';
+    }else{
+      pack.classList.add('chilled');
+      $('holdStill').setAttribute('aria-pressed','true');
+      $('holdStill').textContent='解除冰冻';
+      $('live').textContent='全冻住啦，点僵尸数一数！';
+      fx.play('ice');
+    }
+  };
+  function setRank(id) {
+    const rank=data.ranks[id];
+    $('rankTag').textContent=rank+' 级';
+    plant.dataset.rank=rank;
+  }
+  function drawUpgrade(){
+    const id=data.plant, cost=P.price(data,id), button=$('upgrade');
+    const rank=data.ranks[id], amount=10+P.bonus(data,id);
+    $('boostName').textContent=look(id).name+' · '+rank+' 级';
+    $('boostDesc').textContent='每关 '+amount+' 金币'+(cost ? ' → '+(rank===1?12:15)+' 金币' : ' · 已满级');
+    button.disabled=cost===null||cost>data.coins;
+    button.textContent=cost ? (button.disabled?'还差 '+(cost-data.coins)+' 金币':'升级 · '+cost+' 金币') : '已满级';
+    button.title=cost ? '升级需要 '+cost+' 枚金币' : '已经是最高等级';
+    for(const card of $('plantList').children){
+      const hero=card.dataset.id;
+      if(look(hero).cost<=data.seeds)card.querySelector('small').textContent=data.ranks[hero]+' 级'+(hero===id?' ✓':'');
+    }
+  }
+  $('upgrade').onclick=()=>{
+    const id=data.plant, next=P.upgrade(data,id);
+    if(!next)return;
+    data=next;
+    storeState();
+    updateCounter();
+    drawUpgrade();
+    if(chosenPlant===id)setRank(id);
+    guide.textContent=look(id).name+'升到 '+data.ranks[id]+' 级啦！每关得 '+(10+P.bonus(data,id))+' 枚金币。';
+    fx.play('unlock');
+    const card=$('plantList').querySelector('[aria-pressed=true]');
+    if(motion()&&card?.animate)card.animate([{transform:'scale(1)'},{transform:'translateY(-6px) scale(1.08)'},{transform:'scale(1)'}],{duration:550});
+  };
   function applyZombie(){
     // 换队员不改变这道题的总数、点数标记和已经完成的第一步。
     const last=pack.lastElementChild;
@@ -82,6 +149,7 @@
       if(choice.cost<=data.seeds)cell.querySelector('small').textContent=chosen?'已选':'选我';
     }
     showInfo(item);
+    drawUpgrade();
     fx.play('tap');
   }
   collection.onclick=()=>{
@@ -104,7 +172,9 @@
       $(item.type+'List').append(card);
     }
     guide.textContent='选一株植物和一队僵尸，种子不会扣掉哦！';
+    drawUpgrade();
     album.showModal();
+    album.scrollTop=0;
   };
   function setScene(id){
     $('game').dataset.phase=id;
@@ -113,11 +183,16 @@
     $('turn').hidden=id!=='play';
     $('after').hidden=id!=='result';
     $('solved').hidden=id!=='result';
+    $('countBoard').hidden=id!=='play'||!exercise;
+    $('game').classList.toggle('math',id==='play'&&!!exercise);
+    answers.hidden=!exercise;
+    tray.hidden=!!exercise;
     $('make').disabled=id==='compare';
     comparing=id==='compare';
+    showSkill();
   }
-  function showPrizeQuestion(){
-    puzzle=H.question(data.seeds);
+  function showPrizeQuestion(restored){
+    puzzle=restored || H.question(data.seeds);
     const more=puzzle.ask==='more';
     setScene('compare');
     $('level').querySelector('span').textContent='收种子';
@@ -135,7 +210,8 @@
     }
     $('equal').classList.remove('rightAnswer');
     for(const el of $('baskets').children)el.disabled=false;
-    fx.play('win');
+    if(!restored)fx.play('win');
+    checkpoint();
   }
   function pairsHint(){
     // 两排种子从左边对齐，没配成对的种子保留金色。
@@ -161,11 +237,13 @@
         .finished.then(()=>img.remove(),()=>img.remove());
     }
   }
-  function showWin(unlocked,a,b) {
+  function showWin(unlocked,a,b,gain) {
     setScene('result');
-    $('level').querySelector('span').textContent=secret?'亲子挑战':level===levels.length-1?'全部过关！':'第 '+(level+1)+' 关';
+    $('level').querySelector('span').textContent=secret?'亲子挑战':practice?'自由练习':level===17?'全部过关！':'第 '+(level+1)+' 关';
     message('');
-    goal.textContent=cheer===defaultCheer && chosenPlant!=='cuke' ? '两次刚刚好！' : cheer;
+    goal.textContent=cheer!==defaultCheer ? cheer : exercise ? '算对啦！' : chosenPlant!=='cuke' ? '两次刚刚好！' : cheer;
+    $('coinPrize').querySelector('em').textContent='+'+gain;
+    $('coinPrize').setAttribute('aria-label','获得 '+gain+' 枚金币');
     const preview=plant.querySelector('.happy');
     if(unlocked) {
       if(unlocked.type==='plant')setPlant(unlocked.id);
@@ -174,9 +252,10 @@
         plant.setAttribute('aria-label',unlocked.name);
       }
     }
-    $('announcement').textContent=unlocked?'解锁了'+unlocked.name+'！':('已收集 '+data.seeds+' 粒金种子');
+    if(unlocked?.type==='zombie')plant.removeAttribute('data-rank');
+    $('announcement').textContent=unlocked?'解锁了'+unlocked.name+'！':(P.price(data,data.plant) && data.coins>=P.price(data,data.plant)?'去图鉴升级'+look(data.plant).name+'吧！':'已收集 '+data.seeds+' 粒金种子');
     $('relation').textContent=a+(a===b?' = ':a>b?' > ':' < ')+b;
-    $('live').textContent=$('relation').textContent+'，获得两粒金种子，'+$('announcement').textContent;
+    $('live').textContent=$('relation').textContent+'，获得两粒金种子和'+gain+'枚金币，'+$('announcement').textContent;
     fx.play(unlocked?'unlock':'win');
     confetti();
   }
@@ -193,9 +272,8 @@
     for(const el of $('baskets').children)el.disabled=true;
     const {left:a,right:b}=puzzle;
     puzzle=null;
-    const payout=H.reward(data,levels.length);
+    const payout=P.reward(data,isCampaign()?level+1:0,chosenPlant);
     data=payout.state;
-    if(!secret)data.level=(level+1)%levels.length;
     storeState();
     source.classList.add('rightAnswer');
     $('tips').className='';
@@ -206,23 +284,25 @@
     updateCounter();
     await wait(390);
     setBusy(false);
-    showWin(payout.unlocked,a,b);
+    showWin(payout.unlocked,a,b,payout.gain);
     if(keyboard)$('next').focus({preventScroll:true});
   }
   for(const side of ['left','right','equal'])$(side).onclick=()=>compareChoice(side);
 
   // 让豌豆沿抛物线飞向目标，泡泡则慢慢升起。
   async function shoot(x,y,rect,i,moving) {
-    const berry=chosenPlant==='berry';
-    if(!moving){if(!i)fx.play(berry?'bubble':'pea');return;}
+    const berry=chosenPlant==='berry', ice=chosenPlant==='ice';
+    if(!moving){if(!i)fx.play(ice?'ice':berry?'bubble':'pea');return;}
     const shot=document.createElement('i');
     shot.className='shot '+chosenPlant;
+    if(ice)shot.textContent='❄';
+    shot.style.setProperty('--power',1+.14*(data.ranks[chosenPlant]-1));
     shot.style.left=x+'px';shot.style.top=y+'px';
     const dx=rect.x+rect.width*.5-x,dy=rect.y+rect.height*.5-y;
     const time=270+Math.min(165,Math.abs(dx)*.14);
     const arc=Math.min(85,Math.abs(dx)*.17);
     $('sparkles').append(shot);
-    if(!berry)fx.play('pea');
+    if(ice){if(i===0)fx.play('ice');}else if(!berry)fx.play('pea');
     const frames=Array.from({length:15},(_,i)=>{
       const t=i/14;
       return {transform:'translate('+dx*t+'px,'+(dy*t-4*arc*t*(1-t))+'px) scale('+(berry?.4+t*1.4:.85)+')'};
@@ -232,6 +312,15 @@
     shot.remove();
   }
 
+  async function freeze(target,moving) {
+    target.classList.add('frozen');
+    const shell=document.createElement('span');
+    shell.className='iceBlock';
+    shell.setAttribute('aria-hidden','true');
+    shell.textContent='❄';
+    target.append(shell);
+    await wait(moving?780:380);
+  }
   function makeKeys(node, choose) {
     for (let n = 1; n <= 5; n++) {
       const key = document.createElement('button');
@@ -245,7 +334,7 @@
   }
   function setBusy(on) {
     busy = on;
-    for(const b of [...tray.children, collection, $('make'), $('help'), $('undo')]) b.disabled = on;
+    for(const b of [...tray.children,...answers.children,collection,$('mapButton'),$('holdStill'),$('make'),$('help'),$('undo')]) b.disabled = on;
     pack.setAttribute('aria-busy',String(on));
   }
   function mark(jelly) {
@@ -317,7 +406,14 @@
     }
   }
   function instruct() {
-    if(won || busy) return;
+    if(won || busy)return;
+    if(exercise){
+      const {a,b,op}=exercise;
+      $('undo').hidden=true;
+      message(value(a)+' '+op+' '+value(b)+' = <span>?</span>');
+      prompt.textContent=op==='+'?'合起来有几颗？':'还剩几颗？';
+      return;
+    }
     const normal=chosenPlant==='cuke';
     $('undo').hidden = first === null;
     if(first === null){
@@ -328,22 +424,129 @@
       prompt.textContent = normal?'第二口吃几只？':'第二次捉几只？';
     }
   }
-  function start(previous = null){
-    recent = previous;
-    won = false;
-    first = null;
-    total = secret ? secret[0] + secret[1] : levels[level];
-    $('level').querySelector('span').textContent = secret ? '亲子挑战' : '第 ' + (level+1) + ' 关';
-    plant.className = '';
+  // 普通闯关只在确定的步骤落盘；练习和家人出题不会写入地图上的题目。
+  function checkpoint(){
+    if(!isCampaign())return;
+    data.current=level+1;
+    data.checkpoint={level:level+1,first,exercise,puzzle,hero:chosenPlant};
+    storeState();
+  }
+  const goodPuzzle=q=>q&&[q.left,q.right].every(n=>Number.isInteger(n)&&n>=1&&n<=5)&&['more','less'].includes(q.ask);
+  function resume(){
+    practice=0;
+    secret=null;
+    level=data.current-1;
+    const cp=data.checkpoint;
+    start(null,cp?.level===level+1?cp:null);
+  }
+  function start(previous=null,cp=null){
+    releaseIce();
+    recent=previous;
+    won=false;
+    first=null;
+    puzzle=null;
+    exercise=null;
+    const code=levelId(), math=!secret&&code>=7;
+    if(math){
+      exercise=L.valid(code,cp?.exercise)?cp.exercise:L.make(code);
+      if(exercise!==cp?.exercise)cp=null;
+    }
+    total=math?1:secret?secret[0]+secret[1]:levels[level];
+    $('level').querySelector('span').textContent=secret?'亲子挑战':practice?'自由练习':'第 '+code+' 关';
+    $('game').dataset.zone=secret||code<=6?'garden':code<=12?'orchard':'snow';
+    plant.className='';
     setScene('play');
     setPlant(data.plant);
     tray.setAttribute('aria-label','选择本次数量');
-    pack.hidden = false;
-    $('live').textContent = '';
+    pack.hidden=false;
+    $('live').textContent='';
     $('sparkles').replaceChildren();
     lineUp();
+    if(math)drawQuestion();
+    else if(cp&&pairs(total).some(pair=>pair[0]===cp.first)){
+      first=cp.first;
+      [...pack.children].slice(0,first).forEach(node=>node.remove());
+      arrange();
+    }
     setBusy(false);
+    if((math||first!==null)&&goodPuzzle(cp?.puzzle)){
+      const player=look(cp.hero);
+      if(player?.type==='plant'&&player.cost<=data.seeds)setPlant(cp.hero);
+      finish(math?exercise.answer:total-first,cp.puzzle);
+      return;
+    }
     instruct();
+    checkpoint();
+  }
+  // 每五颗间隔一下，每行十颗。绿色和橙色合起来，减掉的用红线划掉。
+  function drawQuestion(){
+    const {a,b,op,answer,choices}=exercise;
+    const plus=op==='+', beads=$('beads'), tip=$('countTip');
+    beads.replaceChildren();
+    let counted=0;
+    const size=(plus?answer:a)>10?20:10;
+    const hint=plus?'两种颜色一起数':'划掉的不用数';
+    tip.textContent=hint;
+    for(let k=0;k<size;k++){
+      const present=k<(plus?answer:a), gone=!plus&&k>=answer&&present;
+      const bead=document.createElement(present&&!gone?'button':'span');
+      bead.className=present?(gone?'gone':plus&&k>=a?'added':'kept'):'space';
+      if(present&&!gone){
+        bead.setAttribute('aria-label',(bead.className==='added'?'橙豆':'绿豆')+'，点我数一数');
+        bead.onclick=()=>{
+          if(busy||won)return;
+          if(counted===answer){
+            for(const node of beads.querySelectorAll('button'))node.textContent='';
+            counted=0;
+            tip.textContent=hint;
+          }else if(!bead.textContent){
+            bead.textContent=++counted;
+            fx.play('count');
+            tip.textContent='数到 '+counted+' 颗'+(counted===answer?'，再点一次重数':'');
+          }
+        };
+      }else bead.setAttribute('aria-hidden','true');
+      beads.append(bead);
+    }
+    answers.replaceChildren();
+    choices.forEach((n,i)=>{
+      const button=document.createElement('button');
+      button.className='key';
+      button.dataset.n=[1,3,4][i];
+      button.setAttribute('aria-label','答案 '+n);
+      button.textContent=n;
+      button.onclick=()=>chooseAnswer(n,button);
+      answers.append(button);
+    });
+  }
+  async function chooseAnswer(n,button){
+    if(busy||won||!exercise)return;
+    const {a,b,op,answer}=exercise;
+    if(n!==answer){
+      fx.play('hint');
+      prompt.textContent=n>answer?'多了一点，再试试':'少了一点，再试试';
+      $('countTip').textContent=answer===0?'全划掉了，还剩几颗？':'点没划掉的豆子数一数';
+      if(motion()&&button.animate)button.animate([{translate:'0'},{translate:'-6px'},{translate:'6px'},{translate:'0'}],{duration:280});
+      return;
+    }
+    const keyboard=button.matches(':focus-visible');
+    setBusy(true);
+    button.classList.add('pressed');
+    message(value(a)+' '+op+' '+value(b)+' = '+value(answer));
+    const target=pack.lastElementChild, rect=target.getBoundingClientRect(), origin=plant.getBoundingClientRect();
+    const moving=motion()&&!!target.animate;
+    plant.className='eating';
+    prompt.textContent=chosenPlant==='ice'?'雪花冻住它啦！':'答对啦！';
+    if(chosenPlant==='cuke')fx.play('bite');
+    else await shoot(origin.left+origin.width*.75,origin.top+origin.height*.53,rect,0,moving);
+    if(chosenPlant==='ice')await freeze(target,moving);
+    if(moving){
+      const dx=origin.left+origin.width*.70-(rect.left+rect.width/2);
+      await target.animate([{transform:'scale(1)'},{transform:chosenPlant==='cuke'?'translate('+dx+'px,-8%) scale(.08)':'translateY(-30%) scale(.35)',opacity:0}],{duration:510,fill:'forwards',easing:'ease-in'}).finished.catch(()=>{});
+    }else await wait(350);
+    setBusy(false);
+    finish(answer);
+    if(keyboard)$('left').focus({preventScroll:true});
   }
   function hint(kind,n,delta) {
     fx.play('hint');
@@ -365,6 +568,7 @@
     if(busy || won || editor.open || tutorial.open || album.open) return;
     const {kind,delta} = judge(total,first,n);
     if(kind === 'more' || kind === 'less'){hint(kind,n,delta);return;}
+    releaseIce();
     const keyboard = button.matches(':focus-visible');
     setBusy(true);
     clearMarks();
@@ -374,7 +578,7 @@
     const moving = motion() && !!plant.animate;
     plant.className = 'eating';
     const ranged=chosenPlant!=='cuke';
-    message((ranged?(chosenPlant==='berry'?'泡泡捉住 ':'豌豆击中 '):'啊呜！吃掉 ') + value(n) + ' 只！');
+    message((ranged?(chosenPlant==='ice'?'冰冻了 ':chosenPlant==='berry'?'泡泡捉住 ':'豌豆击中 '):'啊呜！吃掉 ') + value(n) + ' 只！');
     // 飞向嘴巴的弧线取决于角色在当前屏幕上的实际位置。
     const target = plant.getBoundingClientRect();
     const w = Math.min(target.width, target.height * 438 / 494);
@@ -386,6 +590,7 @@
       const k = moving ? 395 + (i*22) : 80;
       if(moving) await wait(125*i);
       if(ranged) await shoot(target.left+target.width/2+w*.32,target.bottom-w*.48,rect,i,moving);
+      if(chosenPlant==='ice')await freeze(j,moving);
       j.classList.add('nibble');
       if(moving){
         const flight = ranged ? j.animate([
@@ -413,24 +618,26 @@
     }
     else {
       first = n;
+      checkpoint();
       instruct();
       if(keyboard) button.focus({preventScroll:true});
     }
   }
-  function finish(n) {
+  function finish(n,restored=null) {
     won = true;
     pack.hidden = true;
     plant.className = 'full';
-    const end = !secret && level === levels.length-1;
-    $('solved').querySelector('.equation').innerHTML = '<b>'+first+'</b> + <b>'+n+'</b> = <b>'+total+'</b>';
+    const end = isCampaign() && level===17;
+    const {a,b,op,answer}=exercise || {a:first,b:n,op:'+',answer:total};
+    $('solved').querySelector('.equation').innerHTML='<b>'+a+'</b> '+op+' <b>'+b+'</b> = <b>'+answer+'</b>';
     const compare = $('compare');
     compare.hidden = !secret && !recent;
     if(secret) compare.textContent = secret[0]===first ? '猜中你藏的两个数啦！' : '你藏的是 ' + secret[0] + ' + ' + secret[1] + ' = ' + total;
     else if(recent) compare.textContent = first === recent[0] ? '和上次的分法一样！' : '上次是 ' + recent[0] + ' + ' + recent[1] + ' = ' + total;
-    $('live').textContent = first + ' 加 ' + n + ' 等于 ' + total + (compare.hidden?'':'，'+compare.textContent);
-    $('again').textContent = secret ? '再出一题' : pairs(total).length>1 ? '换个方法' : '再玩一次';
-    $('next').textContent = secret ? '回去闯关' : end ? '从头再玩' : '下一关';
-    showPrizeQuestion();
+    $('live').textContent = a + (op==='+'?' 加 ':' 减 ') + b + ' 等于 ' + answer + (compare.hidden?'':'，'+compare.textContent);
+    $('again').textContent = secret ? '再出一题' : exercise?'再练一题':pairs(total).length>1?'换个方法':'再玩一次';
+    $('next').textContent = !isCampaign() ? '回去闯关' : end ? '查看地图' : level+1<data.cleared ? '继续闯关':'下一关';
+    showPrizeQuestion(restored);
   }
   function confetti() {
     if(!motion() || !plant.animate) return;
@@ -479,6 +686,7 @@
     }
   }
   $('startCustom').onclick = () => {
+    practice=0;
     secret = draft.slice();
     editor.close();
     fx.play('open');
@@ -518,21 +726,39 @@
   $('again').onclick = () => {
     if(secret){openEditor();return;}
     fx.play('open');
-    start(pairs(total).length>1 ? [first,total-first] : null);
+    if(isCampaign())data.current=level+1;
+    start(!exercise && pairs(total).length>1 ? [first,total-first] : null);
   };
-  $('next').onclick = () => {
-    if(secret) { secret=null; level=Math.min(data.level,levels.length-1); }
-    else level = (level+1)%levels.length;
+  function openMap(){
+    if(busy)return;
     fx.play('open');
-    start();
+    window.Trail.open({current:data.current,cleared:data.cleared,saved:memoryOK,onPick:id=>{
+      if(id===19||id===20){
+        secret=null;
+        practice=id;
+        start();
+      }else if(id>=1&&id<=Math.min(18,data.cleared+1)){
+        if(id!==data.current){
+          data.current=id;
+          data.checkpoint=null;
+        }
+        resume();
+      }
+    }});
+  }
+  $('mapButton').onclick=openMap;
+  $('next').onclick = () => {
+    if(isCampaign()&&level===17){openMap();return;}
+    fx.play('open');
+    resume();
   };
   document.addEventListener('keydown',e=>{
-    if(e.ctrlKey || e.altKey || e.metaKey || e.repeat || busy || album.open || tutorial.open || !/^[1-5]$/.test(e.key))return;
+    if(e.ctrlKey || e.altKey || e.metaKey || e.repeat || busy || album.open || tutorial.open || $('trail').open || !/^[1-5]$/.test(e.key))return;
     if(editor.open){if(draft.length<2) pick(+e.key);}
-    else if(!won) eat(+e.key,tray.children[+e.key-1]);
+    else if(!won && !exercise) eat(+e.key,tray.children[+e.key-1]);
   });
   updateCounter();
   makeKeys(tray,eat);
   makeKeys($('picker'),pick);
-  start();
+  resume();
 })();

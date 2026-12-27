@@ -1,0 +1,68 @@
+(function () {
+  'use strict';
+
+  const roster = Object.freeze([
+    { id: 'cuke', type: 'plant', name: '大嘴瓜', cost: 0, art: 'ready', detail: '啊呜两口，吃得刚刚好！' },
+    { id: 'pea', type: 'plant', name: '豌豆射手', cost: 2, art: 'pea-ready', detail: '噗噗！发射小豌豆！' },
+    { id: 'berry', type: 'plant', name: '草莓泡泡', cost: 8, art: 'berry-ready', detail: '吹个粉泡泡，包住小僵尸！' },
+    { id: 'jelly', type: 'zombie', name: '果冻小队', cost: 0, art: 'blue', detail: '蹦蹦跳跳，排好队等你数！' },
+    { id: 'giant', type: 'zombie', name: '巨人僵尸', cost: 4, art: 'giant', detail: '换上一只大个子，也只算一只！' },
+    { id: 'star', type: 'zombie', name: '星星僵尸', cost: 12, art: 'star', detail: '换上一只闪亮小星星，也算一只！' }
+  ].map(Object.freeze));
+
+  function seedCount(n) {
+    return Number.isSafeInteger(n) && n >= 0 && n % 2 === 0 ? n : 0;
+  }
+
+  function clean(data, levelCount=6) {
+    const seeds = seedCount(data?.seeds);
+    const level = data?.level;
+    function choice(type, fallback) {
+      return roster.some(r => r.type === type && r.id === data?.[type] && r.cost <= seeds)
+        ? data[type] : fallback;
+    }
+    return {
+      seeds,
+      plant: choice('plant', 'cuke'),
+      zombie: choice('zombie', 'jelly'),
+      level: Number.isInteger(level) && level >= 0 && level < levelCount ? level : 0
+    };
+  }
+
+  function question(seeds, random = Math.random) {
+    const round = seedCount(seeds) / 2;
+    // 每三轮都有一次找多、找少和一样多。每组换个顺序，左右位置另抽。
+    const kind = (round + Math.floor(round / 3)) % 3;
+    if (kind === 2) {
+      const count = round === 2 ? 3 : 1 + Math.floor(random() * 5);
+      return { left: count, right: count, ask: random() < 0.5 ? 'more' : 'less' };
+    }
+    // 先用差距明显的两组热身。之后从五个数中不放回抽取两个数。
+    let a = round + 1, b = round + 3;
+    if (round >= 3) {
+      a = 1 + Math.floor(random() * 5);
+      b = 1 + Math.floor(random() * 4);
+      if (b >= a) b++;
+    }
+    const [left, right] = random() < 0.5 ? [a, b] : [b, a];
+    return { left, right, ask: kind === 0 ? 'more' : 'less' };
+  }
+
+  function answer({ left, right, ask }) {
+    if (left === right) return 'equal';
+    const pickLeft = ask === 'more' ? left > right : left < right;
+    return pickLeft ? 'left' : 'right';
+  }
+
+  function reward(data, levelCount=6) {
+    const state = clean(data,levelCount);
+    state.seeds += 2;
+    const unlocked = roster.find(r => r.cost === state.seeds) || null;
+    if (unlocked) state[unlocked.type] = unlocked.id;
+    return { state, unlocked };
+  }
+
+  const api = Object.freeze({ roster, clean, question, answer, reward });
+  if (typeof window !== 'undefined') window.Harvest = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();

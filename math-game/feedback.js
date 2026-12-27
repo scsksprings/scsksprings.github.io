@@ -41,6 +41,20 @@
         osc.start(t);
         osc.stop(end + 0.01);
       }
+      // A soft breath of filtered noise, tapered at both ends.
+      function puff(delay, duration, level) {
+        const data = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+        const samples = data.getChannelData(0);
+        let air = 0;
+        for (let i = 0; i < samples.length; i++) {
+          air += 0.18 * (2 * Math.random() - 1 - air);
+          samples[i] = air * level * Math.sin(Math.PI * i / samples.length);
+        }
+        const source = ctx.createBufferSource();
+        source.buffer = data;
+        source.connect(bus);
+        source.start(now + delay);
+      }
       switch (name) {
         case 'tap': pop(0, 570, 230, 0.08, 0.6); break;
         case 'count': pop(0, 410, 1190, 0.15, 0.66); break;
@@ -50,6 +64,27 @@
           break;
         case 'hint': pop(0, 365, 188, 0.29, 0.55); break;
         case 'open': pop(0, 180, 665, 0.25, 0.75); break;
+        case 'pea':
+          pop(0, 156, 806, 0.15, 0.74, 'triangle');
+          pop(0.033, 520, 103, 0.14, 0.47);
+          puff(0.015, 0.11, 0.52);
+          break;
+        case 'bubble':
+          pop(0, 630 + Math.random() * 130, 1900, 0.079, 0.6);
+          pop(0.014, 384, 119, 0.088, 0.47);
+          break;
+        case 'seed':
+          pop(0, 1620, 1080, 0.075, 0.36);
+          pop(0.023, 2370, 2020, 0.093, 0.17);
+          pop(0.066, 268, 88, 0.123, 0.63, 'triangle');
+          puff(0.045, 0.105, 0.4);
+          break;
+        case 'unlock':
+          for (const t of [0, 0.052, 0.16, 0.19, 0.315]) {
+            pop(t, 250 + Math.random() * 325, 930 + Math.random() * 630, 0.2, 0.45);
+          }
+          puff(0.01, 0.395, 0.44);
+          break;
         case 'win':
           // A little hiccup, then a scatter of tiny bubbles.
           pop(0, 135, 293, 0.19, 0.83, 'triangle');

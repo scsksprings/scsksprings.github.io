@@ -302,3 +302,218 @@ dialog .face.large{font-size:22px;margin:1em auto .4em}
   #words{padding-top:.5em;margin-top:.6em}
   #words label{margin-bottom:.18em}
 }
+
+/* V1.1  种子袋和图鉴 */
+#collection{gap:.27em;padding:0 .85em 0 .28em;background:linear-gradient(#fffbe2,#ffe599)}
+#collection b{font:1000 1.27em/1 Arial,sans-serif;min-width:1.13em}
+#collection img{width:1.81em;height:1.81em;object-fit:contain}
+#collection .bank{width:2.36em;height:2.36em;margin-left:-.32em}
+.divider{display:block;width:2px;height:1.26em;margin:0 .18em;background:#c98631;box-shadow:1px 0 #fff8b9}
+#collection:disabled{opacity:.9}
+#album{width:min(92vw,640px);padding:20px clamp(14px,3vw,30px);overflow-x:hidden;overscroll-behavior:contain}
+#album h2{display:flex;align-items:center;justify-content:center;gap:.25em;margin:0 auto .25em}
+#album h2 img{width:1.36em;height:1.36em}
+.balance,#receipt,#receipt span,#prize{display:flex;gap:.3em;align-items:center;justify-content:center}
+.balance{flex-wrap:wrap;font-size:clamp(15px,1.55vw,18px)}
+.balance b{font:1000 1.4em/1 Arial,sans-serif;color:#af4a04}
+.balance img,#prize img,#receipt img{width:1.23em;height:1.44em;object-fit:contain}
+#forecast{display:block;color:#3c711d;margin-left:.36em}
+#storageNote{color:#a34410;margin:.25em 0;font-size:14px}
+#teams{display:grid;gap:10px;margin:10px auto}
+#teams h3{font-size:17px;letter-spacing:.18em;line-height:1.45;margin:.15em 0 .25em;color:#4b651d}
+#teams section{min-width:0}
+#teams section+section h3{color:#584090}
+.entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.3vw,13px)}
+.entry{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 3px 4px;min-width:0;border:2.5px solid #b4792f;border-radius:20px;background:linear-gradient(#fffef3,#ffecb4);box-shadow:0 3px 0 #c78139;font-size:clamp(15px,2vw,18px);line-height:1.34;transition:transform .15s}
+.entry:active{transform:translateY(3px)}
+.entry .portrait{height:clamp(64px,11.5dvh,117px);width:92%;object-fit:contain;filter:drop-shadow(0 3px 1px #47240120)}
+.entry b{margin:.17em 0 .05em}
+.entry small{display:flex;align-items:center;justify-content:center;gap:2px;font-size:max(14px,.82em);color:#804407;height:1.6em;white-space:nowrap}
+.entry small img{width:1em;height:1.32em;object-fit:contain}
+.entry[aria-pressed=true]{background:linear-gradient(#fdffca,#cdf489);border-color:#388324;box-shadow:0 3px 0 #266d1c,inset 0 0 0 2px #faffd4;color:#215419}
+.entry[aria-pressed=true] small{background:#337a21;color:white;min-width:4.2em;border-radius:2em}
+.entry.locked{background:#f5e5c7;border-color:#c1a778;box-shadow:0 3px 0 #b28b53}
+.entry.locked .portrait{filter:grayscale(.8) opacity(.60)}
+.entry.locked:before{content:'';position:absolute;right:8%;top:19%;width:1.04em;height:.95em;background:#b99045;border:2px solid #714216;box-shadow:inset 0 2px 0 #ffdd7e;border-radius:27%;z-index:2}
+.entry.locked:after{content:'';position:absolute;right:calc(8% + .20em);top:calc(19% - .56em);width:.63em;height:.78em;border:.16em solid #754e22;border-radius:55%;z-index:1}
+#info{margin:.9em auto 0;color:#62401e;font-size:clamp(14px,1.8vw,17px);line-height:1.36;min-height:1.4em}
+#album .face.large{margin:.6em auto .3em;font-size:clamp(18px,2.1vw,22px);--size:2.3em}
+#pack .giant img,#pack .star img{scale:-1 1}
+#pack:not(.many) .giant{width:min(31%,34dvh);aspect-ratio:448/381}
+#pack.bigGuest:not(.many) .jelly:not(.giant){width:min(15%,16.6dvh)}
+/* 大个子只占一个点数位置，跨行显示，避免遮住旁边的小伙伴。 */
+#pack.bigGuest.many{
+  grid-template-columns:repeat(var(--smallCols),minmax(0,1fr)) minmax(0,1.97fr);
+  column-gap:1.2%;row-gap:4%;align-items:center;
+}
+#pack.bigGuest.many .giant{grid-column:-2 / -1;grid-row:1 / -1;height:80%;align-self:center;aspect-ratio:auto}
+#pack.bigGuest.many .giant:before{width:96%}
+#pack .star img{filter:drop-shadow(0 0 7px #fff79a)}
+#pack .giant.marked:after{bottom:88%}
+#pack.many .giant.marked:after{bottom:62%}
+#plant[data-hero=berry] .ready{animation:bob 2.85s ease-in-out infinite}
+#sparkles .shot,#sparkles .coin{position:absolute;width:clamp(20px,2.4vw,56px);height:auto;aspect-ratio:1;opacity:1;translate:-50% -50%;border-radius:50%;filter:drop-shadow(0 2px 3px #62513142)}
+#sparkles .coin{width:clamp(30px,4.7vw,75px);aspect-ratio:auto;border-radius:0}
+.shot.pea{background:radial-gradient(circle at 30% 25%,white 5%,#deff5f 16%,#8bce10 58%,#49970b 78%);border:2px solid #236219}
+.shot.berry{background:radial-gradient(circle at 31% 20%,white 7%,#ffe1ff7a 18%,transparent 47%,#84f0ff91 62%,#ff83d6b8 78%);border:2px solid #ff7dd2;box-shadow:0 0 5px #fff,inset 0 3px 3px white}
+
+/* 把每一粒种子单独画在篮子里，数量和可点击的答案来自同一道题。 */
+#harvest{
+  --basket:min(26vw,35dvh);position:absolute;top:30%;bottom:5%;left:1%;right:1%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.1dvh,24px);
+}
+#baskets{display:flex;align-items:center;width:max-content;justify-content:center;gap:calc(var(--basket)*.16)}
+.basket{width:var(--basket);height:var(--basket);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;filter:drop-shadow(0 .45vw .2vw #304e0b44);transition:transform .18s}
+.basket:before{content:"";position:absolute;inset:0 0 15%;background:url('./art/basket.webp') center bottom/100% auto no-repeat}
+.basket b{font:900 clamp(19px,calc(var(--basket)*.104),40px)/1.45 'Arial Rounded MT Bold',Arial,'Microsoft YaHei',sans-serif;color:#6d3812;min-width:3.5em;letter-spacing:.02em;background:linear-gradient(#fffcda,#ffdf96);border:.085em solid #753414;box-shadow:0 .12em 0 #8f3d17,inset 0 .08em 0 white;border-radius:1em;position:relative}
+.pile{position:absolute;left:16%;width:68%;top:8.5%;height:41%;pointer-events:none}
+.pile img{position:absolute;width:25.8%;height:56%;object-fit:contain;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 1px #76300836)}
+.pile[data-n="2"] img:first-child,.pile[data-n="4"] img:nth-child(odd){left:29%}
+.pile[data-n="2"] img:last-child,.pile[data-n="4"] img:nth-child(even){left:71%}
+.pile[data-n="3"] img:first-child{left:18%}.pile[data-n="3"] img:last-child{left:82%}
+.pile[data-n="4"] img:nth-child(-n+2),.pile[data-n="5"] img:nth-child(-n+2){top:24%}
+.pile[data-n="4"] img:nth-last-child(-n+2),.pile[data-n="5"] img:nth-last-child(-n+2){top:79%}
+.pile[data-n="5"] img:first-child,.pile[data-n="5"] img:nth-child(4){left:17%}
+.pile[data-n="5"] img:nth-child(2),.pile[data-n="5"] img:last-child{left:83%}
+#equal{--size:calc(var(--basket)*.435);font-size:clamp(18px,calc(var(--basket)*.077),34px);flex-direction:column;justify-content:center;width:var(--size);height:var(--size);padding:0;gap:0;line-height:1.4;margin-bottom:calc(var(--basket)*.16)}
+#equal span{font:1000 2.6em/.74 Arial,sans-serif;display:block}
+#baskets .rightAnswer{filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 18px #ffdf28);transform:translateY(-5px)}
+@media(hover:hover){.basket:not(:disabled):hover{transform:translateY(-5%);filter:drop-shadow(0 4px 3px #36701357) drop-shadow(0 0 7px #fff679)}}
+.basket:active{transform:scale(.96)}
+#tips,#announcement,#prize{
+  display:flex;align-items:center;justify-content:center;border-radius:2em;font-size:clamp(18px,calc(1.9 * var(--unit)),39px);
+  line-height:1.43;padding:.25em .9em;background:#286a25;border:2px solid #194519;box-shadow:inset 0 2px 1px #88cd4b,0 3px 0 #1d4b19;color:#fffde6;text-shadow:0 2px #134812;
+}
+#prize{color:#723508;background:linear-gradient(#fffde5,#ffedab);text-shadow:none;border-color:#844916;box-shadow:inset 0 2px 0 white,0 3px #994a1d;font-size:clamp(16px,calc(1.52 * var(--unit)),34px);padding:.21em .75em}
+#tips.matching{font-size:clamp(16px,calc(1.5 * var(--unit)),33px);display:grid;grid-template-columns:auto auto;column-gap:1em;border-radius:1em;row-gap:.15em}
+#tips.matching span{display:flex;gap:.3em;align-items:center;min-width:9.3em}
+.matching b{grid-column:2;grid-row:1/3}
+.matching img{height:1.27em;width:1.25em;object-fit:contain}
+.matching .pair{filter:grayscale(.85);opacity:.76}
+.matching .extra{filter:drop-shadow(0 0 3px yellow)}
+#receipt{gap:.6em;color:#6a3913;font:1000 clamp(19px,calc(2.12 * var(--unit)),40px)/1.23 Arial,sans-serif;margin-top:.38em}
+#receipt span,#receipt b{background:#fff4c8;border:2px solid #934617;border-radius:.8em;padding:.13em .64em;box-shadow:0 3px 0 #8a3f15}
+#receipt span{background:#ffdf5b;gap:.12em;padding:.11em .46em}
+#announcement{font-size:clamp(16px,calc(1.68 * var(--unit)),36px)}
+#game[data-phase=result] #solved{gap:clamp(7px,1.3vh,1.4em)}
+#game[data-phase=result] .equation{font-size:calc(4.32 * var(--unit))}
+#game[data-phase=result] #after{margin-bottom:5vh}
+#game[data-phase=result] #plant .happy{filter:drop-shadow(0 0 7px #fcffa6)}
+@media(min-aspect-ratio:5/4){
+  #collection{min-width:7em}
+  #game:not([data-phase=compare]) nav{flex-wrap:nowrap}
+  #mission{top:20%}
+}
+@media(max-aspect-ratio:5/4){
+  #game[data-phase=result] #solved{align-self:center;margin:0}
+  #game[data-phase=result] .equation{font-size:6vw}
+  #receipt{font-size:3.32vw}
+  #announcement{font-size:2.6vw}
+  #harvest{--basket:min(31vw,32dvh);gap:3vh}
+  #tips{font-size:max(17px,2.7vw)}
+}
+@media(max-aspect-ratio:4/5){
+  #game{--edgex:2.8vw}
+  #mission{top:22.7%}
+  nav{gap:1.5vw}
+  h1{width:32vw}
+  nav .face{--size:clamp(37px,10.5vw,65px)}
+  #collection{gap:.08em;padding:0 .34em 0 .14em}
+  #collection img.bank{width:2.08em;height:2.15em}
+  #collection img.journal{width:1.51em;height:1.51em}
+  #collection .divider{margin:0 .12em;width:1px}
+  #collection .bookname{display:none}
+  #make{padding-inline:.44em}
+  #make svg{display:none}
+  #make span{font-size:0}
+  #make span:after{content:'出题';font-size:clamp(14px,3.8vw,28px)}
+  #album{width:min(96vw,560px);padding:17px 9px 13px}
+  #album h2{font-size:clamp(23px,5vw,32px)}
+  #album .round{--size:38px;top:10px;right:10px}
+  #album .entry{border-radius:15px}
+  #teams{margin:7px 0 9px;gap:7px}
+  #teams h3{margin:0 0 3px;font-size:16px}
+  #forecast{flex-basis:100%;margin:0}
+  #info{font-size:14px}
+  #harvest{--basket:37vw;gap:4.4dvh;top:29%;bottom:8%}
+  #baskets{gap:1.6vw}
+  #equal{--size:19vw;font-size:max(14px,3.4vw)}
+  .basket b{font-size:5vw}
+  #tips{font-size:max(16px,4.1vw)}
+  #tips.matching{display:flex;flex-direction:column;gap:.2em;font-size:max(15px,3.7vw)}
+  #tips.matching b{margin-top:.1em}
+  #prize{font-size:max(16px,4vw)}
+  #game[data-phase=result] .field{bottom:37%;height:32%}
+  #game[data-phase=result] #solved{gap:1.25vh}
+  #game[data-phase=result] .equation{font-size:7.35vw}
+  #game[data-phase=result] #compare{margin:0;font-size:max(14px,3.25vw)}
+  #game[data-phase=result] #plant{align-self:center;height:64%}
+  #announcement{font-size:max(14px,3.65vw);padding:.27em .45em;line-height:1.38}
+  #receipt{font-size:max(17px,4.7vw);gap:.28em;margin-top:.2em}
+  #pack.bigGuest,#pack.bigGuest.many{
+    grid-template-columns:repeat(var(--smallCols),minmax(0,1fr)) minmax(0,2fr);
+    height:min(100%,48vw);row-gap:2%;column-gap:.8vw;align-items:center;
+  }
+  #pack.bigGuest[data-count="1"]{grid-template-columns:1fr}
+  #pack.bigGuest.many:is([data-count="8"],[data-count="9"],[data-count="10"]){
+    grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);
+    grid-template-rows:repeat(3,minmax(0,1fr));
+  }
+  #pack.bigGuest:not(.many) .jelly:not(.giant){width:100%}
+  #pack.bigGuest .jelly:not(.giant){grid-row:auto;left:auto;aspect-ratio:auto;align-self:center}
+  #pack.bigGuest .jelly.giant{
+    grid-column:-2 / -1;grid-row:1 / -1;left:auto;align-self:center;width:100%;height:auto;
+    max-width:33vw;max-height:none;aspect-ratio:448/381;
+  }
+  #pack.bigGuest .giant:before{max-width:none}
+  #pack.bigGuest .giant.marked:after{bottom:72%;left:20%}
+}
+@media(max-width:365px) and (orientation:portrait){
+  #collection .bank,#collection .divider{display:none}
+  #collection{padding-inline:.17em}
+  #album .entry{font-size:14px}
+  #album .entry small{font-size:13px}
+  #album .entry .portrait{height:60px}
+}
+@media(min-aspect-ratio:4/5) and (max-width:960px){
+  h1{width:23vw}
+  #make{padding:0 .62em}
+  #make svg,#collection .bookname{display:none}
+  #collection{padding-right:.4em}
+  #mission{top:22.1%}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #album{width:min(96vw,880px);padding:9px 10px;max-height:94dvh}
+  #album h2{font-size:20px;margin-bottom:0}
+  #album .balance{font-size:14px}
+  #teams{grid-template-columns:1fr 1fr;gap:1.5vw;margin:3px 0 6px}
+  #teams h3{font-size:14px;margin:0}
+  #teams .entry{padding:3px 1px;border-radius:12px;font-size:14px}
+  #teams .entry small{font-size:13px}
+  #teams .portrait{height:clamp(49px,17vh,95px)}
+  #album .face.large{--size:34px;font-size:16px;margin:.25em auto}
+  #album #info{margin:.5em auto 0;font-size:14px}
+  #album .round{--size:32px;top:6px}
+  #harvest{gap:2dvh;--basket:34dvh;top:29%;bottom:3%}
+  #equal{font-size:15px;--size:16.5dvh}
+  #tips{font-size:16px}
+  #tips.matching{font-size:14px}
+  #prize{font-size:14px}
+  #mission{top:21%}
+  #game[data-phase=result] .field{bottom:34%}
+  #game[data-phase=result] .equation{font-size:6.8vh}
+  #game[data-phase=result] #compare{font-size:14px;padding:.12em .6em}
+  #game[data-phase=result] #receipt{font-size:15px}
+  #game[data-phase=result] #announcement{font-size:14px;padding:.12em .7em}
+  #game[data-phase=result] #after{margin-bottom:2.5vh}
+  #game[data-phase=result] #after .face{font-size:17px;--size:2.25em}
+}
+@media(orientation:landscape) and (max-height:410px){
+  #game[data-phase=result] #solved{gap:5px}
+  #game[data-phase=result] #receipt{margin:0}
+  #game[data-phase=result] #receipt b,#game[data-phase=result] #receipt span{border-width:1px;padding:0 .47em}
+  #game[data-phase=result] #receipt img{height:1.2em}
+  #game[data-phase=result] #compare{line-height:1.24}
+  #game[data-phase=result] #announcement{border-width:1px}
+  #game[data-phase=result] #solved:has(#compare:not([hidden])){display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center}
+}

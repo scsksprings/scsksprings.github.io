@@ -3,7 +3,7 @@
   const H = typeof module !== 'undefined' && module.exports
     ? require('./harvest.js') : window.Harvest;
   const plants = H.roster.filter(r => r.type === 'plant');
-  const lastLevel = 18;
+  const lastLevel = 36;
   const costs = [20, 40];
   const bonuses = [0, 2, 5];
   const within = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;

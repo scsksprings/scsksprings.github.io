@@ -1,0 +1,88 @@
+/* 新的三片地图 */
+#game[data-zone=pond]{background-image:url(art/pond.webp)}
+#game[data-zone=dune]{background-image:url(art/dune.webp)}
+#game[data-zone=stars]{background-image:url(art/stars.webp)}
+#game[data-zone=pond]:not(.fight) #level{background:linear-gradient(#35c2bd,#067979);border-color:#084855;text-shadow:0 2px #06614c}
+#game[data-zone=dune]:not(.fight) #level{background:linear-gradient(#ee882a,#b04b0e);border-color:#753914;text-shadow:0 2px #7c310a}
+#game[data-zone=stars]:not(.fight) #level{background:linear-gradient(#8c80ed,#4841ab);border-color:#37266b;text-shadow:0 2px #35206a}
+#game[data-zone=stars] #vehicle img{animation:floatShip 2.5s ease-in-out infinite}
+#game.chain #level mark{text-shadow:none}
+#game.chain #level{padding-inline:.7em;font-size:clamp(15px,calc(1.65 * var(--unit)),32px)}
+#game.chain #level svg{display:none}
+#game.chain #goal{min-width:9.25em}
+#game.chain .equation{white-space:nowrap;font-family:"Arial Rounded MT Bold",Arial,sans-serif;letter-spacing:0}
+#game.chain[data-phase=result] .equation{font-size:min(3.68vw,6dvh)}
+#skirmish{
+  position:absolute;top:min(8.1vw,14.4dvh);left:0;--rim:#552067;--tint:#fff1ff;--bottom:#e5a3fd;--lip:#aa65cf;
+  gap:.24em;padding:0 .69em 0 .28em;font-size:clamp(15px,calc(var(--unit)*1.5),27px);--size:clamp(40px,calc(var(--unit)*3.95),72px)
+}
+#skirmish img{width:2.32em;height:2.3em;object-fit:contain;transform:rotate(-10deg)}
+#switchBook{display:flex;justify-content:center;gap:.5em;margin-top:.45em}
+#switchBook button{
+  color:#693c15;background:#ffecb8;border:2px solid #ac691d;border-radius:.9em;
+  font-size:clamp(15px,1.8vw,20px);padding:.32em .96em;box-shadow:0 .12em #8b5317
+}
+#pickPlants[aria-pressed=true]{background:#398325;border-color:#1d651a;color:white;box-shadow:0 .12em #255720}
+#pickZombies[aria-pressed=true]{background:#8b46a0;border-color:#612973;color:white;box-shadow:0 .12em #562674}
+#album #teams{display:block}
+#album #teams h3{display:none}
+#album #teams .entries{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,11px)}
+#album #teams .portrait{height:clamp(50px,9.8dvh,112px)}
+#album #teams .entry{font-size:clamp(14px,1.72vw,18px)}
+#album #teams .entry small{min-width:0}
+#album #teams .entry[aria-pressed=true] small{padding:0 .45em}
+#album #teams .entry b{white-space:nowrap;line-height:1.2}
+#album #info{min-height:1.5em}
+#words{grid-row:2/10}
+@media(max-aspect-ratio:5/4) and (min-aspect-ratio:4/5){
+  #skirmish{top:10vw;font-size:clamp(13px,1.8vw,24px);--size:4.9vw}
+}
+@media(max-aspect-ratio:4/5){
+  #skirmish{top:max(12vw,46px);left:50%;translate:-50% 0;padding:0 .6em 0 .32em;--size:clamp(34px,8.5vw,49px);font-size:clamp(14px,3.6vw,20px)}
+  #skirmish img{height:2em;width:2em}
+  #game.chain #level{font-size:clamp(14px,3.9vw,24px)}
+  #game.chain #goal{min-width:8.8em;font-size:1.22em;padding-top:.59em}
+  #game.chain[data-phase=result] .equation{font-size:5.22vw}
+  #album #teams .entries{column-gap:1.3vw;row-gap:7px}
+  #album #teams .entry b{font-size:min(3.65vw,17px)}
+  #album #teams .entry{padding-inline:1px}
+  #album #teams .entry.locked small{font-size:min(3vw,15px);gap:0}
+  #switchBook button{font-size:min(4vw,18px)}
+  #album #teams .portrait{height:clamp(44px,8.75dvh,85px)}
+}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
+  #game header #skirmish,#game header #mapButton,#game header #make{top:8dvh;--size:6dvh;font-size:min(3.58vw,2.38dvh)}
+  #game.chain #mission{top:24.7%}
+  #game.chain #goal{font-size:min(4.9vw,3.54dvh)}
+  #game.chain #level{font-size:min(3.45vw,2.55dvh)}
+}
+@media(max-width:354px) and (max-aspect-ratio:3/5){
+  #game header #skirmish,#game header #mapButton,#game header #make{top:43px;--size:31px}
+  #game.chain #mission{top:25.2%}
+}
+@media(max-height:650px) and (orientation:portrait){
+  #album #teams .portrait{height:7.35dvh}
+  #album #teams .entry{padding-block:2px}
+  #album #teams .entry small{height:1.35em}
+  #switchBook button{padding:.31em .71em}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #skirmish{top:11.5dvh;--size:8.5dvh;font-size:clamp(12px,3.35dvh,16px)}
+  #game.chain #level{font-size:clamp(12px,3.05dvh,17px)}
+  #album{width:95vw;max-width:96vw}
+  #album #teams .entries{grid-template-columns:repeat(8,minmax(0,1fr));gap:.65vw}
+  #album #teams .portrait{height:clamp(36px,13.6dvh,68px)}
+  #album #teams .entry{font-size:clamp(11px,1.7vw,16px)}
+  #album #teams .entry small,#album #teams .entry.locked small{font-size:clamp(10px,1.61vw,14px)}
+  #album #teams #boost{width:72%;margin-top:7px}
+  #album .face.large{position:static}
+  #album:has(#pickPlants[aria-pressed=true]) .face.large{position:absolute;bottom:14%;right:5%;margin:0}
+  #switchBook{position:absolute;left:14px;top:7px;margin:0}
+  #switchBook button{font-size:clamp(11px,1.82vw,15px);padding:.25em .6em}
+  #album #info{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:390px){
+  #game #skirmish{top:12.5dvh;--size:8dvh;font-size:12px}
+  #album #teams .portrait{height:11dvh}
+  #album .entry b{margin:0}
+}

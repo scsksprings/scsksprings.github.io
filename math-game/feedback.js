@@ -77,6 +77,27 @@
           puff(0, 0.46, 0.76);
           for(const d of [0,0.027,0.067,0.16]) pop(d,1400+Math.random()*1600,640,0.18,0.23);
           break;
+        case 'lotus':
+          // 水花和花瓣展开时的轻响。
+          pop(0, 485, 1180, 0.145, 0.35);
+          pop(0.058, 820, 1790, 0.13, 0.24);
+          puff(0.012, 0.19, 0.28);
+          break;
+        case 'cactus':
+          for (const d of [0, 0.035, 0.065]) {
+            pop(d, 685 + Math.random()*140, 165, 0.055, 0.33, 'triangle');
+            puff(d, 0.062, 0.34);
+          }
+          break;
+        case 'dragon':
+          puff(0, 0.29, 0.75);
+          pop(0.02, 248, 77, 0.27, 0.5, 'triangle');
+          break;
+        case 'bamboo':
+          puff(0, 0.14, 0.38);
+          pop(0, 1270, 172, 0.127, 0.35, 'triangle');
+          pop(0.056, 690, 117, 0.099, 0.27, 'triangle');
+          break;
         case 'seed':
           pop(0, 1620, 1080, 0.075, 0.36);
           pop(0.023, 2370, 2020, 0.093, 0.17);

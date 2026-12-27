@@ -6,6 +6,10 @@
 .boss-fx.fx-pea {--tint:#dfff55;--edge:#5aa41b}
 .boss-fx.fx-ice {--tint:#a4f8ff;--edge:#17a8ff}
 .boss-fx.fx-berry {--tint:#ffb1e3;--edge:#ff53aa}
+.boss-fx.fx-lotus {--tint:#ffe1f5;--edge:#eb358e}
+.boss-fx.fx-cactus {--tint:#ffe265;--edge:#248b41}
+.boss-fx.fx-dragon {--tint:#ffc02d;--edge:#e33e0f}
+.boss-fx.fx-bamboo {--tint:#a9fbff;--edge:#5532b5}
 .boss-fx .fx-bolt {z-index:2;filter:drop-shadow(0 2px 2px #38531d66)}
 .boss-fx.tier-2 .fx-bolt {filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #20baff)}
 .boss-fx.tier-3 .fx-bolt {filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffaf00)}
@@ -23,11 +27,15 @@
   background:radial-gradient(ellipse at 31% 19%,white 5%,#ffcfef91 10%,#ff77d577 41%,#ffe5fc6e 65%,#ff95d4d1 70%);
   box-shadow:inset 0 2px 4px white,inset 0 -4px 5px #ffebfc,0 0 6px #ffd7ed
 }
-.boss-fx .fx-vine path {stroke-dasharray:100;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.boss-fx .fx-vine path,.boss-fx .fx-lightning path {stroke-dasharray:100;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .boss-fx .vine-top,.boss-fx .vine-low {transform-origin:10% 50%}
 .boss-fx .fx-splinter {background:var(--tint);border-radius:50%;box-shadow:0 0 4px var(--edge)}
 .boss-fx.fx-ice .fx-splinter {border-radius:0;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background:linear-gradient(110deg,#f0ffff,#30caff)}
 .boss-fx.fx-cuke .fx-splinter {border-radius:70% 0;background:linear-gradient(45deg,#5aa725 40%,#e3ff59 43%,#94da41 56%)}
+.boss-fx.fx-lotus .fx-splinter {border-radius:85% 0;background:linear-gradient(45deg,#e72774 5%,#ff9bd5 51%,white)}
+.boss-fx.fx-cactus .fx-splinter {clip-path:polygon(0 50%,75% 11%,100% 50%,75% 89%);background:linear-gradient(#3c8d19,#c8fb60)}
+.boss-fx.fx-dragon .fx-splinter {background:radial-gradient(#fff9ad,#ffc228 38%,#ff490a 70%);box-shadow:0 0 6px #ef3b0a}
+.boss-fx.fx-bamboo .fx-splinter {border-radius:0;clip-path:polygon(41% 0,92% 0,60% 39%,90% 35%,16% 100%,37% 52%,8% 55%);background:#ffdf19}
 .boss-fx .fx-glint {
   background:white;clip-path:polygon(50% 0,61% 33%,93% 7%,68% 40%,100% 50%,67% 61%,93% 93%,61% 68%,50% 100%,39% 68%,7% 93%,32% 60%,0 50%,33% 39%,7% 7%,39% 32%)
 }
@@ -41,3 +49,23 @@
   border:3px solid #d6ffff;border-radius:19% 12% 21% 8%;box-shadow:inset 0 0 13px #0ca2fc,0 0 4px #0e95d6
 }
 .boss-fx .fx-puff {background:radial-gradient(circle at 35% 20%,#fff,#fff8d8 59%,#ffda97);border-radius:50%}
+
+/* 田园分合题一支小弹丸对应一只果冻，和首领战使用相同的色彩。 */
+#sparkles .shot.lotus {
+  background:radial-gradient(circle,#ffdc39 18%,#fff1f7 20% 27%,transparent 28%),
+    radial-gradient(ellipse 26% 50%,#fff2fc 13%,#ff64ad 93%,transparent),
+    radial-gradient(ellipse 50% 26%,#fff2fc 13%,#ff64ad 93%,transparent),
+    radial-gradient(circle,#fc499b 52%,transparent 54%)
+}
+#sparkles .shot.cactus {
+  clip-path:polygon(0 15%,32% 35%,40% 12%,100% 50%,40% 88%,32% 65%,0 85%,12% 50%);
+  background:linear-gradient(90deg,#198643 16%,#c9ff58 35%,transparent 36%),linear-gradient(#ee9322,#fffebd 44%,#ffd92c 51%,#d97809)
+}
+#sparkles .shot.dragon {
+  background:radial-gradient(circle at 64% 52%,#fffacf 9%,#ffdd50 29%,#ff8316 45%,#f03511 62%);
+  box-shadow:-5px 0 4px #ff8b0d,0 0 2px 1px #d73704
+}
+#sparkles .shot.bamboo {
+  background:linear-gradient(110deg,#ffb000,#ffef5e 43%,#fff);border-radius:0;
+  clip-path:polygon(46% 0,86% 0,62% 38%,94% 34%,12% 100%,38% 58%,8% 62%)
+}

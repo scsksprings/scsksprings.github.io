@@ -6,9 +6,18 @@
     { id: 'pea', type: 'plant', name: '豌豆射手', cost: 2, art: 'pea-ready', detail: '噗噗！发射小豌豆！' },
     { id: 'ice', type: 'plant', name: '寒冰菇', cost: 6, art: 'ice-ready', detail: '点雪花，让僵尸停下来慢慢数！' },
     { id: 'berry', type: 'plant', name: '草莓泡泡', cost: 8, art: 'berry-ready', detail: '吹个粉泡泡，包住小僵尸！' },
+    { id: 'lotus', type: 'plant', name: '莲花仙子', cost: 14, art: 'lotus-ready', detail: '莲光能击破护盾！' },
+    { id: 'cactus', type: 'plant', name: '仙人球', cost: 20, art: 'cactus-ready', detail: '飞刺能同时攻击一群僵尸！' },
+    { id: 'dragon', type: 'plant', name: '火龙果', cost: 32, art: 'dragon-ready', detail: '火球会弹向下一只僵尸！' },
+    { id: 'bamboo', type: 'plant', name: '雷电竹', cost: 48, art: 'bamboo-ready', detail: '闪电能追击两只小僵尸！' },
     { id: 'jelly', type: 'zombie', name: '果冻小队', cost: 0, art: 'blue', detail: '蹦蹦跳跳，排好队等你数！' },
     { id: 'giant', type: 'zombie', name: '巨人僵尸', cost: 4, art: 'giant', detail: '换上一只大个子，也只算一只！' },
-    { id: 'star', type: 'zombie', name: '星星僵尸', cost: 12, art: 'star', detail: '换上一只闪亮小星星，也算一只！' }
+    { id: 'star', type: 'zombie', name: '星星僵尸', cost: 12, art: 'star', detail: '换上一只闪亮小星星，也算一只！' },
+    { id: 'diver', type: 'zombie', name: '潜水僵尸', cost: 16, art: 'diver', detail: '戴上潜水镜，水里也能看清啦！' },
+    { id: 'miner', type: 'zombie', name: '矿工僵尸', cost: 24, art: 'miner', detail: '戴矿工帽的小挖掘家！' },
+    { id: 'astro', type: 'zombie', name: '太空僵尸', cost: 30, art: 'astro', detail: '背着小火箭，飞上星空！' },
+    { id: 'storm', type: 'zombie', name: '雷云僵尸', cost: 36, art: 'storm', detail: '举起双手，雷声隆隆！' },
+    { id: 'flame', type: 'zombie', name: '火焰僵尸', cost: 42, art: 'flame', detail: '小心它手里的火苗！' }
   ].map(Object.freeze));
 
   function seedCount(n) {

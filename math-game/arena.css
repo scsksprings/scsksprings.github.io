@@ -1,0 +1,174 @@
+/* 两翼选队员，中间算题出招。手机竖屏时，目标在上，植物在下。 */
+#arena{
+  --gold:#ffbe36;--purple:#4b2566;--ink:#59330f;--space:clamp(7px,1.35vmin,22px);
+  --corner:clamp(14px,2.4vmin,32px);--text:clamp(16px,2.15vmin,35px);
+  border:none;border-radius:0;margin:0;padding:0;width:100vw;height:100dvh;
+  max-height:none;max-width:none;overflow:auto;color:var(--ink);background:#5742ae;
+  font-size:var(--text);overscroll-behavior:contain
+}
+#arenaFloor{
+  width:100%;height:100%;min-height:320px;padding:var(--space) max(2.25vw,env(safe-area-inset-right),env(safe-area-inset-left)) calc(var(--space) + 5px);
+  position:relative;display:grid;grid-template-areas:"nav nav nav" "allies core foes";
+  grid-template-rows:9% 1fr;grid-template-columns:minmax(0,25%) minmax(0,1fr) minmax(0,25%);
+  gap:var(--space) 2.1vw;overflow:hidden;isolation:isolate;
+  background:linear-gradient(#23195a91,#13145905 45%,#0a275159),url(art/stars.webp) center/cover
+}
+#arenaFloor:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#edf9ff38,transparent 70%)}
+#arena .aTop,#arena .aTop>div,#arena #aAnswers,#arena .bench h3,#arena #aFight{display:flex;align-items:center;justify-content:space-between}
+#arena .aTop{grid-area:nav;gap:.5em}
+#arena .aTop>div{gap:.75em;color:#fff7ad;text-shadow:0 2px var(--purple)}
+#arena .aTop h2{
+  margin:0;position:absolute;left:50%;transform:translateX(-50%);color:#fff6a2;
+  font-size:clamp(23px,4dvh,64px);letter-spacing:.12em;line-height:1.2;white-space:nowrap;
+  -webkit-text-stroke:.14em #492266;paint-order:stroke fill;text-shadow:0 .11em #482156,0 0 .52em #b543ed
+}
+#arena .aTop h2:before,#arena .aTop h2:after{content:"✦";font-size:.65em;vertical-align:12%;margin:0 .33em;color:#ffc832}
+#arena .face{--size:clamp(34px,5.7dvh,76px);font-size:1em}
+#arena .aTop .round{font-size:1.3em}
+#arena .bench{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.55em}
+#arena .allies{grid-area:allies;--edge:#186331;--top:#d8ff9b;--low:#8edb69;--glow:#74ff66}
+#arena .foes{grid-area:foes;--edge:#582576;--top:#ffe8fe;--low:#c8a6fb;--glow:#f458d6}
+#arena .bench h3{
+  background:linear-gradient(var(--top),var(--low));color:var(--edge);
+  border:.14em solid var(--edge);margin:0;padding:.25em .75em;border-radius:2em;
+  box-shadow:inset 0 2px #fffd,0 3px var(--edge);line-height:1.22;font-size:1.04em
+}
+#arena .bench small{font-size:.84em}
+#aTeam,#aGang{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--space)}
+#arena .aCard{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;min-height:0;
+  position:relative;gap:.12em;padding:.4em .18em .27em;color:var(--edge);
+  background:linear-gradient(155deg,#fffdee,#fff4d9 45%,var(--top));
+  border:clamp(2px,.32vmin,5px) solid var(--edge);border-radius:var(--corner);
+  box-shadow:0 .2em var(--edge),inset 0 0 0 .13em #fff9,0 .43em .2em #21124665;
+  transition:transform .16s;
+}
+#arena .aCard img{flex:1;min-height:0;max-height:100%;width:94%;object-fit:contain;filter:drop-shadow(0 2px 2px #42200626)}
+#arena .aCard span{display:flex;align-items:center;gap:.26em;font-size:clamp(12px,min(1.38vw,2.04dvh),30px);line-height:1.28;white-space:nowrap}
+#arena .aCard small{background:var(--edge);color:white;padding:.05em .37em .11em;border-radius:2em}
+#arena .aCard[aria-pressed=true]{
+  z-index:1;border-color:#a44800;background:linear-gradient(#fffcd4,#ffd348);color:#783708;
+  box-shadow:0 0 0 .13em #ffffb7,0 .2em .04em #a24806,0 0 1em #ffca33,inset 0 2px white
+}
+#arena .aCard[aria-pressed=true]:before{
+  content:'✓';position:absolute;z-index:1;top:-.3em;left:-.18em;width:1.43em;line-height:1.4;
+  color:white;background:#f87b17;border:.12em solid #fff;border-radius:50%;text-shadow:0 1px #91350b
+}
+#arena .aCard.isOut{opacity:.66;filter:saturate(.25)}
+#arena .allies .isOut small{background:#8a4208}
+#arena .guard small{background:#106eb1}
+#arena .aCard.aDamage{background:#ffbb76}
+#arena .aCard.counter{box-shadow:0 0 0 .2em #fff,0 0 1.25em #ff79f8}
+#arena .aCard:active:not(:disabled){transform:scale(.96)}
+@media(hover:hover){#arena .aCard:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.05)}}
+#arena #aGang.lastWave{display:flex;flex-direction:column;justify-content:center}
+#arena .lastWave .aCard{height:60%}
+#arenaCore{grid-area:core;align-self:stretch;display:flex;flex-direction:column;justify-content:space-evenly;min-width:0;min-height:0;gap:.55em}
+#arena #aFight{min-height:0;flex:1;gap:1%;width:100%;justify-content:center}
+#arena .fighter{display:flex;flex-direction:column;height:100%;min-width:0;width:33%;align-items:center}
+#arena .fighter>div{position:relative;min-height:0;flex:1;width:100%}
+#arena .fighter img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 1px #36183d4d)}
+#arena .fighter b{
+  display:inline-block;background:#2f651e;border:2px solid #e8ffb8;color:white;padding:.16em .63em;border-radius:2em;
+  white-space:nowrap;position:relative;font-size:clamp(12px,min(1.35vw,2dvh),28px)
+}
+#arena #aFoeName{background:#582074;border-color:#ffa2e6}
+#aComment{width:32%;color:white;text-shadow:0 1px 4px #31185e;line-height:1.35}
+#aAbility{display:block;color:#ffe248;font-size:1.6em;-webkit-text-stroke:.13em #452362;paint-order:stroke fill}
+#aEffect{display:block;font-size:.84em;text-wrap:balance}
+#aLog{align-self:center;color:#fff;border-radius:1.8em;box-shadow:inset 0 1px #fff5,0 2px #32184f;background:#402162e8;border:2px solid #d6aafa;padding:.27em .95em;line-height:1.4;font-size:clamp(14px,min(1.77vw,2.38dvh),34px)}
+#aLesson{
+  position:relative;align-self:center;width:min(98%,64dvh);
+  background:linear-gradient(#fffdf0,#ffebc0);border:.18em solid #703816;border-radius:var(--corner);color:#663612;
+  box-shadow:inset 0 0 0 .16em #fff,0 .18em #e79c45,0 .33em #713819,0 .5em .43em #25193444;
+  padding:.52em .92em .55em;line-height:1.3
+}
+#aWhole{font-size:clamp(16px,2.7vmin,41px);font-weight:900;letter-spacing:.018em;color:#704414}
+#aWhole mark,#level mark{border-radius:.38em;color:#743407;padding:0 .25em;background:#ffdf60}
+#aPart{margin:.07em auto .14em;font:1000 clamp(28px,min(4.2vw,6.6dvh),90px)/1.07 Arial,sans-serif;letter-spacing:.03em;color:#c74509}
+#aBeads{display:grid;grid-template-columns:repeat(5,1fr) .2fr repeat(5,1fr);gap:.37em .24em;width:97%;margin:auto;font:900 min(1.52vw,2.4dvh)/1 Arial}
+#aBeads>:nth-child(10n+6){grid-column:7}
+#aBeads>*{aspect-ratio:1;width:100%;min-width:0;border-radius:50%;position:relative;border:.12em solid #307815;color:white;background:radial-gradient(circle at 33% 19%,white 3%,#e0ff71 14%,#8bcf1b 40%,#439506 82%);text-shadow:0 1px 3px #283500}
+#aBeads .space{background:#e4d2ad;border-color:#d4b87e}
+#aBeads .added{border-color:#b75903;background:radial-gradient(circle at 33% 19%,white 3%,#ffe874 14%,#ffaa0b 45%,#f56d14 82%)}
+#aBeads .gone{background:#d9e3b9;border-color:#96a782}
+#aBeads .gone:after{content:"";position:absolute;left:-8%;top:43%;width:116%;height:14%;transform:rotate(-43deg);border-radius:5em;background:#e95329}
+#aBeads button:not(:empty){background:#287330}
+#aHint{font-size:.88em;margin-top:.4em}
+#arena #aAnswers{justify-content:center;gap:.65em;padding:.26em 0 .4em}
+#arena .aKey{
+  display:grid;place-items:center;width:min(11vw,14dvh);height:min(10vw,12dvh);
+  border:clamp(2px,.42vmin,6px) solid var(--edge);border-radius:.5em;
+  background:linear-gradient(var(--top),var(--low));box-shadow:inset 0 .08em #fff8,inset 0 -.1em #0001,0 .08em var(--side),0 .14em var(--edge);
+  color:#fff;font:1000 min(5vw,7.7dvh)/1 Arial,sans-serif;text-shadow:0 .04em var(--edge);
+  -webkit-text-stroke:.062em var(--edge);paint-order:stroke fill
+}
+.aKey:first-child{--edge:#942d19;--top:#ff9b78;--low:#ff5340;--side:#db4b22}
+.aKey:nth-child(2){--edge:#346916;--top:#ceef60;--low:#7fc826;--side:#5da10c}
+.aKey:nth-child(3){--edge:#135382;--top:#75cdfe;--low:#219be6;--side:#1972bb}
+#arena .aKey:active,#arena .aKey.picked{translate:0 .1em;filter:brightness(1.17)}
+#aParticles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.aBolt{position:absolute;display:grid;place-items:center;translate:-50% -50%;color:#ffe623;filter:drop-shadow(0 0 5px white);font-size:clamp(23px,5vmin,72px)}
+#aOffline{position:absolute;top:1px;right:10%;color:white}
+#arena .victory .bench,#arena .victory #arenaCore{display:none}
+#aFinish{grid-area:2/1/3/-1;align-self:center;justify-self:center;background:linear-gradient(#fffef1,#ffebad);padding:1.2em 2.4em;border:.22em solid #794416;border-radius:1.6em;box-shadow:0 .28em #79361a}
+#aFinish h3{font-size:1.7em;margin:.1em 0;color:#397b15}
+#aFinish img{width:60%;height:min(32dvh,260px);object-fit:contain;animation:jump .68s}
+.aTrophy{font-size:1.6em;color:#ffb100;text-shadow:0 2px #89410b}
+#aFinish p{margin:.2em 0 1em}
+#aFinish button{margin:.24em}
+#aHow{width:min(92vw,480px);font-size:clamp(16px,2.5vmin,24px)}
+#aHow p{text-align:left;margin:.8em auto;font-weight:700;line-height:1.5}
+@media(min-aspect-ratio:1/1) and (max-height:600px){
+  #arena{--text:clamp(12px,3.5dvh,16px);--space:1.5dvh}
+  #arenaFloor{grid-template-rows:11% 1fr;padding-top:1.7dvh;column-gap:1.5vw;grid-template-columns:24% 1fr 24%}
+  #arena .face{--size:clamp(27px,8.7dvh,43px)}
+  #arena .bench h3{font-size:.92em;padding:.11em .62em}
+  #arena .aCard span{font-size:min(1.64vw,3.3dvh)}
+  #arena .aCard{padding:.2em .09em}
+  #arenaCore{gap:1.4dvh}
+  #aLog{font-size:min(2.1vw,3.65dvh);padding:.12em .65em;line-height:1.17}
+  #arena .fighter b{font-size:min(1.66vw,3.38dvh);padding:0 .42em;border-width:1px}
+  #aLesson{width:min(97%,76dvh);padding:.2em .65em}
+  #aWhole{font-size:3.75dvh}
+  #aPart{font-size:6.8dvh;margin:.04em auto}
+  #aBeads{font-size:3.5dvh;width:83%}
+  #aHint{font-size:3.25dvh;margin:.16em 0 0}
+  #arena #aAnswers{padding:.1em 0 .18em}
+  #arena .aKey{height:12dvh}
+  #aFinish{padding:.5em 2em}
+  #aFinish img{height:25dvh}
+}
+@media(max-aspect-ratio:1/1){
+  #arena{--text:clamp(13px,1.95dvh,23px);--space:min(1.65vw,.87dvh)}
+  #arenaFloor{min-height:530px;grid-template-areas:"nav" "foes" "core" "allies";grid-template-columns:1fr;grid-template-rows:7% 19% 1fr 19%;padding:1dvh 2vw 1.55dvh}
+  #arena .aTop h2{font-size:min(5.6vw,3.6dvh);letter-spacing:.03em}
+  #arena .aTop h2:before,#arena .aTop h2:after{display:none}
+  #arena .aTop>div{gap:.35em;font-size:.89em}
+  #arena .face{--size:clamp(29px,4.8dvh,58px);padding-inline:.68em;font-size:.95em}
+  #arena .aTop .round{font-size:1.24em;padding:0}
+  #arena .bench h3{display:none}
+  #aTeam,#aGang{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  #arena .aCard{flex-direction:row;border-width:2px;border-radius:1em;gap:0;padding:.2em .19em}
+  #arena .aCard img{min-width:0;width:51%;height:94%;max-width:56%}
+  #arena .aCard span{display:flex;flex-direction:column;gap:.1em;font-size:min(3.45vw,2.07dvh);line-height:1.35}
+  #arena .aCard small{font-size:.88em;padding-inline:.24em}
+  #arena .aCard[aria-pressed=true]:before{font-size:.77em;left:-.09em}
+  #arena #aGang.lastWave{flex-direction:row}
+  #arena .lastWave .aCard{height:94%;min-width:53%;gap:.7em}
+  #arena .lastWave .aCard span{font-size:1.2em}
+  #arenaCore{gap:.62dvh;justify-content:space-between}
+  #arena #aFight{width:100%;margin:auto;max-height:18dvh}
+  #arena .fighter b{font-size:min(3.4vw,1.85dvh);padding:.07em .5em;border-width:1px}
+  #aComment{font-size:.88em}
+  #aAbility{font-size:1.38em}
+  #aLog{font-size:min(3.58vw,1.94dvh);padding:.13em .8em;line-height:1.21}
+  #aLesson{width:min(92vw,48dvh);padding:.33em .66em}
+  #aWhole{font-size:2.18dvh}
+  #aPart{font-size:4.45dvh;margin:.09em auto}
+  #aBeads{font-size:1.99dvh;width:96%}
+  #aHint{font-size:1.7dvh;margin:.17em 0 0}
+  #arena #aAnswers{gap:3vw;padding:.32em 0 .46em}
+  #arena .aKey{font-size:4.8dvh;width:min(22vw,11dvh);height:7.8dvh}
+  #aFinish{grid-area:2/1/5/-1;padding:1em}
+}

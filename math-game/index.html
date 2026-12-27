@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#75cfef">
-<title>大嘴瓜吃僵尸 · 数学小菜园 V1.3</title>
-<meta name="description" content="点一点，数一数。在 18 关中学分合、比多少和 20 以内加减法，升级植物，在三场首领战里挑战咕噜博士。">
+<title>大嘴瓜吃僵尸 · 数学小菜园 V1.4</title>
+<meta name="description" content="点一点，数一数。闯过 36 关，学分合、比多少、20 以内加减和两步运算。带上八株植物，在混合战场挑战咕噜博士。">
 <!-- 亲子创作区
   每个整数代表这一关出现的果冻僵尸数量。可以把前五关的数量改成 2 至 10 的整数。
   孩子想改过关时说的话，也可以直接点游戏右上角的问号。
@@ -18,20 +18,25 @@
 </script>
 <link rel="icon" href="./art/ready.webp">
 <link rel="preload" as="image" href="./art/garden.webp">
-<link rel="stylesheet" href="./style.css?v=1.3">
-<link rel="stylesheet" href="./garden.css?v=1.3">
-<link rel="stylesheet" href="./trail.css?v=1.3">
-<link rel="stylesheet" href="./boss.css?v=1.3">
-<link rel="stylesheet" href="./attacks.css?v=1.3">
+<link rel="stylesheet" href="./style.css?v=1.4">
+<link rel="stylesheet" href="./garden.css?v=1.4">
+<link rel="stylesheet" href="./trail.css?v=1.4">
+<link rel="stylesheet" href="./boss.css?v=1.4">
+<link rel="stylesheet" href="./attacks.css?v=1.4">
+<link rel="stylesheet" href="./adventure.css?v=1.4">
+<link rel="stylesheet" href="./arena.css?v=1.4">
 <script src="./rules.js" defer></script>
-<script src="./feedback.js?v=1.3" defer></script>
-<script src="./harvest.js?v=1.3" defer></script>
-<script src="./learning.js?v=1.3" defer></script>
-<script src="./progress.js?v=1.3" defer></script>
-<script src="./battles.js?v=1.3" defer></script>
-<script src="./attacks.js?v=1.3" defer></script>
-<script src="./trail.js?v=1.3" defer></script>
-<script src="./game.js?v=1.3" defer></script>
+<script src="./feedback.js?v=1.4" defer></script>
+<script src="./harvest.js?v=1.4" defer></script>
+<script src="./learning.js?v=1.4" defer></script>
+<script src="./progress.js?v=1.4" defer></script>
+<script src="./battles.js?v=1.4" defer></script>
+<script src="./attacks.js?v=1.4" defer></script>
+<script src="./trail.js?v=1.4" defer></script>
+<script src="./steps.js?v=1.4" defer></script>
+<script src="./squad.js?v=1.4" defer></script>
+<script src="./arena.js?v=1.4" defer></script>
+<script src="./game.js?v=1.4" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -72,6 +77,7 @@
     <h1><img src="./art/title.webp" alt="大嘴瓜吃僵尸" draggable="false"></h1>
     <nav aria-label="游戏工具">
       <button class="face" id="mapButton" aria-haspopup="dialog" aria-label="关卡地图" title="关卡地图与加减法练习"><svg aria-hidden="true"><use href="#mapArt"/></svg>地图</button>
+      <button class="face" id="skirmish" aria-haspopup="dialog" aria-label="混合战场"><img src="./art/dragon-ready.webp" alt="">混合战场</button>
       <button class="face" id="collection" aria-haspopup="dialog">
         <img class="bank" src="./art/bag.webp" alt=""><b id="amount">0</b>
         <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="wallet">0</b>
@@ -142,12 +148,16 @@
   <div id="sparkles" aria-hidden="true"></div>
   <span class="sr-only" id="live" aria-live="polite"></span>
 </main>
+<dialog id="arena" aria-label="混合战场"></dialog>
 <dialog id="trail" aria-labelledby="trailTitle"></dialog>
 <dialog id="album" aria-labelledby="albumtitle">
   <button class="face round close" aria-label="关闭图鉴"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   <h2 id="albumtitle"><img src="./art/book.webp" alt="">菜园图鉴</h2>
   <div class="balance"><img src="./art/seed.webp" alt="">已收集 <b id="stock">0</b> 粒 <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="goldCount">0</b> 金币<span id="forecast"></span></div>
   <p id="storageNote" hidden>浏览器未开启本地存储，进度仅在本页保留。</p>
+  <div id="switchBook" role="group" aria-label="图鉴分类">
+    <button id="pickPlants" aria-pressed="true">植物升级</button><button id="pickZombies" aria-pressed="false">僵尸图鉴</button>
+  </div>
   <div id="teams">
     <section aria-labelledby="plants"><h3 id="plants">植物</h3><div class="entries" id="plantList"></div>
       <div id="boost"><img id="evolution" alt=""><div><b id="boostName"></b><small id="boostPower"></small><small id="boostDesc"></small></div><button class="face gold" id="upgrade"></button></div>
@@ -165,7 +175,9 @@
   <div class="guide"><svg aria-hidden="true"><use href="#pencil"/></svg><p><b>我来出题</b>选两个数让家人猜。两次捉完就行！</p></div>
   <div class="guide"><svg aria-hidden="true"><use href="#mapArt"/></svg><p><b>地图和加减法</b>点地图可以闯关或自由练习。两色合起来，划掉的不用数。进度保存在这个浏览器。</p></div>
   <div class="guide"><img src="./art/ice-ready.webp" alt=""><p><b>升级植物</b>收 6 粒种子解锁寒冰菇，点雪花能冻住僵尸慢慢数。过关得金币，点图鉴升级，换新装、学连击、赚更多金币。</p></div>
-  <div class="guide"><img src="./art/boss-pumpkin.webp" alt=""><p><b>挑战咕噜博士</b>第 6、12、18 关，答对一题就攻击一次。体力条空了就赢啦！答错可以再试，升级能打掉更多格。</p></div>
+  <div class="guide"><img src="./art/boss-pumpkin.webp" alt=""><p><b>挑战咕噜博士</b>每个场景最后一关，答对一题就攻击一次。体力条空了就赢啦！答错可以再试，升级能打掉更多格。</p></div>
+  <div class="guide"><img src="./art/lotus-ready.webp" alt=""><p><b>分两步算</b>第 19 关起，先算左边，再接着加或减。算完两步才出招。自由练习也能选题型。</p></div>
+  <div class="guide"><img src="./art/bamboo-ready.webp" alt=""><p><b>混合战场</b>八株植物都可以试用。点植物和目标，算对就出招。打赢八只僵尸，再挑战博士。</p></div>
   <form id="words">
     <label for="cheer">过关时说什么？</label>
     <div><input type="text" id="cheer" autocomplete="off" maxlength="12" aria-describedby="limit"><button id="restore" type="button">恢复默认</button></div>

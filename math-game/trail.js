@@ -9,8 +9,17 @@
   const zones = [
     ['田园', '分两次捉 · 比多少', 70],
     ['果园', '10 以内加减', 38],
-    ['雪山', '20 以内加减', 6]
+    ['雪山', '20 以内加减', 6],
+    ['莲花湖', '连加', 70],
+    ['金沙谷', '连减', 38],
+    ['星光林', '加减混合', 6]
   ];
+  const practice = [
+    ['加法','9 + 6'], ['减法','13 − 5'], ['连加','4 + 3 + 5'],
+    ['连减','16 − 4 − 3'], ['混合','8 + 7 − 5']
+  ];
+  const pageSize=points.length, stageCount=zones.length*6;
+  const tabs=['1–18 关','19–36 关','自由练习'];
   const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" stroke="#60451f" stroke-width="3" fill="none"/><rect x="3" y="10" width="18" height="13" rx="3" fill="#704a23"/><path d="M12 15v3" stroke="#ffe9a4" stroke-width="3" stroke-linecap="round"/></svg>';
   const crown = '<svg viewBox="0 0 28 24" aria-hidden="true" fill="#ffdb25" stroke="#85400b" stroke-width="2" stroke-linejoin="round"><path d="M2 5l7 5 5-8 5 8 7-5-3 16H5Z"/><path d="M5 17h18" stroke="#c37209"/><path d="M14 8l3 4-3 3-3-3Z" fill="#ec5722" stroke="none"/></svg>';
@@ -29,39 +38,33 @@
     }, '');
     return '<svg class="route" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+d+'"/><path d="'+d+'"/><path d="'+d+'"/></svg>';
   }
-  function open({current,cleared,saved,onPick,battles={},medals=[]}) {
-    const dialog=document.getElementById('trail');
-    if (dialog.open) return;
-    const done=Number.isInteger(cleared) ? Math.max(0,Math.min(18,cleared)) : 0;
-    const last=Math.min(done+1,18);
-    const here=Number.isInteger(current) && current>0 && current<=last ? current : last;
-    const status=saved ? '已自动存档' : '进度仅在本页保留';
-    const inBattle=no=>no<=last && battles[no]?.hp>0;
-    const resumeLabel=inBattle(here)?'续战':here<=done?'重玩':'继续';
-    dialog.innerHTML=`
-      <div class="trail-head">
-        <h2 id="trailTitle">${compass}闯关地图</h2>
-        <p>${done===18?'全部通关！':'已过 '+done+' / 18 关'}<span class="${saved?'':'temp'}">${saved?check:''}${status}</span></p>
-      </div>
-      <button class="face round trail-close" aria-label="关闭地图"><svg aria-hidden="true"><use href="#cross"/></svg></button>
-      <div class="trail-land">
-        ${zones.map(([name,lesson,top],i)=>`<h3 class="zone zone-${i}" style="--top:${top}%"><b>${name}</b><span>${lesson}</span></h3>`).join('')}
-        <div class="terrain">${track()}</div>
-      </div>
-      <div class="trail-foot">
-        <button class="face gold resume" data-stage="${here}">${resumeLabel}第 ${here} 关<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
-        <div class="practice">
-          <b>自由练习<small>20 以内</small></b>
-          <button class="face plus" data-stage="19" aria-label="20以内加法练习"><strong>+</strong>加法</button>
-          <button class="face minus" data-stage="20" aria-label="20以内减法练习"><strong>−</strong>减法</button>
-        </div>
-      </div>`;
-    const land=dialog.querySelector('.terrain');
+  const battleIcon='<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="16" fill="#fa8b24" stroke="#531253" stroke-width="2.5"/><circle cx="19" cy="19" r="13" fill="#ffcb32" stroke="#fff396" stroke-width="2"/><path d="M22 4 9 21h8l-2 13 14-19h-9Z" fill="#fff8da" stroke="#923402" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+  function fillPage(panel,page,{here,done,last,inBattle,battles,medals}){
+    panel.dataset.page=page;
+    panel.setAttribute('aria-labelledby','trail-tab-'+page);
+    if (page===2) {
+      panel.innerHTML=`
+        <div class="practice-picks">
+          <h3><svg aria-hidden="true"><use href="#pencil"/></svg>20 以内，选一种练习</h3>
+          ${practice.map(([name,sample],i)=>`
+            <button class="face" data-stage="${101+i}" aria-label="20以内${name}练习">
+              <b>${name}</b><span>${sample} = ?</span>
+            </button>`).join('')}
+        </div>`;
+      return;
+    }
+    const first=page*pageSize;
+    const names=zones.slice(first/6,first/6+3);
+    panel.innerHTML=`
+      ${names.map(([name,lesson,top],i)=>`<h3 class="zone zone-${i}" style="--top:${top}%"><b>${name}</b><span>${lesson}</span></h3>`).join('')}
+      <div class="terrain">${track()}</div>`;
+    const land=panel.querySelector('.terrain');
     points.forEach(([x,y],index)=>{
-      const no=index+1;
+      const no=first+index+1;
       const passed=no<=done, active=no===here, locked=no>last;
       const item=document.createElement('button');
-      const zone=zones[Math.floor(index/6)];
+      const zone=names[Math.floor(index/6)];
       const boss=window.Battles.spec(no);
       item.dataset.stage=no;
       item.className='stop '+(passed?'passed':locked?'locked':'next');
@@ -88,18 +91,74 @@
       }
       land.append(item);
     });
+  }
+
+  function open({current,cleared,saved,onPick,battles={},medals=[]}) {
+    const dialog=document.getElementById('trail');
+    if (dialog.open) return;
+    const done=Number.isInteger(cleared) ? Math.max(0,Math.min(stageCount,cleared)) : 0;
+    const last=Math.min(done+1,stageCount);
+    const here=Number.isInteger(current) && current>0 && current<=last ? current : last;
+    const status=saved ? '已自动存档' : '进度仅在本页保留';
+    const inBattle=no=>no<=last && battles[no]?.hp>0;
+    const resumeLabel=inBattle(here)?'续战':here<=done?'重玩':'继续';
+    const descriptions=[0,3].map(i=>zones.slice(i,i+3).map(z=>z[0]).join(' · '));
+    dialog.innerHTML=`
+      <div class="trail-head">
+        <div class="trail-summary">
+          <h2 id="trailTitle">${compass}闯关地图</h2>
+          <p>${done===stageCount?'全部通关！':'已过 '+done+' / '+stageCount+' 关'}<span class="${saved?'':'temp'}">${saved?check:''}${status}</span></p>
+        </div>
+        <div class="trail-tabs" role="tablist" aria-label="地图和练习">
+          ${tabs.map((label,i)=>`
+            <button role="tab" id="trail-tab-${i}" aria-controls="trailPage">${label}${descriptions[i]?`<small>${descriptions[i]}</small>`:''}</button>`).join('')}
+        </div>
+      </div>
+      <button class="face round trail-close" aria-label="关闭地图"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      <div class="trail-land" id="trailPage" role="tabpanel"></div>
+      <div class="trail-foot">
+        <button class="face gold resume" data-stage="${here}">${resumeLabel}第 ${here} 关<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
+        <button class="face team-play" data-stage="200">${battleIcon}混合战场</button>
+      </div>`;
+
+    // 翻页只切换展示内容。只有点关卡、练习或战场时才交给游戏主流程。
+    const panel=dialog.querySelector('.trail-land');
+    const selectors=[...dialog.querySelectorAll('[role=tab]')];
+    function show(page,focus=true){
+      if (panel.dataset.page===String(page))return;
+      selectors.forEach((tab,i)=>{
+        tab.setAttribute('aria-selected',String(i===page));
+        tab.tabIndex=i===page?0:-1;
+      });
+      fillPage(panel,page,{here,done,last,inBattle,battles,medals});
+      if (focus) {
+        selectors[page].focus({preventScroll:true});
+        window.GameFX?.play('tap');
+      }
+    }
+    selectors.forEach((tab,i)=>{
+      tab.onclick=()=>show(i);
+      tab.onkeydown=e=>{
+        const len=tabs.length;
+        const keys={ArrowRight:(i+1)%len,ArrowLeft:(i+len-1)%len,Home:0,End:len-1};
+        if (Number.isInteger(keys[e.key])) {
+          e.preventDefault();
+          show(keys[e.key]);
+        }
+      };
+    });
     dialog.querySelector('.trail-close').onclick=()=>{
       dialog.close();
       window.GameFX?.play('tap');
     };
-    for (const button of dialog.querySelectorAll('[data-stage]:enabled')) {
-      button.onclick=()=>{
-        if (!dialog.open) return;
-        dialog.close();
-        onPick(Number(button.dataset.stage));
-      };
-    }
+    dialog.onclick=event=>{
+      const button=event.target.closest('button[data-stage]');
+      if (!button || button.disabled || !dialog.open) return;
+      dialog.close();
+      onPick(Number(button.dataset.stage));
+    };
     dialog.onkeydown=event=>event.stopPropagation();
+    show(Math.floor((here-1)/pageSize),false);
     dialog.showModal();
     dialog.querySelector('[aria-current]').focus({preventScroll:true});
   }

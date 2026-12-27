@@ -6,11 +6,25 @@
     cuke:  {ms:355, size:1.18, sound:'bite'},
     pea:   {ms:345, size:.82, sound:'pea'},
     ice:   {ms:400, size:1.12, sound:'ice'},
-    berry: {ms:455, size:1.23, sound:'bubble'}
+    berry: {ms:455, size:1.23, sound:'bubble'},
+    lotus: {ms:444, size:1.36, sound:'lotus'},
+    cactus:{ms:345, size:1.20, sound:'cactus'},
+    dragon:{ms:385, size:1.52, sound:'dragon'},
+    bamboo:{ms:348, size:1.25, sound:'bamboo'}
   };
   const jaw = '<path d="M7 50Q9 5 50 11Q81 13 93 43Q45 34 7 50Z" fill="#82ce24" stroke="#225323" stroke-width="5"/><path d="M23 43Q54 34 91 42L79 58 69 43 58 56 50 42 40 54Z" fill="#fffdd4" stroke="#36551b" stroke-width="3"/><path d="M21 31Q31 17 49 18" stroke="#f4ff97" stroke-width="6" stroke-linecap="round" fill="none"/>';
   const snow = Array.from({length:6},(_,i)=>'<path transform="rotate('+60*i+' 50 50)" d="M50 50V7M34 16 50 31 66 16"/>').join('');
+  const petals = Array.from({length:6},(_,i)=>'<path transform="rotate('+60*i+' 50 50)" d="M50 50Q20 32 50 2Q80 32 50 50Z"/>').join('');
   const art = {
+    lotus:'<svg viewBox="0 0 100 100" stroke-linejoin="round"><g transform="rotate(30 50 50)" fill="#ff7cbd" stroke="#ac286c" stroke-width="4">'+petals+'</g>'+
+      '<g transform="translate(10 10) scale(.8)" fill="#ffe2f3" stroke="#fa589d" stroke-width="4">'+petals+'</g>'+
+      '<circle cx="50" cy="50" r="15" fill="#ffdc39" stroke="#ce7108" stroke-width="4"/><circle cx="46" cy="45" r="5" fill="#fffbe1"/></svg>',
+    cactus:'<svg viewBox="0 0 100 100" stroke-linejoin="round"><path d="M38 50Q8 19 3 34L13 50 3 66Q9 80 38 50Z" fill="#55de61" stroke="#126037" stroke-width="5"/>'+
+      '<path d="M28 50L39 27 98 50 39 73Z" fill="#ffce2d" stroke="#793d03" stroke-width="5"/><path d="M35 50L42 34 85 50Z" fill="#fffca8"/><path d="M35 50H85L43 67Z" fill="#ff9738"/></svg>',
+    dragon:'<svg viewBox="0 0 100 100" stroke-linejoin="round"><path d="M17 10Q45 30 65 21Q98 21 98 51C97 75 78 89 54 82Q40 78 8 85L28 64Q11 62 0 34L36 42Z" fill="#fa4920" stroke="#a12014" stroke-width="5"/>'+
+      '<path d="M23 47L52 50 40 32Q86 22 89 51Q90 80 43 71L51 63Z" fill="#ffb920"/><circle cx="68" cy="52" r="15" fill="#fff589"/><ellipse cx="73" cy="45" rx="7" ry="5" fill="white"/></svg>',
+    bamboo:'<svg viewBox="0 0 100 100" stroke-linejoin="round"><path d="M49 2H85L60 39 89 36 19 98 39 57 10 61Z" fill="#ffda25" stroke="#4435a4" stroke-width="6"/>'+
+      '<path d="M54 9H70L47 45 66 43 36 72 48 50 27 53Z" fill="white"/></svg>',
     cuke:'<svg viewBox="0 0 100 100"><g class="vine-top">'+jaw+'</g><g class="vine-low"><g transform="translate(0 100) scale(1 -1)">'+jaw+'</g></g></svg>',
     ice:'<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#057dca" stroke-width="14">'+snow+'</g><g stroke="#edffff" stroke-width="8">'+snow+'</g><path d="M50 27 70 39 70 61 50 73 30 61 30 39Z" fill="#75ecff" stroke="#fff" stroke-width="5"/></svg>',
     berry:'<svg viewBox="0 0 100 100"><path d="M25 44Q26 22 50 35Q76 22 75 44Q71 68 50 76Q30 68 25 44Z" stroke="#aa2a62" stroke-width="4" fill="#ff5685"/><path d="M31 21 46 27 50 14 56 27 69 21 62 35 73 42 55 40 49 48 44 39 27 42 39 34Z" fill="#bff65e" stroke="#3b7b20" stroke-width="3"/><path d="M39 49v4m21-4v4M50 58v4" stroke="#fff79d" stroke-width="4" stroke-linecap="round"/></svg>'
@@ -76,6 +90,42 @@
         });
       }
 
+      // 闪电沿折线逐段展开，分叉只亮一次。收尾跟着弹头淡出。
+      function lightning(points,launch){
+        const layer=spot('fx-lightning',box.width/2,box.height/2,box.width);
+        layer.style.top='0';
+        layer.style.height=box.height+'px';
+        const d='M'+points.map(p=>p.join(' ')).join(' L');
+        const width=Math.max(3,unit*.18);
+        const ray=(path,color,w)=>'<path d="'+path+'" pathLength="100" stroke="'+color+'" stroke-width="'+w+'"/>';
+        const branches=[6,14].map((k,j)=>{
+          const [x,y]=points[k], direction=j?-1:1;
+          const branch='M'+x+' '+y+' l'+unit*.55+' '+direction*unit*.39+' h'+(-unit*.29)+' l'+unit*.44+' '+direction*unit*.47;
+          return ray(branch,'#7244e8',width*.67)+ray(branch,'#caffff',width*.35);
+        }).join('');
+        layer.innerHTML='<svg>'+ray(d,'#5731bc',width*1.7)+ray(d,'#4de6ff',width)+ray(d,'#ffffff',width*.53)+branches+'</svg>';
+        layer.querySelectorAll('path').forEach((path,i)=>{
+          const delay=i<3?0:ms*(i<5?.3:.7);
+          tween(path,[{strokeDashoffset:100,opacity:0},{opacity:.98,offset:.08},
+            {strokeDashoffset:0,opacity:1,offset:(ms-delay)/(ms-delay+150)},
+            {strokeDashoffset:0,opacity:0}],launch+delay,ms-delay+150);
+        });
+      }
+
+      function fly(bolt,points,launch,scale=1){
+        const frames=points.map(([x,y],k)=>{
+          const [u,v]=points[Math.max(0,k-1)];
+          const angle = type==='ice'?k*16:type==='lotus'?k*12:
+            type==='dragon'||type==='cactus'?Math.atan2(y-v,x-u)*180/Math.PI:0;
+          return {transform:pose(x-x0,y-y0,scale*(.45+.55*Math.min(1,k/4)),angle),
+            opacity:k===0?0:1,offset:k/20*ms/(ms+105)};
+        });
+        const [x,y]=points[20];
+        const swell=type==='berry'?1.85:type==='lotus'||type==='dragon'?1.48:.58;
+        frames.push({opacity:0,transform:pose(x-x0,y-y0,scale*swell,type==='lotus'?280:0)});
+        tween(bolt,frames,launch,ms+105);
+      }
+
       function burst(x,y,time,final){
         const width=unit*power*(final?1.65:1.18);
         const ring=spot('fx-ring',x,y,width);
@@ -110,23 +160,29 @@
         for(let k=0;k<=20;k++){
           const t=k/20, bend=4*t*(1-t);
           const x=x0+(endX-x0)*t;
-          const y=y0+(endY-y0)*t+arc*bend*(lane||-.56)
-            +(type==='berry'||type==='ice'?Math.sin(t*Math.PI*4)*arc*.19*bend:0);
+          let y=y0+(endY-y0)*t+arc*bend*(lane||-.56);
+          if(type==='berry'||type==='ice')y+=Math.sin(t*Math.PI*4)*arc*.19*bend;
+          if(type==='lotus')y+=Math.sin(t*Math.PI*3)*arc*.59*bend;
+          if(type==='bamboo')y+=Math.sin(k*Math.PI/2)*arc*.58*bend;
           points.push([x,y]);
         }
         if(type==='cuke')vine(points,bolt,launch);
+        else if(type==='bamboo')lightning(points,launch);
+        else if(type==='cactus'){
+          // 两枚副刺在飞行中展开，最后与主刺一起击中目标。
+          for(const side of [-1,1]){
+            const dart=spot('fx-bolt fx-dart',x0,y0,radius);
+            dart.innerHTML=art.cactus;
+            fly(dart,points.map(([x,y],k)=>[x,y+side*(arc*1.4*Math.sin(k*Math.PI/20)+body*.12*k/20)]),launch,.76);
+          }
+        }
         else for(let j=2;j<20;j+=2){
           const [px,py]=points[j], w=radius*(j%4?.23:.35);
           const tail=spot(j%4?'fx-glint':'fx-splinter',px,py,w);
           tween(tail,[{opacity:0,transform:'scale(.5)'},{opacity:.94,offset:.20},
             {opacity:0,transform:pose(-w,Math.sin(j)*w,.12,83)}],launch+ms*j/20,205);
         }
-        const frames=points.map(([x,y],k)=>({
-          transform:pose(x-x0,y-y0,.45+.55*Math.min(1,k/4),type==='ice'?k*16:0),
-          opacity:k===0?0:1,offset:k/20*ms/(ms+105)
-        }));
-        frames.push({opacity:0,transform:pose(endX-x0,endY-y0,type==='berry'?1.85:.58)});
-        tween(bolt,frames,launch,ms+105);
+        fly(bolt,points,launch);
         tween(origin,[{transform:'none'},{transform:pose(-unit*.18,0,.97,-3)},{transform:'none'}],launch-50,144,'none');
         timers.push(setTimeout(play,type==='cuke'||type==='berry'?impact:launch));
         burst(endX,endY,impact,final);

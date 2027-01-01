@@ -130,8 +130,16 @@
     fly.querySelector('span').textContent=label;
     fly.setAttribute('aria-label',label+(active?'，当前是'+wingRank()+' 级'+M.name(active):''));
   }
-  let previewKey=null, previewRank=1;
+  let previewKey=null, previewRank=1, trial=0;
+  function resetTrial(){
+    // 换等级时移除上一轮弹道，旧动画完成时也不能报出别台机甲的招式。
+    trial++;
+    $('mechFx').replaceChildren();
+    $('mechReport').textContent='';
+    $('mechTry').disabled=false;
+  }
   function showBay(message){
+    resetTrial();
     previewKey=null;
     $('mechLab').hidden=true;
     $('mechBay').hidden=false;
@@ -154,6 +162,7 @@
   }
   function preview(key,rank){
     if(!hangar.open || busy)return;
+    resetTrial();
     const current=mechRanks[key];
     previewKey=key;
     previewRank=rank;
@@ -218,15 +227,16 @@
   };
   $('mechTry').onclick=async()=>{
     if(!hangar.open||!previewKey||$('mechTry').disabled)return;
-    const key=previewKey, rank=previewRank;
+    const key=previewKey, rank=previewRank, turn=++trial;
+    $('mechReport').textContent='';
     $('mechTry').disabled=true;
     try{
       await window.Wing.fire({team:key,rank,combo:true,origin:$('mechDemo'),target:$('mechTarget'),
         layer:$('mechFx'),motion:motion()});
-      if(hangar.open&&key===previewKey&&rank===previewRank){
+      if(hangar.open&&turn===trial){
         $('mechReport').textContent=M.skill(key,rank)+'！连发 '+(rank+2)+(key==='dudu'?' 颗种子':' 枚导弹')+'，试招不花金币。';
       }
-    }finally{$('mechTry').disabled=false;}
+    }finally{if(turn===trial)$('mechTry').disabled=false;}
   };
   function openHangar(){
     if(busy||hangar.open)return;

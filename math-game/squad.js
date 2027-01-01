@@ -40,7 +40,7 @@
     if(!mechs.includes(id))return advanced[id]?.[rank-4]?.[1]??skills[id];
     const {count,damage}=volley(id,rank);
     const detail=id==='dudu'?'扫射附近':'穿盾追击最强的';
-    return '主攻 '+(rank+1)+' 点，'+detail+count+' 只，各 '+damage+' 点';
+    return '主攻 '+(rank+1)+' 点，'+detail+' '+count+' 只，各 '+damage+' 点';
   }
   const powers=Object.freeze({
     jelly:'黏黏糖让队员休息一次',giant:'石墙保护体力最强的伙伴',star:'星光让队员休息一次',

@@ -291,3 +291,36 @@
   #duSelect button{min-height:2.22em;padding-block:0}
   #duSelect img{height:1.88em;width:2.35em}
 }
+/* 高等级训练用等宽的小格展示加强装甲，在手机上也能直接读出剩余体力。 */
+#duSky.advanced .duMeter{width:43%;padding-inline:.45em}
+#duSky.advanced #duHearts{
+  position:relative;gap:0;width:7.35em;height:1.39em;overflow:hidden;border-radius:.55em;
+  background:#462653;border:1px solid #341435;
+}
+#duSky.advanced #duHearts i{flex:1;width:auto;height:100%;border:0;border-radius:0;box-shadow:inset -1px 0 #4a1e5661}
+#duSky.advanced #duHearts::after{
+  content:attr(data-hp);position:absolute;inset:0;display:grid;place-items:center;
+  font:1000 .96em/1 Arial,sans-serif;-webkit-text-stroke:.19em #6b1a45;paint-order:stroke fill;
+  text-shadow:0 1px #6b1a45
+}
+#duSky.advanced #duScene #duTeam{
+  left:24%;top:49%;translate:-50% -50%;width:min(50%,122cqh);aspect-ratio:1.4
+}
+#duAvatar{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 .42em #fff68fb8)}
+#duSky.advanced #duScene .wingOne{right:-14%;top:1%;width:18%}
+#duSky.advanced #duScene .wingTwo{right:0;top:69%;width:21%}
+#duSky.advanced #duEnemy{
+  --radius:min(19.5cqw,42.5cqh);width:calc(2 * var(--radius));height:auto;aspect-ratio:1;
+  top:calc(49% - var(--radius));right:calc(22% - var(--radius))
+}
+#duSky.advanced #duEnemy[data-damage]::after{
+  content:attr(data-damage);position:absolute;left:50%;top:18%;translate:-50% -50%;color:#fffc8d;
+  font:1000 min(9vw,7.8dvh)/1 Arial,sans-serif;-webkit-text-stroke:.14em #ad3108;paint-order:stroke fill
+}
+#duSky.advanced[data-stage=ready] #duFinish strong{font-size:min(1.72em,4.3dvh,7.4vw)}
+@media(prefers-reduced-motion:no-preference){
+  #duSky.advanced #duEnemy[data-damage] #duDoctor{animation:duBump .34s .4s ease-out}
+  #duSky.advanced #duEnemy[data-damage]::after{animation:duPop .42s .36s ease-out backwards}
+}
+@keyframes duBump{40%{transform:translateX(8%) rotate(6deg);filter:brightness(1.28)}}
+@keyframes duPop{from{transform:translateY(90%) scale(.35);opacity:0}55%{transform:scale(1.24);opacity:1}}

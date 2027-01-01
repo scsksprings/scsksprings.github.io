@@ -6,11 +6,14 @@
   const lesson=s=>[19,25,31,32,103,104,105,105][s.turn%8];
   const prize=30,podPrize=3;
   const root=$('arena');
-  const short={cuke:'大嘴瓜',pea:'豌豆',ice:'寒冰菇',berry:'草莓',lotus:'莲花',cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹',nut:'高坚果',radish:'萝卜',bell:'星铃花',jelly:'果冻',giant:'巨人',star:'星星',diver:'潜水',miner:'矿工',astro:'太空',storm:'雷云',flame:'火焰',boss:'博士'};
+  const isMech=id=>S.mechs.includes(id);
+  const short={dudu:'嘟嘟',missile:'导弹',cuke:'大嘴瓜',pea:'豌豆',ice:'寒冰菇',berry:'草莓',lotus:'莲花',cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹',nut:'高坚果',radish:'萝卜',bell:'星铃花',jelly:'果冻',giant:'巨人',star:'星星',diver:'潜水',miner:'矿工',astro:'太空',storm:'雷云',flame:'火焰',boss:'博士'};
   const sprites={storm:'⚡',flame:'🔥',jelly:'●',star:'★',boss:'☁',giant:'◆',diver:'◉',miner:'⛏',astro:'✦'};
   function next(state,hero,target){
     const ready=S.heroes(state), alive=S.targets(state);
-    return {state,hero:ready.includes(hero)?hero:ready[(state.turn+1)%ready.length],
+    // 一台机甲休息时，另一台自动接力。仍然可以随时换队员。
+    const backup=isMech(hero)?S.mechs.find(id=>id!==hero):ready[(state.turn+1)%ready.length];
+    return {state,hero:ready.includes(hero)?hero:backup,
       target:alive.includes(target)?target:alive[0]||'boss',
       q:alive.length?L.make(lesson(state)):null,second:false,active:true};
   }
@@ -29,12 +32,14 @@
     return result;
   }
 
-  function open({record,portrait,look,asset,ranks,save}){
+  function open({record,portrait,look,asset,ranks:plantRanks,mechRanks,save}){
     if(root.open)return;
-    let game=restore(record)||next(S.start(),'dragon','jelly'),busy=false;
+    const ranks={...plantRanks,...window.Mechs.clean(mechRanks)};
+    let game=restore(record)||next(S.start(),'dudu','jelly'),busy=false;
     const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
     const spec=()=>window.Battles.spec(game.state.stage);
-    const name=id=>id==='boss'?'咕噜博士':ranks[id]>=4?window.PlantBase.name(id,ranks[id]):look(id).name;
+    const name=id=>isMech(id)?window.Mechs.name(id,ranks[id]):id==='boss'?'咕噜博士':ranks[id]>=4?window.PlantBase.name(id,ranks[id]):look(id).name;
+    const allyArt=(id,pose)=>isMech(id)?window.Mechs.art(id,ranks[id]):portrait(id,pose);
     const move=id=>S.moveFor(id,ranks[id]);
     const skill=id=>S.skillFor(id,ranks[id]);
     const rival=id=>asset(id==='boss'?spec().art:look(id).art);
@@ -45,8 +50,8 @@
           <h2>混合战场</h2>
           <div><span id="aScore"></span><button id="aHelp" class="face round" aria-label="战场玩法">?</button></div>
         </div>
-        <section class="bench allies" aria-label="选择植物">
-          <h3>选植物 <small>全员可用</small></h3><div id="aTeam"></div>
+        <section class="bench allies" aria-label="选择机甲或植物">
+          <h3>选队员 <small>机甲和植物</small></h3><div id="aTeam"></div>
         </section>
         <section class="bench foes" aria-label="选择僵尸">
           <h3>选目标 <small id="aWave"></small></h3><div id="aGang"></div>
@@ -83,10 +88,10 @@
       </div>
       <dialog id="aHow">
         <h2>一起守菜园</h2>
-        <p>① 点一株植物，再点想打的僵尸。也可以用已经选好的搭档。</p>
+        <p>① 选机甲或植物，再点想打的僵尸。嘟嘟扫射附近，导弹穿盾追击强敌。</p>
         <p>② 先算左边，再接着算。答对两步就出招，答错可以重试。</p>
-        <p>③ 僵尸会反击。植物休息一回合就能回来，护盾能挡 1 点伤害。</p>
-        <p>④ 打完小队再打博士。赢一局得 ${prize} 金币和 ${podPrize} 颗进化种子，回菜园给植物升级吧！</p>
+        <p>③ 僵尸会反击。队员休息一回合就能回来。机甲休息时，另一台会来接力！</p>
+        <p>④ 打完小队再打博士。赢一局得 ${prize} 金币和 ${podPrize} 颗进化种子，回菜园给机甲和植物升级吧！</p>
         <button class="face gold" id="aGot">知道啦！</button>
       </dialog>`;
     const floor=$('arenaFloor'), heroBody=$('aHeroBody'), foeBody=$('aFoeBody'), log=$('aLog');
@@ -106,7 +111,7 @@
     $('aGot').onclick=()=>$('aHow').close();
     $('aReplay').onclick=()=>{
       if(busy)return;
-      game=next(S.start(game.state.round+1),'bamboo','storm');
+      game=next(S.start(game.state.round+1),game.hero,'storm');
       persist();
       draw();
       F.play('open');
@@ -120,12 +125,14 @@
       $('aWave').textContent=boss?'博士来啦':'剩 '+alive.length+' 只';
       $('aHeroName').textContent=name(hero)+' · '+ranks[hero]+' 级';
       heroBody.dataset.rank=ranks[hero];
+      heroBody.dataset.mech=isMech(hero)?hero:'';
       $('aFoeName').textContent=name(target)+' · '+state.hp[target]+'/'+S.max[target];
-      heroBody.firstElementChild.src=portrait(hero,'ready');
+      heroBody.firstElementChild.src=allyArt(hero,'ready');
       if(boss)window.Doctor.mount(foeBody.firstElementChild,spec());
       else window.Doctor.plain(foeBody.firstElementChild,rival(target));
       $('aAbility').textContent=move(hero);
-      $('aEffect').textContent=boss?(hero==='ice'||hero==='berry'||hero==='nut'?'挡住博士的烟雾弹':'打败'+spec().name):skill(hero);
+      $('aEffect').textContent=!boss?skill(hero):isMech(hero)?'击中博士减 '+Math.min(state.hp.boss,ranks[hero]+1)+' 点':
+        hero==='ice'||hero==='berry'||hero==='nut'?'挡住博士的烟雾弹':'打败'+spec().name;
       $('aGang').classList.toggle('lastWave',boss);
       function fill(ids,list,ally){
         const parent=$(list);
@@ -144,18 +151,19 @@
           const out=ally?id===state.blocked:state.hp[id]===0;
           const shield=!ally&&state.guard===id;
           const hp=state.hp[id];
-          const art=ally?portrait(id,'ready'):rival(id);
+          const art=ally?allyArt(id,'ready'):rival(id);
           const title=ally?skill(id):S.powers[id];
           const label=out?(ally?'休息一次':'已击败'):ally?move(id):(shield?'护盾，':'')+'体力 '+hp;
           card.id='chip-'+id;
           if(ally)card.dataset.rank=ranks[id];
-          card.className='aCard'+(out?' isOut':'')+(shield?' guard':'');
+          card.className='aCard'+(isMech(id)?' isMech':'')+(out?' isOut':'')+(shield?' guard':'');
           card.title=name(id)+' · '+title;
           card.setAttribute('aria-label',name(id)+'，'+(ally?ranks[id]+' 级，':'')+label);
           card.setAttribute('aria-pressed',String(selected));
           card.disabled=out;
           const badge=out?(ally?'歇一次':'✓'):ally?move(id):(shield?'盾 ':'')+'♥ '+hp;
-          card.innerHTML='<img alt="" draggable="false" '+(id==='boss'?'':'src="'+art+'"')+'><span><b>'+(id==='boss'?spec().name:short[id])+'</b><small>'+badge+'</small></span>';
+          const caption=id==='boss'?spec().name:isMech(id)?name(id):short[id];
+          card.innerHTML='<img alt="" draggable="false" '+(id==='boss'?'':'src="'+art+'"')+'><span><b>'+caption+'</b><small>'+badge+'</small></span>';
           if(id==='boss')window.Doctor.mount(card.firstElementChild,spec());
           card.onclick=()=>{
             if(busy||out)return;
@@ -164,14 +172,14 @@
             else game.target=id;
             F.play('tap');
             combatants();
-            status(name(id)+' · '+title);
+            status(name(id)+' · '+(isMech(id)?move(id):title));
             persist();
             if(keyboard)$('chip-'+id).focus({preventScroll:true});
           };
           parent.append(card);
         }
       }
-      fill(S.plants,'aTeam',true);
+      fill(S.fighters,'aTeam',true);
       fill(boss?['boss']:S.enemies,'aGang',false);
     }
     function math(keyboard=false){
@@ -196,7 +204,7 @@
       $('aFinish').hidden=!won;
       floor.dataset.zone=['garden','orchard','snow','pond','dune','stars'][game.state.stage/6-1];
       if(won){
-        $('aChampion').src=portrait(game.hero,'happy');
+        $('aChampion').src=allyArt(game.hero,'happy');
         $('aChampion').alt=name(game.hero);
         $('aSummary').textContent=name(game.hero)+'和你答对了 '+game.state.turn+' 道两步题！';
         $('aPods').hidden=!game.podPrize;
@@ -205,7 +213,7 @@
         return;
       }
       combatants();
-      status(message||(game.second?'第一步算对啦，接着算！':'选植物、选目标，算对两步就出招！'));
+      status(message||(game.second?'第一步算对啦，接着算！':'选机甲或植物，算对两步就出招！'));
       math(keyboard);
     }
     function freeze(on){
@@ -232,12 +240,16 @@
     }
     async function perform(prev,result){
       const {hero,target}=prev;
-      heroBody.firstElementChild.src=portrait(hero,'bite');
+      heroBody.firstElementChild.src=allyArt(hero,'bite');
       status(name(hero)+'发动'+move(hero)+'！');
-      await window.Attacks.fire({hero,rank:ranks[hero],origin:heroBody,target:foeBody,layer:$('aParticles'),win:result.win,motion:motion()});
+      const shot={rank:ranks[hero],origin:heroBody,target:foeBody,layer:$('aParticles'),motion:motion()};
+      if(isMech(hero))await window.Wing.fire({...shot,team:hero,combo:true});
+      else await window.Attacks.fire({...shot,hero,win:result.win});
+      const trail=hero==='dudu'?'🌱':hero==='missile'?'🚀':
+        hero==='dragon'||(hero==='cuke'&&ranks[hero]===4)?'🔥':hero==='bamboo'?'⚡':'✦';
       for(const hit of result.hits){
         const chip=$('chip-'+hit.id);
-        if(hit.id!==target)fly(foeBody,chip,hero==='dragon'||(hero==='cuke'&&ranks[hero]===4)?'🔥':hero==='bamboo'?'⚡':'✦','hit');
+        if(hit.id!==target)fly(foeBody,chip,trail,'hit');
         chip.querySelector('small').textContent='−'+hit.damage;
         chip.classList.add('aDamage');
         burst(chip,[{translate:'-7px'},{translate:'6px'},{translate:'0'}],340);

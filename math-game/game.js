@@ -21,8 +21,8 @@
   // 图鉴共用一袋种子。达到要求就能用，不扣种子。
   const H = window.Harvest;
   const P=window.Progress, L=window.Learning;
-  const B=window.Battles;
-  const saveKey='math-game-garden-v18', lastLevel=P.lastLevel;
+  const B=window.Battles, M=window.Mechs;
+  const saveKey='math-game-garden-v19', lastLevel=P.lastLevel;
   const steps=window.Steps;
   const zones=['garden','orchard','snow','pond','dune','stars','sky','reef','aurora'];
   const free=['加法','减法','连加','连减','加减混合'];
@@ -36,7 +36,8 @@
       return value && typeof value==='object' && !Array.isArray(value)?value:null;
     } catch {return null;}
   }
-  const currentSave=readSave(saveKey);
+  const currentSave=readSave(saveKey) || readSave('math-game-garden-v18');
+  let mechRanks=M.clean(currentSave?.mechRanks);
   const latest=currentSave || readSave('math-game-garden-v17') || readSave('math-game-garden-v16') || readSave('math-game-garden-v15') || readSave('math-game-garden-v14');
   const raw=latest || readSave('math-game-garden-v13') || readSave('math-game-garden-v12');
   data=raw && typeof raw==='object' && !Array.isArray(raw) ? P.clean(raw) : P.migrate(readSave('math-game-garden-v11'));
@@ -72,7 +73,7 @@
   let arenaSave=window.Arena.restore(latest?.arena);
   function enterArena(){
     if(busy || $('arena').open)return;
-    window.Arena.open({record:arenaSave,portrait,look,asset,ranks:data.ranks,
+    window.Arena.open({record:arenaSave,portrait,look,asset,ranks:data.ranks,mechRanks,
       save:(record,reward)=>{
         arenaSave=record;
         if(reward){
@@ -109,34 +110,129 @@
       }
       storeState();
       return memoryOK;
-    },key,openFlight);
+    },key,openFlight,mechRanks[key],mechRanks);
   }
   // 闯关的出战伙伴和独立机甲练习各自存档。换伙伴不会重新生成题目。
   const hangar=$('hangar');
-  const wingNames={dudu:'嘟嘟机甲',missile:'导弹机甲'};
+  const cardId=key=>key==='dudu'?'Dudu':'Missile';
   let wing=['missile','dudu'].includes(currentSave?.wing)?currentSave.wing:null;
   const partner=()=>isCampaign()?wing:null;
-  const power=()=>B.damage(data.ranks[chosenPlant],partner());
+  const wingRank=()=>mechRanks[partner()]||1;
+  const power=()=>B.damage(data.ranks[chosenPlant],partner(),wingRank(),battle?.stage);
   function renderWing(){
     const active=partner(), fly=$('fly');
     const label=isCampaign()?'机甲出战':'机甲练习';
     $('game').dataset.wing=active||'';
+    $('game').dataset.wingRank=wingRank();
     $('wingHull').hidden=!active||won;
-    if(active)$('wingArt').src=asset(active);
-    fly.querySelector('img').src=asset(active||lastMech);
+    if(active)$('wingArt').src=M.art(active,wingRank());
+    fly.querySelector('img').src=M.art(active||lastMech,mechRanks[active||lastMech]);
     fly.querySelector('span').textContent=label;
-    fly.setAttribute('aria-label',label+(active?'，当前是'+wingNames[active]:''));
+    fly.setAttribute('aria-label',label+(active?'，当前是'+wingRank()+' 级'+M.name(active):''));
   }
+  let previewKey=null, previewRank=1;
+  function showBay(message){
+    previewKey=null;
+    $('mechLab').hidden=true;
+    $('mechBay').hidden=false;
+    $('hangarTitle').textContent='机甲出战';
+    $('mechGold').textContent=data.coins;
+    $('mechPods').textContent=data.pods;
+    for(const key of ['dudu','missile']){
+      const id=cardId(key), button=$('wing'+id), rank=mechRanks[key];
+      button.setAttribute('aria-pressed',String(wing===key));
+      button.querySelector('b').textContent=M.name(key)+' '+rank+' 级';
+      button.querySelector('img').src=M.art(key,rank);
+      button.querySelector('span').textContent=M.skill(key,rank)+' · 合击 +'+rank;
+      button.querySelector('strong').textContent=wing===key?'✓ 已出战':'闯关出战';
+      const tune=$('upgrade'+id);
+      tune.textContent=M.price(rank)?'↑ 升级'+(key==='dudu'?'嘟嘟':'导弹'):'★ 满级试招';
+      tune.setAttribute('aria-label',M.name(key)+'，'+tune.textContent);
+    }
+    $('wingLead').textContent=message||(won?'选好机甲，下一关一起出发！':'点升级，免费试试新招式！');
+    hangar.scrollTop=0;
+  }
+  function preview(key,rank){
+    if(!hangar.open || busy)return;
+    const current=mechRanks[key];
+    previewKey=key;
+    previewRank=rank;
+    $('mechBay').hidden=true;
+    $('mechLab').hidden=false;
+    $('hangarTitle').textContent=M.name(key)+'升级';
+    for(let i=1;i<=3;i++){
+      $('preview'+i).textContent=i+' 级'+(i===current?' · 当前':'');
+      $('preview'+i).setAttribute('aria-pressed',String(i===rank));
+    }
+    $('mechDemo').src=M.art(key,rank);
+    $('mechDemo').alt=rank+' 级'+M.name(key);
+    $('mechMove').textContent=M.skill(key,rank);
+    $('mechCombo').textContent='闯关合击 +'+rank+' · 最多连发 '+(rank+2)+(key==='dudu'?' 颗':' 枚');
+    $('mechArea').textContent='混合战场 · '+window.Squad.skillFor(key,rank);
+    const cost=M.price(current), confirm=$('upgradeConfirm');
+    confirm.disabled=rank!==current+1 || !M.upgrade(data,mechRanks,key);
+    if(rank===current+1 && cost){
+      const missing=[];
+      if(cost.coins>data.coins)missing.push((cost.coins-data.coins)+' 金币');
+      if(cost.pods>data.pods)missing.push((cost.pods-data.pods)+' 颗进化种子');
+      $('mechBill').textContent=missing.length?'还差 '+missing.join(' 和 '):'升级后，闯关、混合战场和练习都能用！';
+      confirm.innerHTML='升到 '+rank+' 级 '+window.PlantBase.cost(cost.coins,cost.pods);
+    }else{
+      $('mechBill').textContent=rank>current?'先升到 '+(current+1)+' 级，再来升级吧！':'可以免费试招，出战时用最高等级。';
+      confirm.textContent=rank>current?'先升 '+(current+1)+' 级':rank===3?'★ 已满级':'已拥有';
+    }
+    hangar.scrollTop=0;
+  }
+  for(const key of ['dudu','missile']){
+    $('upgrade'+cardId(key)).onclick=()=>{
+      preview(key,Math.min(3,mechRanks[key]+1));
+      $('preview'+previewRank).focus({preventScroll:true});
+      fx.play('open');
+    };
+  }
+  for(let i=1;i<=3;i++)$('preview'+i).onclick=()=>{
+    if(previewKey){preview(previewKey,i);fx.play('tap');}
+  };
+  $('upgradeCancel').onclick=()=>{
+    const id=cardId(previewKey);
+    showBay();
+    $('upgrade'+id).focus({preventScroll:true});
+  };
+  $('upgradeConfirm').onclick=()=>{
+    const key=previewKey;
+    if(!hangar.open||busy||!key||previewRank!==mechRanks[key]+1)return;
+    const purchase=M.upgrade(data,mechRanks,key);
+    if(!purchase)return;
+    mechRanks=purchase.ranks;
+    data.coins=purchase.coins;
+    data.pods=purchase.pods;
+    storeState();
+    updateCounter();
+    renderWing();
+    if(wing===key&&!won){setRank(chosenPlant);instruct();}
+    showBay(memoryOK?M.name(key)+'升到 '+mechRanks[key]+' 级，学会了'+M.skill(key,mechRanks[key])+'！':'已升级，本次进度只能临时保存。');
+    fx.play('unlock');
+    const card=$('wing'+cardId(key));
+    card.focus({preventScroll:true});
+    if(motion()&&card.animate)card.animate([{scale:1},{scale:1.05,filter:'brightness(1.3)'},{scale:1}],{duration:550});
+  };
+  $('mechTry').onclick=async()=>{
+    if(!hangar.open||!previewKey||$('mechTry').disabled)return;
+    const key=previewKey, rank=previewRank;
+    $('mechTry').disabled=true;
+    try{
+      await window.Wing.fire({team:key,rank,combo:true,origin:$('mechDemo'),target:$('mechTarget'),
+        layer:$('mechFx'),motion:motion()});
+      if(hangar.open&&key===previewKey&&rank===previewRank){
+        $('mechReport').textContent=M.skill(key,rank)+'！连发 '+(rank+2)+(key==='dudu'?' 颗种子':' 枚导弹')+'，试招不花金币。';
+      }
+    }finally{$('mechTry').disabled=false;}
+  };
   function openHangar(){
     if(busy||hangar.open)return;
     if(!isCampaign()){openFlight();return;}
     fx.play('open');
-    for(const key of ['dudu','missile']){
-      const button=$(key==='dudu'?'wingDudu':'wingMissile');
-      button.setAttribute('aria-pressed',String(wing===key));
-      button.querySelector('strong').textContent=wing===key?'✓ 已出战':'出战';
-    }
-    $('wingLead').textContent=won?'选好机甲，下一关一起出发！':'选一台机甲，和'+look(data.plant).name+'一起闯关！';
+    showBay();
     hangar.showModal();
     $(wing==='missile'?'wingMissile':'wingDudu').focus({preventScroll:true});
   }
@@ -147,7 +243,7 @@
     storeState();
     renderWing();
     if(!won){setRank(chosenPlant);instruct();}
-    const label=key?wingNames[key]+'出战！':'植物单独出战！';
+    const label=key?M.name(key)+'出战！':'植物单独出战！';
     $('live').textContent=label;
     fx.play(key?'takeoff':'tap');
     if(key&&!won&&motion()&&$('wingHull').animate){
@@ -159,6 +255,7 @@
   $('wingDudu').onclick=()=>deploy('dudu');
   $('wingMissile').onclick=()=>deploy('missile');
   $('wingNone').onclick=()=>deploy(null);
+  $('wingArena').onclick=()=>{hangar.close();enterArena();};
   $('wingPractice').onclick=()=>{hangar.close();openFlight();};
   let raidSave=window.Patrol.recover(latest?.raid,data.raidCleared);
   function openRaid(){
@@ -194,7 +291,7 @@
   $('baseDoor').onclick=$('fromBook').onclick=openBase;
   const combo=rank=>['','单发','双连击','三连击','四连击','五连击'][rank];
   function storeState(){
-    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,wing,arena:arenaSave,flight:mechs.dudu,missile:mechs.missile,lastMech,raid:raidSave}));memoryOK=true;} catch {memoryOK=false;}
+    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,wing,mechRanks,arena:arenaSave,flight:mechs.dudu,missile:mechs.missile,lastMech,raid:raidSave}));memoryOK=true;} catch {memoryOK=false;}
     $('storageNote').hidden=memoryOK;
   }
   function updateCounter() {
@@ -247,7 +344,7 @@
     const team=partner();
     const label=(rank>=4&&!battle&&!team?form(id,rank)+' · ':'')+rank+' 级'+(battle?' · 攻击 '+power():'');
     $('rankTag').textContent=label;
-    plant.setAttribute('aria-label',team?wingNames[team]+'和'+form(id,rank)+'，'+label:rank>=4&&!battle?label:form(id,rank)+'，'+label);
+    plant.setAttribute('aria-label',team?wingRank()+' 级'+M.name(team)+'和'+form(id,rank)+'，'+label:rank>=4&&!battle?label:form(id,rank)+'，'+label);
     plant.dataset.rank=rank;
   }
   function drawUpgrade(){
@@ -805,10 +902,10 @@
     const symbol=exercise?.op2||exercise?.op;
     const combo=win || !symbol || symbol===(team==='dudu'?'+':'−');
     // 动画不可用时也要让答题流程走完。
-    return Promise.allSettled([plantShot,window.Wing.fire({team,combo,origin:$('wingHull'),target,layer,motion:moving})]);
+    return Promise.allSettled([plantShot,window.Wing.fire({team,rank:wingRank(),combo,origin:$('wingHull'),target,layer,motion:moving})]);
   }
   async function attackBoss(n,keyboard){
-    const rank=data.ranks[chosenPlant], next={...B.hit(battle,n,rank,Math.random,partner()),second:false};
+    const rank=data.ranks[chosenPlant], next={...B.hit(battle,n,rank,Math.random,partner(),wingRank()),second:false};
     second=false;
     const dealt=battle.hp-next.hp;
     const victory=next.hp===0;
@@ -822,7 +919,7 @@
     }else battles[battle.stage]=next;
     storeState();
     plant.className='eating';
-    prompt.textContent=partner()?(wing==='dudu'?'种子炮':'彩虹导弹')+' · 合击！':attackName(chosenPlant)+(rank>1?' · '+combo(rank):'')+'！';
+    prompt.textContent=partner()?M.skill(wing,wingRank())+' · 合击！':attackName(chosenPlant)+(rank>1?' · '+combo(rank):'')+'！';
     const effect=fireAt($('vehicle'),victory);
     await wait(motion()?410:80);
     showHealth(next);
@@ -1074,18 +1171,18 @@
     const raidLink=location.hash==='#raid';
     const baseLink=location.hash==='#base';
     const mechLink=location.hash==='#missile'?'missile':location.hash==='#dudu'?'dudu':null;
-    const hangarLink=location.hash==='#hangar';
-    if(!raidLink && !baseLink && !mechLink && !hangarLink) return false;
+    const hangarLink=location.hash==='#hangar', arenaLink=location.hash==='#arena';
+    if(!raidLink && !baseLink && !mechLink && !hangarLink && !arenaLink) return false;
     // 游戏快捷入口只决定首次展示。回菜园再刷新，依旧回到原有进度。
     if (document.querySelector('dialog[open]:not(#trail)') || busy) return false;
     if($('trail').open)$('trail').close();
     try { history.replaceState(history.state,'',location.pathname+location.search); }catch{}
     if(arenaSave)arenaSave.active=false;
-    if(baseLink || hangarLink){
+    if(baseLink || hangarLink || arenaLink){
       parkMechs();
       if(raidSave)raidSave.active=false;
       storeState();
-      if(baseLink)openBase();else openHangar();
+      if(baseLink)openBase();else if(arenaLink)enterArena();else openHangar();
     }else if(raidLink){
       parkMechs();
       openRaid();

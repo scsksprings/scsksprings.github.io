@@ -15,11 +15,13 @@
     [54, Object.freeze({name:'极光飞龙', art:'boss-aurora', hp:18})]
   ]);
   const spec = stage => bosses.get(stage) || null;
-  // 机甲随植物一起出击，多打 1 点。满级合击最多 7 点，仍需至少两道题。
+  // 机甲每升一级多打一点。按首领总血量封顶，保证每场至少两道题。
   const isWing = wing => wing === 'dudu' || wing === 'missile';
-  function damage(rank, wing = null) {
+  function damage(rank, wing = null, wingRank = 1, stage = null) {
     if (!Number.isInteger(rank) || rank < 1 || rank > 5 || (wing !== null && !isWing(wing))) return 0;
-    return rank + 1 + (wing === null ? 0 : 1);
+    if (wing && (!Number.isInteger(wingRank) || wingRank < 1 || wingRank > 3)) return 0;
+    const cap = spec(stage)?.hp ?? Infinity;
+    return Math.min(cap - 1, rank + 1 + (wing === null ? 0 : wingRank));
   }
   const limit = stage => stage >= 18 ? 20 : 10;
 
@@ -100,14 +102,15 @@
       for (const n of choices) if (!Number.isInteger(n) || n < 0 || n > limit(stage)) return false;
     }
 
-    // 无机甲沿用旧记录 [题目, 等级]。逐次还原合击，换植物或机甲不影响已有伤害。
+    // 旧记录无机甲，或仅有机甲名（1 级）。按每次命中时的等级回放，升级不改变旧伤害。
     let remaining = boss.hp;
     const used = new Set();
     for (let i = 0; i < solved; i++) {
       const entry = history[i];
       if (!remaining || !Array.isArray(entry)) return false;
-      if (entry.length !== 2 && !(entry.length === 3 && isWing(entry[2]))) return false;
-      const power = damage(entry[1], entry[2]);
+      if (entry.length !== 2 && !((entry.length === 3 || entry.length === 4) && isWing(entry[2]))) return false;
+      if (entry.length === 4 && entry[3] !== 2 && entry[3] !== 3) return false;
+      const power = damage(entry[1], entry[2], entry[3], stage);
       if (!power) return false;
       if (!pool(stage, i, used).some(item => item.key === entry[0])) return false;
       remaining = Math.max(0, remaining - power);
@@ -123,13 +126,16 @@
       item.q.a === q.a && item.q.b === q.b && item.q.op === q.op && item.q.answer === q.answer);
   }
 
-  function hit(state, choice, rank, random = Math.random, wing = null) {
-    const power = damage(rank, wing);
+  function hit(state, choice, rank, random = Math.random, wing = null, wingRank = 1) {
+    const power = damage(rank, wing, wingRank, state?.stage);
     if (!valid(state?.stage, state) || !state.hp || !power || choice !== state.q.answer) return state;
     const {stage, q} = state;
     const total = q.op === '+' ? q.answer : q.a;
     const key = stage > 18 ? chainKey(q) : total + '/' + Math.min(q.b, total - q.b);
-    const history = [...state.history, wing === null ? [key, rank] : [key, rank, wing]];
+    const event = [key, rank];
+    if (wing) event.push(wing);
+    if (wing && wingRank > 1) event.push(wingRank);
+    const history = [...state.history, event];
     const hp = Math.max(0, state.hp - power);
     return {stage, hp, solved:history.length, q:hp ? question(stage, history, random) : q, history};
   }

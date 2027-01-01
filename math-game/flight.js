@@ -17,34 +17,41 @@
     if(state.step===6&&record.podPrize===podPrize)state.podPrize=podPrize;
     return state;
   }
-  function open(saved,persist,key='dudu',switchMech){
+  function open(saved,persist,key='dudu',switchMech,rank=1,mechRanks={}){
     const missile=key==='missile';
     const driver=missile?window.Missiles:window.Thrusters;
     const title=missile?'导弹机甲':'嘟嘟机甲';
     const powers=missile?rocketPowers:duduPowers;
+    const upgraded=rank>1;
+    const art=id=>window.Mechs.art(id,id===key?rank:mechRanks[id]||1);
+    const skill=upgraded?window.Mechs.skill(key,rank):null;
+    // 每颗星对应一次攻击，集齐后双倍收尾。升级中途返回时直接按已点亮的星星恢复。
+    const maxHP=7*rank;
     const fresh=(round=0)=>({round,questions:deck(key).make(),step:0,active:true});
     const root=document.getElementById('flight');
     if(root.open)return;
+    const machine=upgraded?'<img id="duAvatar" src="'+art(key)+'" draggable="false" alt="">'+
+      (missile?'':window.Escorts.markup()):driver.markup();
     let state=restore(saved,key)||fresh(), busy=false, closed=false, help=false;
     state.active=true;
     if(state.step===6 && !saved?.active)state=fresh((state.round+1)%6);
     root.innerHTML=`
-      <div id="duSky" data-mech="${key}">
+      <div id="duSky" data-mech="${key}" class="${upgraded?'advanced':''}">
         <div class="duTop">
           <button class="face" id="duBack">‹ 回菜园</button>
           <div id="duSelect" role="group" aria-label="选择机甲">
-            <button id="duDudu" aria-pressed="${!missile}" aria-label="嘟嘟机甲，加法"><img src="./art/dudu.webp" alt="">嘟嘟机甲<b>＋</b></button>
-            <button id="duMissile" aria-pressed="${missile}" aria-label="导弹机甲，减法"><img src="./art/missile.webp" alt="">导弹机甲<b>−</b></button>
+            <button id="duDudu" aria-pressed="${!missile}" aria-label="嘟嘟机甲，加法"><img src="${art('dudu')}" alt="">嘟嘟机甲<b>＋</b></button>
+            <button id="duMissile" aria-pressed="${missile}" aria-label="导弹机甲，减法"><img src="${art('missile')}" alt="">导弹机甲<b>−</b></button>
           </div>
           <button class="face round" id="duHelp" aria-label="机甲怎么玩" aria-pressed="false">?</button>
         </div>
         <div id="duStats">
-          <div class="duMeter duEnergy"><b>植物能量</b><span id="duStars">${star.repeat(5)}</span></div>
+          <div class="duMeter duEnergy"><b>${upgraded?rank+' 级 · '+skill:'植物能量'}</b><span id="duStars">${star.repeat(5)}</span></div>
           <div class="duDash" aria-hidden="true">VS</div>
-          <div class="duMeter duLife"><b id="duVehicle"></b><span id="duHearts" role="progressbar" aria-label="博士的体力" aria-valuemax="7" aria-valuemin="0">${'<i></i>'.repeat(7)}</span></div>
+          <div class="duMeter duLife"><b id="duVehicle"></b><span id="duHearts" role="progressbar" aria-label="博士的体力" aria-valuemax="${maxHP}" aria-valuemin="0">${'<i></i>'.repeat(maxHP)}</span></div>
         </div>
         <div id="duScene">
-          <div id="duTeam"><div id="duFloat" role="img" aria-label="小绿苗驾驶${title}">${driver.markup()}</div></div>
+          <div id="duTeam"><div id="duFloat" role="img" aria-label="小绿苗驾驶${title}">${machine}</div></div>
           <div id="duEnemy"><img id="duDoctor" draggable="false" alt=""></div>
           <div id="duFx" aria-hidden="true"></div>
         </div>
@@ -63,10 +70,10 @@
         <div id="duGuide" hidden>
           <div><h3>${title} · ${missile?'减法挑战':'加法挑战'}</h3>
             ${missile?`<p>数一数没被划掉的蓝点，答对就能发射导弹。</p>
-            <p>遇到 14 − 7，先看看拿走几个黄点能剩 10。拿走 4 个，还要拿走 3 个。</p>
-            <p>答对五题，点「五星导弹雨」，五枚导弹一起出击！</p>`:
-            `<p>数一数空圈，选出缺的数。填对一个空，机甲就会出招，点亮一颗星。</p>
-            <p>集齐五颗星，点「合体大招」，和两架小蓝僚机一起打败博士！</p>`}
+            <p>遇到 14 − 7，先看看拿走几个黄点能剩 10。拿走 4 个，还要拿走 3 个。</p>`:
+            '<p>数一数空圈，选出缺的数。填对一个空，机甲就会出招，点亮一颗星。</p>'}
+            <p>${upgraded?`博士带了 ${maxHP} 格装甲！答对一题，用「${skill}」打掉 ${rank} 格。集齐五颗星，点「五星大招」打掉最后 ${2*rank} 格！`:
+              missile?'答对五题，点「五星导弹雨」，五枚导弹一起出击！':'集齐五颗星，点「合体大招」，和两架小蓝僚机一起打败博士！'}</p>
             <p>每打赢一场，得 20 金币和 ${podPrize} 颗进化种子。</p>
             <p>答错可以再试。点上方的机甲切换加减法，两边的星星分开保存。</p>
             <button id="duOkay" class="face gold">知道啦</button>
@@ -76,12 +83,13 @@
       </div>`;
     const el=id=>root.querySelector('#du'+id);
     root.setAttribute('aria-label',title);
-    const anim=driver.setup(el('Scene'));
+    // 一级机甲使用原画的旋翼、抓钩和发射架。升级后的整机立绘改用与闯关相同的弹道。
+    const anim=upgraded?null:driver.setup(el('Scene'));
     const save=(prize=0)=>el('Unsaved').hidden=persist(state,prize);
     function close(){
       if(closed)return;
       closed=true;
-      anim.reset();state.active=false;save();
+      anim?.reset();state.active=false;save();
       root.close();root.replaceChildren();fx.play('tap');
     }
     function change(next){
@@ -111,10 +119,11 @@
     el('Help').onclick=()=>guide(true);
     el('Okay').onclick=()=>guide(false);
     function meters(){
-      const step=state.step, left=step===6?0:7-step;
+      const step=state.step, left=step===6?0:maxHP-step*rank;
       Array.from(el('Stars').children).forEach((s,i)=>s.classList.toggle('on',i<step));
       el('Stars').setAttribute('aria-label','已点亮 '+Math.min(step,5)+' 颗星');
       el('Hearts').setAttribute('aria-valuenow',left);
+      if(upgraded)el('Hearts').dataset.hp=left+' / '+maxHP;
       Array.from(el('Hearts').children).forEach((d,i)=>d.classList.toggle('on',i<left));
     }
     function equation(q,done){
@@ -214,9 +223,10 @@
         for(const n of q.choices)button(n,()=>answer(n),'答案 '+n);
       }else if(step===5){
         message('五颗星，集齐啦！','duGood');
-        el('Finish').innerHTML=missile?'<strong>导弹已就位！</strong><p>点下面的按钮，一次发射五枚导弹！</p>':
+        el('Finish').innerHTML=upgraded?`<strong>${skill}，准备好啦！</strong><p>点下方大招，一次打掉 ${rank*2} 格！</p>`:
+          missile?'<strong>导弹已就位！</strong><p>点下面的按钮，一次发射五枚导弹！</p>':
           '<strong>五星合体炮</strong><p>点下方大招，和小蓝队一起出击！</p>';
-        button(missile?'五星导弹雨':'合体大招',ultimate);
+        button(upgraded?'五星大招':missile?'五星导弹雨':'合体大招',ultimate);
       }else{
         message('打败咕噜博士啦！','duGood');
         const pods=state.podPrize?'<span><img src="./art/pod.webp" alt=""> +'+state.podPrize+' 进化种子</span>':'';
@@ -237,9 +247,18 @@
       state.step=step+1;
       if(award)state.podPrize=podPrize;
       save(award);
-      message(powers[step]+'！','duGood');
+      const finisher=step===5, damage=finisher?2*rank:rank;
+      message(upgraded?(finisher?'五星大招':skill)+' · −'+damage:powers[step]+'！','duGood');
       meters();
-      try{await anim.fire(step);}
+      try{
+        if(upgraded){
+          const target=el('Enemy'), motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.dataset.damage='−'+damage;
+          await window.Wing.fire({team:key,rank,combo:finisher,origin:el('Float'),target,layer:el('Fx'),motion});
+          if(!motion)await new Promise(resolve=>setTimeout(resolve,350));
+          delete target.dataset.damage;
+        }else await anim.fire(step);
+      }
       finally{
         if(!closed){
           busy=false;el('Choices').inert=false;el('Help').disabled=false;el('Select').inert=false;

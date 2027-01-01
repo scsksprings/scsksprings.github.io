@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#75cfef">
-<title>大嘴瓜吃僵尸 · 机甲大冒险 V1.8</title>
-<meta name="description" content="和嘟嘟机甲、导弹机甲一起闯过 9 个场景、54 关！飞上天空岛，潜入珊瑚湾，在极光城挑战咕噜博士。练习分合、比多少、20 以内加减和两步运算，收集种子，升级植物。">
+<title>大嘴瓜吃僵尸 · 机甲进化 V1.9</title>
+<meta name="description" content="和嘟嘟机甲、导弹机甲一起闯过 9 个场景、54 关！飞上天空岛，潜入珊瑚湾，在极光城挑战咕噜博士。练习分合、比多少、20 以内加减和两步运算，收集种子，升级植物和机甲，在混合战场里试试多重扫射和穿盾追击。">
 <!-- 亲子创作区
   每个整数代表这一关出现的果冻僵尸数量。可以把前五关的数量改成 2 至 10 的整数。
   孩子想改过关时说的话，也可以直接点游戏右上角的问号。
@@ -24,36 +24,37 @@
 <link rel="stylesheet" href="./boss.css?v=1.7">
 <link rel="stylesheet" href="./attacks.css?v=1.7">
 <link rel="stylesheet" href="./adventure.css?v=1.8">
-<link rel="stylesheet" href="./arena.css?v=1.7">
-<link rel="stylesheet" href="./flight.css?v=1.7.1">
+<link rel="stylesheet" href="./arena.css?v=1.9">
+<link rel="stylesheet" href="./flight.css?v=1.9">
 <link rel="stylesheet" href="./missiles.css?v=1.7.1">
 <link rel="stylesheet" href="./raid.css?v=1.7">
 <link rel="stylesheet" href="./base.css?v=1.7">
-<link rel="stylesheet" href="./wing.css?v=1.8">
+<link rel="stylesheet" href="./wing.css?v=1.9">
 <script src="./rules.js" defer></script>
 <script src="./feedback.js?v=1.7" defer></script>
 <script src="./harvest.js?v=1.7" defer></script>
 <script src="./learning.js?v=1.8" defer></script>
 <script src="./progress.js?v=1.8" defer></script>
-<script src="./battles.js?v=1.8" defer></script>
+<script src="./mechs.js?v=1.9" defer></script>
+<script src="./battles.js?v=1.9" defer></script>
 <script src="./attacks.js?v=1.7" defer></script>
 <script src="./trail.js?v=1.8" defer></script>
 <script src="./steps.js?v=1.7" defer></script>
-<script src="./squad.js?v=1.7" defer></script>
-<script src="./arena.js?v=1.7" defer></script>
+<script src="./squad.js?v=1.9" defer></script>
+<script src="./arena.js?v=1.9" defer></script>
 <script src="./flightmath.js?v=1.7" defer></script>
 <script src="./escorts.js?v=1.7" defer></script>
 <script src="./thrusters.js?v=1.7" defer></script>
 <script src="./missilemath.js?v=1.7.1" defer></script>
 <script src="./missiles.js?v=1.8" defer></script>
-<script src="./flight.js?v=1.7.1" defer></script>
+<script src="./flight.js?v=1.9" defer></script>
 <script src="./doctor.js?v=1.7" defer></script>
 <script src="./patrol.js?v=1.7" defer></script>
 <script src="./raid-fx.js?v=1.7" defer></script>
 <script src="./raid.js?v=1.7" defer></script>
 <script src="./base.js?v=1.7.1" defer></script>
-<script src="./wing.js?v=1.8" defer></script>
-<script src="./game.js?v=1.8" defer></script>
+<script src="./wing.js?v=1.9" defer></script>
+<script src="./game.js?v=1.9" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -173,23 +174,56 @@
 <dialog id="hangar" aria-labelledby="hangarTitle">
   <button class="face round close" aria-label="关闭机库"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   <h2 id="hangarTitle">机甲出战</h2>
-  <p id="wingLead">选一台机甲，和植物一起闯关！</p>
-  <div class="wingChoices">
-    <button id="wingDudu" class="wingCard" aria-pressed="false">
-      <b>嘟嘟机甲</b>
-      <img src="./art/dudu.webp" alt="" draggable="false">
-      <span>种子连发</span><strong>出战</strong>
-    </button>
-    <button id="wingMissile" class="wingCard" aria-pressed="false">
-      <b>导弹机甲</b>
-      <img src="./art/missile.webp" alt="" draggable="false">
-      <span>彩虹导弹</span><strong>出战</strong>
-    </button>
+  <div class="mechWallet">
+    <span><svg aria-hidden="true"><use href="#goldCoin"/></svg>金币 <b id="mechGold"></b></span>
+    <span><img alt="" src="./art/pod.webp">进化种子 <b id="mechPods"></b></span>
   </div>
-  <p class="wingRule"><img src="./art/boss-aurora.webp" alt="">打博士时，每答对一题多打 <b>1</b> 格</p>
-  <div class="wingActions">
-    <button class="face" id="wingNone"><svg aria-hidden="true"><use href="#leaf"/></svg>只用植物</button>
-    <button class="face gold" id="wingPractice">机甲练习 ›</button>
+  <div id="mechBay">
+    <div class="wingChoices">
+      <div>
+        <button id="wingDudu" class="wingCard" aria-pressed="false">
+          <b>嘟嘟机甲</b>
+          <img src="./art/dudu.webp" alt="" draggable="false">
+          <span>种子炮</span><strong>闯关出战</strong>
+        </button>
+        <button class="face tune" id="upgradeDudu">升级嘟嘟</button>
+      </div>
+      <div>
+        <button id="wingMissile" class="wingCard" aria-pressed="false">
+          <b>导弹机甲</b>
+          <img src="./art/missile.webp" alt="" draggable="false">
+          <span>星火弹</span><strong>闯关出战</strong>
+        </button>
+        <button class="face tune" id="upgradeMissile">升级导弹</button>
+      </div>
+    </div>
+    <p id="wingLead" role="status"></p>
+    <div class="wingActions">
+      <button class="face" id="wingNone"><svg aria-hidden="true"><use href="#leaf"/></svg>只用植物</button>
+      <button class="face" id="wingArena">混合战场</button>
+      <button class="face gold" id="wingPractice">机甲练习 ›</button>
+    </div>
+  </div>
+  <div id="mechLab" hidden>
+    <div id="mechTabs" role="group" aria-label="预览等级">
+      <button id="preview1"></button><button id="preview2"></button><button id="preview3"></button>
+    </div>
+    <div id="mechRange">
+      <img id="mechDemo" alt="" draggable="false">
+      <img id="mechTarget" src="./art/boss-aurora.webp" alt="练习靶" draggable="false">
+      <div id="mechFx" aria-hidden="true"></div>
+      <button id="mechTry">免费试招</button>
+      <span class="sr-only" id="mechReport" role="status"></span>
+    </div>
+    <div class="mechPower" aria-live="polite">
+      <b id="mechMove"></b><span id="mechCombo"></span>
+      <p id="mechArea"></p>
+    </div>
+    <p id="mechBill" role="status"></p>
+    <div class="wingActions">
+      <button class="face" id="upgradeCancel">‹ 回机库</button>
+      <button class="face gold" id="upgradeConfirm">确认升级</button>
+    </div>
   </div>
 </dialog>
 <dialog id="base" aria-label="植物基地"></dialog>
@@ -222,12 +256,12 @@
   <div class="guide"><img src="./art/bag.webp" alt=""><p><b>比一比，收种子</b>按题目选多或少。一样多就点等号。答对收 2 粒，点图鉴换伙伴。</p></div>
   <div class="guide"><svg aria-hidden="true"><use href="#pencil"/></svg><p><b>我来出题</b>选两个数让家人猜。两次捉完就行！</p></div>
   <div class="guide"><svg aria-hidden="true"><use href="#mapArt"/></svg><p><b>闯关地图 · 54 关</b>过关 3 秒后自动前进，也可以点下一关。自由练习不跳关。进度保存在这个浏览器。</p></div>
-  <div class="guide"><img src="./art/dudu.webp" alt=""><p><b>机甲出战</b>点「机甲出战」，选一台机甲和植物一起出发。最后一步是加法，嘟嘟机甲能连发三颗种子。最后一步是减法，导弹机甲能发射三枚导弹。两台打博士都能每题多打 1 格。</p></div>
+  <div class="guide"><img src="./art/dudu.webp" alt=""><p><b>机甲出战</b>选机甲陪植物闯关。嘟嘟遇到加法、导弹遇到减法会连发！点升级可以免费试招，两台各升到 3 级。每级给合击多加 1 点，博士至少要答对两题才能打败。</p></div>
   <div class="guide"><img src="./art/pod.webp" alt=""><p><b>植物基地</b>金种子解锁植物，金币用来升级。四、五级还要用进化种子。点植物再点空地，就能给它安家。每一级都能免费试招！</p></div>
   <div class="guide"><img src="./art/boss-pumpkin.webp" alt=""><p><b>挑战咕噜博士</b>每个场景最后一关，答对一题就攻击一次。体力条空了就赢啦！答错可以再试，升级能打掉更多格。</p></div>
   <div class="guide"><img src="./art/lotus-ready.webp" alt=""><p><b>分两步算</b>第 19 关起，先算左边，再接着加或减。算完两步才出招。自由练习也能选题型。</p></div>
   <div class="guide"><img src="./art/nut-1.png" alt=""><p><b>僵尸反攻</b>点僵尸看招式，亮星星时能用上特长。比较数字，算对就出招！闯过第 3、6、9 关，把高坚果、旋风萝卜和星铃花带回菜园。</p></div>
-  <div class="guide"><img src="./art/bamboo-ready.webp" alt=""><p><b>混合战场</b>十一株植物都可以试用。点植物和目标，算对就出招。打赢八只僵尸，再挑战博士。</p></div>
+  <div class="guide"><img src="./art/bamboo-ready.webp" alt=""><p><b>混合战场</b>两台机甲和十一株植物都能选。点队员和目标，算对就出招。嘟嘟扫射附近的僵尸，导弹能穿盾追击。打赢八只僵尸，再挑战博士。</p></div>
   <div class="guide"><img src="./art/missile.webp" alt=""><p><b>机甲练习</b>在地图或机库里点「机甲练习」。嘟嘟机甲练加法，导弹机甲练减法。答对五题，点亮五颗星就能放大招！</p></div>
   <form id="words">
     <label for="cheer">过关时说什么？</label>

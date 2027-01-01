@@ -3,6 +3,9 @@
 
   // 混合战场允许试用全部伙伴。主线的解锁、等级、奖励仍由外层管理。
   const plants=Object.freeze(['cuke','pea','ice','berry','lotus','cactus','dragon','bamboo','nut','radish','bell']);
+  const mechs=Object.freeze(['dudu','missile']);
+  const fighters=Object.freeze([...mechs,...plants]);
+  const M=typeof window!=='undefined'?window.Mechs:require('./mechs.js');
   const enemies=Object.freeze(['jelly','giant','star','diver','miner','astro','storm','flame']);
   const stages=[6,12,18,24,30,36];
   const max=Object.freeze({jelly:2,giant:3,star:1,diver:2,miner:2,astro:2,storm:2,flame:2,boss:5});
@@ -30,12 +33,19 @@
     radish:[['双旋风','再打队伍两端，各 2 点'],['龙卷风','再打两端和中间，各 2 点']],
     bell:  [['双星闪','追击体力最高的两只，各 2 点'],['流星阵','追击体力最高的三只，各 2 点']]
   };
-  const moveFor=(id,rank)=>advanced[id]?.[rank-4]?.[0]??moves[id];
-  const skillFor=(id,rank)=>advanced[id]?.[rank-4]?.[1]??skills[id];
+  // 主攻与植物一样是等级加一，追击数量和伤害同时用于战斗与技能说明。
+  const volley=(id,rank)=>id==='dudu' ? {count:rank+1,damage:rank===3?2:1} : {count:rank,damage:2};
+  const moveFor=(id,rank=1)=>mechs.includes(id)?M.skill(id,rank):advanced[id]?.[rank-4]?.[0]??moves[id];
+  function skillFor(id,rank=1){
+    if(!mechs.includes(id))return advanced[id]?.[rank-4]?.[1]??skills[id];
+    const {count,damage}=volley(id,rank);
+    const detail=id==='dudu'?'扫射附近':'穿盾追击最强的';
+    return '主攻 '+(rank+1)+' 点，'+detail+count+' 只，各 '+damage+' 点';
+  }
   const powers=Object.freeze({
-    jelly:'黏黏糖让植物休息一次',giant:'石墙保护体力最强的伙伴',star:'星光让植物休息一次',
+    jelly:'黏黏糖让队员休息一次',giant:'石墙保护体力最强的伙伴',star:'星光让队员休息一次',
     diver:'用水泡保护自己',miner:'给体力最少的伙伴戴铁盔',astro:'用太空舱保护自己',
-    storm:'闪电让植物休息一次',flame:'喷火让植物休息一次',boss:'一次最多掉 4 点，烟雾让植物休息一次'
+    storm:'闪电让队员休息一次',flame:'喷火让队员休息一次',boss:'一次最多掉 4 点，烟雾让队员休息一次'
   });
   const plantNames={cuke:'大嘴瓜',pea:'豌豆射手',ice:'寒冰菇',berry:'草莓泡泡',lotus:'莲花仙子',
     cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹',nut:'高坚果',radish:'旋风萝卜',bell:'星铃花'};
@@ -54,7 +64,7 @@
     const live=enemies.filter(id=>s.hp[id]>0);
     return live.length || !s.hp.boss ? live : ['boss'];
   }
-  const heroes=s=>plants.filter(id=>id!==s.blocked);
+  const heroes=s=>fighters.filter(id=>id!==s.blocked);
 
   function valid(s){
     if(!s || typeof s!=='object' || Array.isArray(s) || !roundOK(s.round) ||
@@ -70,10 +80,10 @@
     const inWave=enemies.some(id=>hp[id]>0);
     const bossTurns=Math.ceil((max.boss-hp.boss)/4);
     const waveLoss=lost-(max.boss-hp.boss);
-    // 五级雷电竹单次上限为主目标 3 点，另四只各 2 点。
+    // 五级雷电竹或三级嘟嘟机甲单次上限为主目标 3 点，另四只各 2 点。
     if((inWave && bossTurns) || turn>lost || turn<Math.ceil(waveLoss/11)+bossTurns)return false;
     if(blocked===null && guard===null)return true;
-    if((blocked!==null && !plants.includes(blocked)) || (guard!==null && !enemies.includes(guard)))return false;
+    if((blocked!==null && !fighters.includes(blocked)) || (guard!==null && !enemies.includes(guard)))return false;
     // 护盾的对象和反击者由出手顺序与剩余体力决定。免休息的植物不能被存为休息中。
     const effect=retaliate(s,blocked || 'cuke');
     return effect?.kind==='block' ? blocked===effect.target && guard===null :
@@ -107,12 +117,12 @@
   // 两步都答对后才调用。选择无效时返回 null，原存档始终不变。
   function hit(s,hero,target,rank=1){
     if(!valid(s) || !heroes(s).includes(hero) || !targets(s).includes(target) ||
-        !Number.isInteger(rank)||rank<1||rank>5)return null;
+        !Number.isInteger(rank)||rank<1||rank>(mechs.includes(hero)?3:5))return null;
     const hp={...s.hp};
     const state={...s,hp,turn:s.turn+1,blocked:null,guard:null};
     const hits=[];
     function strike(id,points){
-      const shield=s.guard===id && hero!=='lotus' && !(hero==='cuke'&&rank===5) ? 1:0;
+      const shield=s.guard===id && hero!=='lotus' && hero!=='missile' && !(hero==='cuke'&&rank===5) ? 1:0;
       const force=Math.max(0,points-shield);
       const damage=Math.min(hp[id],force,id==='boss'?4:Infinity);
       hp[id]-=damage;
@@ -128,13 +138,18 @@
       const weak=others.slice().sort((a,b)=>hp[a]-hp[b]);
       const tier=Math.max(0,rank-3);
       const splash=(list,count,points)=>list.slice(0,count).forEach(id=>strike(id,points));
+      const distance=id=>Math.abs(enemies.indexOf(id)-enemies.indexOf(target));
+      const nearest=()=>others.slice().sort((a,b)=>distance(a)-distance(b));
       switch(hero){
+        case 'dudu':
+        case 'missile': {
+          const {count,damage}=volley(hero,rank);
+          splash(hero==='dudu'?nearest():weak.reverse(),count,damage);
+          break;
+        }
         case 'cuke':
           if(rank===5)splash(others,others.length,1);
-          if(rank===4){
-            const distance=id=>Math.abs(enemies.indexOf(id)-enemies.indexOf(target));
-            splash(others.sort((a,b)=>distance(a)-distance(b)),3,1);
-          }
+          if(rank===4)splash(nearest(),3,1);
           break;
         case 'radish': {
           const ends=[others[0],others[others.length-1]];
@@ -166,7 +181,7 @@
     let text=moveFor(hero,rank)+'击中 '+hits.length+' 只！';
     if(win)text='咕噜博士逃跑啦！';
     else if(target!=='boss' && targets(state)[0]==='boss')text='小队清空，博士来啦！';
-    else if(counter?.kind==='block')text=blockMoves[counter.id]+'！'+plantNames[hero]+'歇一次';
+    else if(counter?.kind==='block')text=blockMoves[counter.id]+'！'+(plantNames[hero]??M.name(hero,rank))+'歇一次';
     else if(counter)text=enemyNames[counter.target]+'有护盾，少掉 1 点';
     else if(hero==='nut')text='盾击成功，免休息！';
     else if(hero==='ice')text='冻住啦！没有反击';
@@ -175,7 +190,7 @@
     return {state,hits,counter,text,win};
   }
 
-  const api=Object.freeze({plants,enemies,max,moves,skills,moveFor,skillFor,powers,start,valid,heroes,targets,hit});
+  const api=Object.freeze({plants,mechs,fighters,enemies,max,moves,skills,moveFor,skillFor,powers,start,valid,heroes,targets,hit});
   if(typeof window!=='undefined')window.Squad=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })();

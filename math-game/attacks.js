@@ -51,7 +51,9 @@
       const body=Math.min(b.width,b.height);
       const arm=Math.min(a.width,a.height);
       const unit=Math.max(18,Math.min(78,body*.27,arm*.33));
-      const x0=a.left-box.left+a.width/2+arm*.27, y0=a.bottom-box.top-arm*.53;
+      // 反攻时守关植物站在右侧，出手点、尾迹、后坐力与受击方向一起反转。
+      const dir=b.left+b.width/2<a.left+a.width/2?-1:1;
+      const x0=a.left-box.left+a.width/2+dir*arm*.27, y0=a.bottom-box.top-arm*.53;
       const x1=b.left-box.left+b.width/2, y1=b.bottom-box.top-body*.52;
       const power=1+(count-1)*.15;
       group=document.createElement('div');
@@ -149,15 +151,15 @@
             {opacity:.96,transform:'scale(1)',offset:.66},{opacity:0,transform:'scale(1.12)'}],time,win?230:395);
         }
         const kick=(final?.099:.054)*body*power;
-        tween(target,[{transform:'none'},{transform:pose(kick,-kick*.36,.96,6),offset:.28},
-          {transform:pose(-kick*.3,0,1.02,-3),offset:.73},{transform:'none'}],time,final?216:139,'none');
+        tween(target,[{transform:'none'},{transform:pose(dir*kick,-kick*.36,.96,dir*6),offset:.28},
+          {transform:pose(-dir*kick*.3,0,1.02,-dir*3),offset:.73},{transform:'none'}],time,final?216:139,'none');
       }
 
       const spacing=155, start=65;
       for(let i=0;i<count;i++){
         const final=i===count-1, lane=count===1?0:[-1,1,0][i];
         const launch=start+i*spacing, impact=launch+ms;
-        const endX=x1+body*(final?.01:-.10), endY=y1+lane*body*.123;
+        const endX=x1+dir*body*(final?.01:-.10), endY=y1+lane*body*.123;
         const arc=Math.min(Math.abs(x1-x0)*.18,body*.25);
         const radius=unit*size*power*(final?1:.79);
         const bolt=spot('fx-bolt'+(final?' fx-last':''),x0,y0,radius);
@@ -186,10 +188,10 @@
           const [px,py]=points[j], w=radius*(j%4?.23:.35);
           const tail=spot(j%4?'fx-glint':'fx-splinter',px,py,w);
           tween(tail,[{opacity:0,transform:'scale(.5)'},{opacity:.94,offset:.20},
-            {opacity:0,transform:pose(-w,Math.sin(j)*w,.12,83)}],launch+ms*j/20,205);
+            {opacity:0,transform:pose(-dir*w,Math.sin(j)*w,.12,dir*83)}],launch+ms*j/20,205);
         }
         fly(bolt,points,launch);
-        tween(origin,[{transform:'none'},{transform:pose(-unit*.18,0,.97,-3)},{transform:'none'}],launch-50,144,'none');
+        tween(origin,[{transform:'none'},{transform:pose(-dir*unit*.18,0,.97,-dir*3)},{transform:'none'}],launch-50,144,'none');
         timers.push(setTimeout(play,type==='cuke'||type==='berry'?impact:launch));
         burst(endX,endY,impact,final);
       }

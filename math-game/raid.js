@@ -83,7 +83,7 @@
         <div id="rInfo" role="status"></div>
         <div class="rDesk">
           <div id="rSquad" role="group" aria-label="换一位僵尸">
-            <b>选队员 · 伤害越大越好</b>
+            <b id="rOrder">选队员，看看谁打得多</b>
             ${squad.map((key,k)=>`<button data-member="${key}"><img alt="" src="${asset(look(key).art)}"><span>${R.names[k]} <strong></strong></span></button>`).join('')}
           </div>
           <div id="rQuiz">
@@ -112,17 +112,22 @@
       const image=asset(look(who).art);
       if(zed.getAttribute('src')!==image)zed.src=image;
       zed.alt=look(who).name;
+      $('Zed').dataset.member=who;
       $('ZName').textContent=look(who).name;
       meter(hp,move.wall);
       let best=0;
       for(const item of $('Squad').querySelectorAll('button')){
         const key=item.dataset.member,m=R.forecast(n,turn,hp,key);
         item.querySelector('strong').textContent=m.amount;
-        item.setAttribute('aria-label',look(key).name+'，'+m.skill+'打 '+m.amount+' 点');
+        item.classList.toggle('rBoost',m.special);
+        item.title=m.skill+' · '+m.tip;
+        item.setAttribute('aria-label',look(key).name+'，'+m.skill+'，'+m.tip+'，打 '+m.amount+' 点');
         item.setAttribute('aria-pressed',String(key===who));
         best=Math.max(best,m.amount);
       }
-      $('Info').textContent=move.name+'的'+move.skill+'打 '+move.amount+' 点'+(move.amount<best?'，有队员能打 '+best+' 点哦！':'，算对就出招！');
+      $('Order').textContent=move.amount<best?'谁能打 '+best+' 点？换一位试试！':'选好队员，算对就出招！';
+      const action=(move.special?'★ ':'')+move.tip;
+      $('Info').innerHTML='<b>'+move.skill+'</b> · '+action+' · 打 '+move.amount+' 点';
     }
     function draw(){
       const s=data.rooms[n],q=s.q,part=M.part(q,s.second);
@@ -139,42 +144,22 @@
         $('Keys').append(key);
       });
     }
-    function flash(node,frames,time,delay=0){
-      if(!reduce()&&node?.animate)node.animate(frames,{duration:time,delay,easing:'ease-out'});
-    }
     async function cast(move,hit){
-      const zone=$('Effects'),z=$('Zed'),g=$('Guard');
-      const a=z.getBoundingClientRect(),b=g.getBoundingClientRect(),r=zone.getBoundingClientRect();
-      const x=a.left-r.left+a.width*.61,y=a.top-r.top+a.height*.5;
-      const dx=b.left-r.left+b.width/2-x,dy=b.top-r.top+b.height/2-y;
-      F.play(['bubble','bite','seed','lotus','cactus','takeoff','bamboo','dragon'][squad.indexOf(data.selected)]);
-      flash(z,[{transform:'none'},{transform:'translateX(14%) rotate(6deg)'},{transform:'none'}],335);
-      if(!reduce()&&zone.animate){
-        for(let j=0;j<hit.dealt;j++){
-          const orb=document.createElement('i');
-          orb.style.cssText='left:'+x+'px;top:'+y+'px;--blast:'+move.color;
-          zone.append(orb);
-          flash(orb,Array.from({length:15},(_,i)=>{
-            const t=i/14;
-            return {transform:'translate('+t*dx+'px,'+(t*dy-4*t*(1-t)*r.height*(.26-j*.18))+'px)',opacity:i===0||i===14?0:1};
-          }),430,j*55);
-        }
+      const layer=$('Effects'),origin=$('Zed'),target=$('Guard');
+      const scene=R.stage(n),reduced=reduce();
+      const nextWall=!hit.win&&scene.boss&&R.forecast(n,hit.next.log.length,hit.hp,move.id).wall;
+      $('Info').textContent=move.name+'出招！'+move.skill;
+      $('Order').textContent=move.ignores?move.tip:'看好啦！';
+      await window.RaidFX.play({move,hit,origin,target,layer,reduced,later,onImpact(){
+        if(closed)return;
+        meter(hit.hp,'');
+        $('Info').textContent=move.skill+'击中！植物体力 −'+hit.dealt;
+      }});
+      if(!closed&&nextWall){
+        meter(hit.hp,nextWall);
+        $('Info').textContent=look(scene.id).name+'发动'+nextWall+'！';
+        await window.Attacks.fire({hero:scene.id,rank:1,origin:target,target:origin,layer,motion:!reduced});
       }
-      await later(reduce()?80:425);
-      if(closed)return;
-      meter(hit.hp,'');
-      flash(g,[{transform:'none'},{transform:'translateX(7%) rotate(6deg)'},{transform:'none'}],295);
-      $('Info').textContent=move.skill+'击中！植物体力 −'+hit.dealt;
-      if(!hit.win&&R.stage(n).boss){
-        const scene=R.stage(n);
-        const trigger=R.forecast(n,data.rooms[n].log.length,hit.hp,data.selected).wall;
-        if(trigger){
-          $('Info').textContent=look(scene.id).name+'发动'+trigger+'！选一位强力队员吧';
-          await window.Attacks.fire({hero:scene.id,rank:1,origin:g,target:z,layer:zone,motion:!reduce()});
-        }
-      }
-      await later(reduce()?220:490);
-      if(!closed)zone.replaceChildren();
     }
     async function choose(value){
       if(busy||closed||page!=='play')return;

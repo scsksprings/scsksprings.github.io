@@ -7,9 +7,26 @@
   const guards=['cuke','pea','nut','ice','lotus','radish','cactus','bamboo','bell'];
   const vitality=[5,6,10,6,7,11,6,7,12];
   const sets=[[7,9],[8,10],[11,9,10],[13,14],[15,16],[17,15,16],[19,25],[20,26],[31,32,35]];
-  const names=['果冻','巨人','星星','潜水','矿工','太空','雷云','火焰'];
-  const namesOfMove=['蹦跳','重拳','星弹','水泡','地钻','飞冲','闪电','火球'];
-  const colors=['#62e9be','#ffbf56','#ffda41','#54ddff','#9bed59','#d3aaff','#aec7ff','#ff6835'];
+  // 按角色编号查招式。阵容排序不改变特长，旧战斗记录也能按原伤害回放。
+  const moves={
+    jelly:{name:'果冻',skill:'果冻弹跳',tip:'第一回合更强',sound:'bounce',color:'#26ebba',
+      boost:s=>s.turn===0},
+    giant:{name:'巨人',skill:'寒冰重拳',tip:'击碎坚果盾',sound:'smash',color:'#70d8ff',
+      boost:s=>s.wall==='坚果盾',pierce:true},
+    star:{name:'星星',skill:'流星雨',tip:'对手体力少时更强',sound:'stardust',color:'#ffcd3b',
+      boost:s=>s.hp<=s.max/2},
+    diver:{name:'潜水',skill:'潜水泡泡',tip:'山谷无风时更强',sound:'splash',color:'#39dfff',
+      boost:s=>s.zone===1&&!s.wall},
+    miner:{name:'矿工',skill:'地底突袭',tip:'绕过所有护盾',sound:'dig',color:'#ffb447',
+      boost:s=>!!s.wall,pierce:true},
+    astro:{name:'太空',skill:'火箭飞撞',tip:'冲破旋风',sound:'takeoff',color:'#c3a0ff',
+      boost:s=>s.wall==='旋风',pierce:true},
+    storm:{name:'雷云',skill:'雷霆闪电',tip:'劈开星光罩',sound:'thunder',color:'#a6a0ff',
+      boost:s=>s.wall==='星光罩',pierce:true},
+    flame:{name:'火焰',skill:'烈焰喷射',tip:'双数回合无盾更强',sound:'blaze',color:'#ff7021',
+      boost:s=>!s.wall&&s.turn%2===1}
+  };
+  const names=team.map(key=>moves[key].name);
   const defense=['坚果盾','旋风','星光罩'];
   function stage(n){
     const zone=Math.floor((n-1)/3);
@@ -19,13 +36,13 @@
   function forecast(n,turn,hp,id){
     const {zone,max,boss}=stage(n);
     const protectedTurn=(boss?turn%2===0:turn===1);
-    const index=team.indexOf(id);
-    const special=[turn===0,zone===0&&protectedTurn,hp<=max/2,
-      zone===1&&!protectedTurn,protectedTurn,zone===1&&protectedTurn,zone===2&&protectedTurn,!protectedTurn&&turn%2===1][index];
-    const ignores=['miner','giant','astro','storm'].includes(id)&&special;
+    const wall=protectedTurn?defense[zone]:'';
+    const {name,skill,tip,boost,pierce,sound,color}=moves[id];
+    const special=boost({turn,hp,max,zone,wall});
+    const ignores=!!pierce&&special;
     let amount=special&&id!=='miner'?3:2;
     if(protectedTurn&&!ignores)amount--;
-    return {amount,wall:protectedTurn?defense[zone]:'',skill:namesOfMove[index],name:names[index],color:colors[index]};
+    return {id,amount,wall,special,ignores,skill,name,tip,sound,color};
   }
   function health(n,log){
     let hp=stage(n).max;

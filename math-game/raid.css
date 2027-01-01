@@ -98,19 +98,32 @@
 .rSide{display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;min-height:0;padding:.42em 0 .13em}
 .rSide>b{background:#2b576c;font-size:clamp(13px,2.16vmin,38px)}
 .rRival>b{background:var(--accent)}
-#rZed,#rGuard{position:relative;width:92%;height:100%;min-height:0;transform-origin:center bottom}
+#rZed,#rGuard{position:relative;width:92%;height:100%;min-height:0;transform-origin:center}
 #rZed img,#rGuard img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .28em .12em #29130b66)}
 #rZed:before,#rGuard:before{content:"";position:absolute;inset:89% 24% 1%;background:#3e222068;filter:blur(3px);border-radius:50%}
-#rScore{align-self:center;background:#21153ad9;box-shadow:0 .17em #36264566;border:.16em solid #fff8bb;padding:.46em .66em .66em;border-radius:1.3em}
+#rScore{align-self:start;margin-top:.42em;background:#21153ad9;box-shadow:0 .17em #36264566;border:.16em solid #fff8bb;padding:.46em .66em .66em;border-radius:1.3em}
 #rScore b,#rPrize p{display:flex;justify-content:center;align-items:center;gap:.25em}
 #rScore b{font-size:clamp(12px,2.32vmin,42px);color:#ffef99}
 #rScore strong{display:block;font:1000 clamp(17px,3.95vmin,70px)/1.24 Arial}
 .rHeart{height:1.07em;background:#1b1024;border:.12em solid white;border-radius:99px;overflow:hidden}
 .rHeart i{display:block;height:100%;background:linear-gradient(#c5ff66,#4ad332);border-radius:99px;transition:width .24s}
 #rEffects{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-#rEffects>i{position:absolute;opacity:0;translate:-50% -50%;width:4.4vmin;aspect-ratio:1;border-radius:50%;border:.13em solid white;
-  background:radial-gradient(circle at 32% 22%,white 8%,var(--blast) 50%,#852b7d);box-shadow:0 0 1em var(--blast)}
-#rInfo{display:grid;place-items:center;align-self:center;color:#ffef9a;text-shadow:0 2px #2d1559;font-size:clamp(14px,2.87vmin,42px)}
+/* 战场上的星星原本朝右，其他僵尸原图朝左。只镜像贴图，不镜像动作容器。 */
+#rZed:not([data-member=star]) img,#rGuard img,
+#rSquad [data-member]:not([data-member=star]) img{transform:scaleX(-1)}
+#rZed{z-index:2}
+#rScore{transition:opacity .13s ease-out}
+.rCrossing #rScore,.rCrossing #rZed:before{opacity:0}
+#rEffects .raidCanvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#rEffects .raidLoss{position:absolute;right:24%;top:32%;color:#fff579;
+  font:1000 clamp(26px,6.2vmin,88px)/1 Arial,sans-serif;
+  text-shadow:0 .08em #70240b,0 .13em .09em #35152e70;
+  -webkit-text-stroke:.16em #9a280f;paint-order:stroke fill}
+#rSquad .rBoost strong{background:#77349c;box-shadow:0 0 0 .1em #fffcac}
+#rSquad .rBoost:before{content:"★";position:absolute;right:.12em;top:0;font-size:1.15em;color:#ffdd22;
+  -webkit-text-stroke:.13em #9a4703;paint-order:stroke fill;filter:drop-shadow(0 .08em 0 #fff)}
+#rInfo b{color:#fff;}
+#rInfo{display:block;text-align:center;align-self:center;color:#ffef9a;text-shadow:0 2px #2d1559;font-size:clamp(14px,2.87vmin,42px)}
 .rDesk{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:1.5vw;min-height:0;padding-bottom:.3em}
 #rSquad,#rQuiz,#rPrize{border:.16em solid #ffedb8;border-radius:2.6vmin;padding:var(--g);box-shadow:0 .25em #221034}
 #rSquad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(0,1fr));gap:var(--g);background:#182a59aa;min-height:0}

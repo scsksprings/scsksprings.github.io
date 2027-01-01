@@ -56,6 +56,42 @@
         source.start(now + delay);
       }
       switch (name) {
+        case 'bounce':
+          pop(0,160,770,.16,.67);
+          pop(.26,220,930,.18,.65);
+          pop(.49,500,92,.14,.62);
+          break;
+        case 'smash':
+          puff(.11,.23,.46);
+          pop(.38,188,42,.29,1.25,'triangle');
+          puff(.38,.16,.84);
+          for(let i=0;i<4;i++)pop(.4+i*.032,1520+i*195,470,.09,.21);
+          break;
+        case 'stardust':
+          for(let j=0;j<3;j++)pop(.13+.112*j,1970+j*195,465,.22,.32);
+          break;
+        case 'splash':
+          puff(.02,.32,.48);
+          for(let j=0;j<6;j++)pop(.098*j,290+j*48,800+j*160,.09,.48);
+          break;
+        case 'dig':
+          for(let j=0;j<5;j++){
+            pop(j*.084,163,64,.09,.6,'triangle');
+            puff(j*.084,.057,.42);
+          }
+          pop(.39,114,770,.15,.56);
+          break;
+        case 'thunder':
+          pop(.18,1160,277,.19,.32,'triangle');
+          puff(.32,.16,.99);
+          pop(.34,125,41,.52,.91,'triangle');
+          puff(.44,.36,.48);
+          break;
+        case 'blaze':
+          for(let j=0;j<5;j++)puff(.064*j,.34,.39);
+          pop(.02,92,220,.33,.48,'triangle');
+          pop(.34,220,73,.31,.6,'triangle');
+          break;
         case 'tap': pop(0, 570, 230, 0.08, 0.6); break;
         case 'count': pop(0, 410, 1190, 0.15, 0.66); break;
         case 'bite':

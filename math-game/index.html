@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#75cfef">
-<title>大嘴瓜吃僵尸 · 僵尸反攻 V1.6</title>
+<title>大嘴瓜吃僵尸 · 僵尸反攻 V1.6.1</title>
 <meta name="description" content="驾驶嘟嘟机甲，和小蓝双飞队一起凑十、集星星、打败咕噜博士！闯过 36 关，学分合、比多少、20 以内加减和两步运算。混合战场可选十一株植物。僵尸反攻新增 9 关，挑战高坚果、旋风萝卜和星铃花。">
 <!-- 亲子创作区
   每个整数代表这一关出现的果冻僵尸数量。可以把前五关的数量改成 2 至 10 的整数。
@@ -26,14 +26,14 @@
 <link rel="stylesheet" href="./adventure.css?v=1.6">
 <link rel="stylesheet" href="./arena.css?v=1.6">
 <link rel="stylesheet" href="./flight.css?v=1.6">
-<link rel="stylesheet" href="./raid.css?v=1.6">
+<link rel="stylesheet" href="./raid.css?v=1.6.1">
 <script src="./rules.js" defer></script>
-<script src="./feedback.js?v=1.6" defer></script>
+<script src="./feedback.js?v=1.6.1" defer></script>
 <script src="./harvest.js?v=1.6" defer></script>
 <script src="./learning.js?v=1.6" defer></script>
 <script src="./progress.js?v=1.6" defer></script>
 <script src="./battles.js?v=1.6" defer></script>
-<script src="./attacks.js?v=1.6" defer></script>
+<script src="./attacks.js?v=1.6.1" defer></script>
 <script src="./trail.js?v=1.6" defer></script>
 <script src="./steps.js?v=1.6" defer></script>
 <script src="./squad.js?v=1.6" defer></script>
@@ -43,8 +43,9 @@
 <script src="./thrusters.js?v=1.6" defer></script>
 <script src="./flight.js?v=1.6" defer></script>
 <script src="./doctor.js?v=1.6" defer></script>
-<script src="./patrol.js?v=1.6" defer></script>
-<script src="./raid.js?v=1.6" defer></script>
+<script src="./patrol.js?v=1.6.1" defer></script>
+<script src="./raid-fx.js?v=1.6.1" defer></script>
+<script src="./raid.js?v=1.6.1" defer></script>
 <script src="./game.js?v=1.6" defer></script>
 </head>
 <body>
@@ -190,7 +191,7 @@
   <div class="guide"><img src="./art/ice-ready.webp" alt=""><p><b>升级植物</b>收 6 粒种子解锁寒冰菇，点雪花能冻住僵尸慢慢数。过关得金币，点图鉴升级，换新装、学连击、赚更多金币。</p></div>
   <div class="guide"><img src="./art/boss-pumpkin.webp" alt=""><p><b>挑战咕噜博士</b>每个场景最后一关，答对一题就攻击一次。体力条空了就赢啦！答错可以再试，升级能打掉更多格。</p></div>
   <div class="guide"><img src="./art/lotus-ready.webp" alt=""><p><b>分两步算</b>第 19 关起，先算左边，再接着加或减。算完两步才出招。自由练习也能选题型。</p></div>
-  <div class="guide"><img src="./art/nut-1.png" alt=""><p><b>僵尸反攻</b>看看谁的数字大，选它出战。算对就能打掉这么多点体力！闯过第 3、6、9 关，把高坚果、旋风萝卜和星铃花带回菜园。</p></div>
+  <div class="guide"><img src="./art/nut-1.png" alt=""><p><b>僵尸反攻</b>点僵尸看招式，亮星星时能用上特长。比较数字，算对就出招！闯过第 3、6、9 关，把高坚果、旋风萝卜和星铃花带回菜园。</p></div>
   <div class="guide"><img src="./art/bamboo-ready.webp" alt=""><p><b>混合战场</b>十一株植物都可以试用。点植物和目标，算对就出招。打赢八只僵尸，再挑战博士。</p></div>
   <div class="guide"><img src="./art/dudu.webp" alt=""><p><b>嘟嘟机甲</b>填对一个空，点亮一颗星。集满五颗，点一下合体大招！</p></div>
   <form id="words">

@@ -142,9 +142,9 @@
       const ride=window.Battles.spec(vehicles[round%6]);
       const panel=el('Sky');
       panel.dataset.stage=step<5?'quiz':step===5?'ready':'won';
-      el('Doctor').src='./art/'+ride.art+'.webp';
+      window.Doctor.mount(el('Doctor'),ride);
       el('Doctor').alt='咕噜博士驾驶'+ride.name;
-      el('Vehicle').textContent='博士 · '+ride.name;
+      el('Vehicle').textContent=step===6?'博士 · 已击败':'博士 · '+ride.name;
       meters();
       el('Exercise').hidden=step>=5;
       el('Finish').hidden=step<5;

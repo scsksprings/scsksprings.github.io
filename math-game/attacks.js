@@ -3,6 +3,9 @@
 
   // 每一串攻击共用一条时间线，坐标相对于特效层。消失前只清理这一串的元素。
   const flights = {
+    nut:   {ms:405,size:1.41,sound:'bite'},
+    radish:{ms:430,size:1.34,sound:'ice'},
+    bell:  {ms:410,size:1.18,sound:'seed'},
     cuke:  {ms:355, size:1.18, sound:'bite'},
     pea:   {ms:345, size:.82, sound:'pea'},
     ice:   {ms:400, size:1.12, sound:'ice'},
@@ -16,6 +19,9 @@
   const snow = Array.from({length:6},(_,i)=>'<path transform="rotate('+60*i+' 50 50)" d="M50 50V7M34 16 50 31 66 16"/>').join('');
   const petals = Array.from({length:6},(_,i)=>'<path transform="rotate('+60*i+' 50 50)" d="M50 50Q20 32 50 2Q80 32 50 50Z"/>').join('');
   const art = {
+    nut:'<svg viewBox="0 0 100 100"><path d="M50 4L94 24Q97 78 50 97Q3 78 6 24Z" fill="#00afad" stroke="#73400f" stroke-width="6"/><path d="M50 12L86 29Q85 66 50 89Q15 66 14 29Z" fill="none" stroke="#ffe76c" stroke-width="8"/><path d="M50 24L69 48L50 75L31 48Z" fill="#ffcd39" stroke="#ffeeca" stroke-width="4"/></svg>',
+    radish:'<svg viewBox="0 0 100 100"><g fill="none" stroke="#1774ba" stroke-width="14" stroke-linecap="round"><path d="M18 16C-36 73 150 27 72 15M21 60Q41 78 80 51M36 84Q48 95 67 79"/></g><path d="M18 16C-36 73 150 27 72 15M21 60Q41 78 80 51M36 84Q48 95 67 79" stroke="#b3ffff" stroke-width="8" fill="none" stroke-linecap="round"/></svg>',
+    bell:'<svg viewBox="0 0 100 100"><path d="M50 3L64 33L97 38L72 60L78 95L50 78L22 95L28 60L3 38L36 33Z" fill="#ffe459" stroke="#912568" stroke-width="6" stroke-linejoin="round"/><path fill="#ff99e8" d="M50 24L62 50L50 73L38 50Z"/></svg>',
     lotus:'<svg viewBox="0 0 100 100" stroke-linejoin="round"><g transform="rotate(30 50 50)" fill="#ff7cbd" stroke="#ac286c" stroke-width="4">'+petals+'</g>'+
       '<g transform="translate(10 10) scale(.8)" fill="#ffe2f3" stroke="#fa589d" stroke-width="4">'+petals+'</g>'+
       '<circle cx="50" cy="50" r="15" fill="#ffdc39" stroke="#ce7108" stroke-width="4"/><circle cx="46" cy="45" r="5" fill="#fffbe1"/></svg>',
@@ -115,7 +121,7 @@
       function fly(bolt,points,launch,scale=1){
         const frames=points.map(([x,y],k)=>{
           const [u,v]=points[Math.max(0,k-1)];
-          const angle = type==='ice'?k*16:type==='lotus'?k*12:
+          const angle = type==='bell'?k*18:type==='radish'?20*Math.sin(k*.65):type==='ice'?k*16:type==='lotus'?k*12:
             type==='dragon'||type==='cactus'?Math.atan2(y-v,x-u)*180/Math.PI:0;
           return {transform:pose(x-x0,y-y0,scale*(.45+.55*Math.min(1,k/4)),angle),
             opacity:k===0?0:1,offset:k/20*ms/(ms+105)};
@@ -162,7 +168,7 @@
           const x=x0+(endX-x0)*t;
           let y=y0+(endY-y0)*t+arc*bend*(lane||-.56);
           if(type==='berry'||type==='ice')y+=Math.sin(t*Math.PI*4)*arc*.19*bend;
-          if(type==='lotus')y+=Math.sin(t*Math.PI*3)*arc*.59*bend;
+          if(type==='lotus'||type==='radish')y+=Math.sin(t*Math.PI*3)*arc*.59*bend;
           if(type==='bamboo')y+=Math.sin(k*Math.PI/2)*arc*.58*bend;
           points.push([x,y]);
         }

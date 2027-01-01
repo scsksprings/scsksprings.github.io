@@ -2,7 +2,7 @@
 #arena{
   --gold:#ffbe36;--purple:#4b2566;--ink:#59330f;--space:clamp(7px,1.35vmin,22px);
   --corner:clamp(14px,2.4vmin,32px);--text:clamp(16px,2.15vmin,35px);
-  border:none;border-radius:0;margin:0;padding:0;width:100vw;height:100dvh;
+  border:none;border-radius:0;margin:0;padding:0;width:100vw;height:100vh;height:100dvh;
   max-height:none;max-width:none;overflow:auto;color:var(--ink);background:#5742ae;
   font-size:var(--text);overscroll-behavior:contain
 }
@@ -10,7 +10,7 @@
   width:100%;height:100%;min-height:320px;padding:var(--space) max(2.25vw,env(safe-area-inset-right),env(safe-area-inset-left)) calc(var(--space) + 5px);
   position:relative;display:grid;grid-template-areas:"nav nav nav" "allies core foes";
   grid-template-rows:9% 1fr;grid-template-columns:minmax(0,25%) minmax(0,1fr) minmax(0,25%);
-  gap:var(--space) 2.1vw;overflow:hidden;isolation:isolate;
+  gap:var(--space) 2.1vw;overflow-x:hidden;overflow-y:auto;isolation:isolate;
   background:linear-gradient(#23195a91,#13145905 45%,#0a275159),url(art/stars.webp) center/cover
 }
 #arenaFloor:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#edf9ff38,transparent 70%)}
@@ -62,9 +62,10 @@
 #arena .aCard:active:not(:disabled){transform:scale(.96)}
 @media(hover:hover){#arena .aCard:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.05)}}
 #arena #aGang.lastWave{display:flex;flex-direction:column;justify-content:center}
-#arena .lastWave .aCard{height:60%}
+#arena .lastWave .aCard{height:60%;min-width:0}
+#arena .lastWave .aCard img{height:76%;flex:0 1 auto}
 #arenaCore{grid-area:core;align-self:stretch;display:flex;flex-direction:column;justify-content:space-evenly;min-width:0;min-height:0;gap:.55em}
-#arena #aFight{min-height:0;flex:1;gap:1%;width:100%;justify-content:center}
+#arena #aFight{min-height:clamp(70px,14vh,140px);flex:1;gap:1%;width:100%;justify-content:center}
 #arena .fighter{display:flex;flex-direction:column;height:100%;min-width:0;width:33%;align-items:center}
 #arena .fighter>div{position:relative;min-height:0;flex:1;width:100%}
 #arena .fighter img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 1px #36183d4d)}

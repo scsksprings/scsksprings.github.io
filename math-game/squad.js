@@ -2,18 +2,19 @@
   'use strict';
 
   // 混合战场允许试用全部伙伴。主线的解锁、等级、奖励仍由外层管理。
-  const plants=Object.freeze(['cuke','pea','ice','berry','lotus','cactus','dragon','bamboo']);
+  const plants=Object.freeze(['cuke','pea','ice','berry','lotus','cactus','dragon','bamboo','nut','radish','bell']);
   const enemies=Object.freeze(['jelly','giant','star','diver','miner','astro','storm','flame']);
   const stages=[6,12,18,24,30,36];
   const max=Object.freeze({jelly:2,giant:3,star:1,diver:2,miner:2,astro:2,storm:2,flame:2,boss:5});
   const moves=Object.freeze({
     cuke:'猛咬',pea:'双弹',ice:'冰封',berry:'泡泡网',
-    lotus:'莲光',cactus:'飞刺',dragon:'火球',bamboo:'闪电链'
+    lotus:'莲光',cactus:'飞刺',dragon:'火球',bamboo:'闪电链',nut:'盾击',radish:'旋风',bell:'追星'
   });
   const skills=Object.freeze({
     cuke:'一口多打 2 点',pea:'再打另一只 2 点',ice:'冻住敌人，挡住反击',berry:'再打另一只 1 点，免休息',
     lotus:'打穿护盾，阻止新盾',cactus:'再打三只，各 1 点',dragon:'多打 1 点，余力弹向下一只',
-    bamboo:'追击两只体力最少的僵尸'
+    bamboo:'追击两只体力最少的僵尸',
+    nut:'多打 1 点，举盾免休息',radish:'旋风再打队伍两端各 1 点',bell:'追击体力最高的另一只，打 2 点'
   });
   const powers=Object.freeze({
     jelly:'黏黏糖让植物休息一次',giant:'石墙保护体力最强的伙伴',star:'星光让植物休息一次',
@@ -21,7 +22,7 @@
     storm:'闪电让植物休息一次',flame:'喷火让植物休息一次',boss:'一次最多掉 4 点，烟雾让植物休息一次'
   });
   const plantNames={cuke:'大嘴瓜',pea:'豌豆射手',ice:'寒冰菇',berry:'草莓泡泡',lotus:'莲花仙子',
-    cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹'};
+    cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹',nut:'高坚果',radish:'旋风萝卜',bell:'星铃花'};
   const enemyNames={jelly:'果冻',giant:'巨人',star:'星星',diver:'潜水员',miner:'矿工',
     astro:'太空僵尸',storm:'雷云',flame:'火焰'};
   const blockMoves={jelly:'黏黏糖',star:'星光',storm:'闪电',flame:'喷火',boss:'烟雾弹'};
@@ -73,7 +74,7 @@
       id=order.slice(index).concat(order.slice(0,index)).find(key=>hp[key]>0);
     }
     if(blockMoves[id]){
-      if(hero==='berry')return null;
+      if(hero==='berry'||hero==='nut')return null;
       return {id,kind:'block',target:hero};
     }
     if(hero==='lotus')return null;
@@ -104,11 +105,13 @@
     // 余力和连击只在原小队内传递，不会在博士登场时抢先扣血。
     const others=targets(s).filter(id=>id!==target);
     const base=rank+1;
-    const extra=hero==='cuke'?2:hero==='dragon'?1:0;
+    const extra=hero==='cuke'?2:(hero==='dragon'||hero==='nut')?1:0;
     const leftover=strike(target,base+extra);
     if(others.length){
       const weak=others.slice().sort((a,b)=>hp[a]-hp[b]);
       switch(hero){
+        case 'radish': strike(others[0],1);if(others.length>1)strike(others[others.length-1],1);break;
+        case 'bell': strike(weak[weak.length-1],2);break;
         case 'pea': strike(others[0],2);break;
         case 'berry': strike(weak[0],1);break;
         case 'cactus': others.slice(0,3).forEach(id=>strike(id,1));break;
@@ -124,6 +127,7 @@
     else if(target!=='boss' && targets(state)[0]==='boss')text='小队清空，博士来啦！';
     else if(counter?.kind==='block')text=blockMoves[counter.id]+'！'+plantNames[hero]+'歇一次';
     else if(counter)text=enemyNames[counter.target]+'有护盾，少掉 1 点';
+    else if(hero==='nut')text='盾击成功，免休息！';
     else if(hero==='ice')text='冻住啦！没有反击';
     else if(hero==='lotus')text='莲光挡住了护盾！';
     else if(hero==='berry')text='泡泡挡住了反击！';

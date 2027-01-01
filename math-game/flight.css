@@ -1,5 +1,5 @@
 /* 菜园和地图都可以直接起飞。 */
-#words{grid-row:2/11}
+#words{grid-row:2/12}
 .launchDudu{--rim:#0d5067;--tint:#d7fffb;--bottom:#46e2f2;--lip:#08a6c6}
 .launchDudu img{width:2.45em;height:1.85em;object-fit:contain}
 #fly{position:absolute;top:min(8.1vw,14.4dvh);right:0;font-size:clamp(15px,calc(var(--unit)*1.5),27px);--size:clamp(40px,calc(var(--unit)*3.95),72px);padding:0 .72em 0 .24em;gap:.2em}
@@ -19,7 +19,7 @@
   #trail .trail-foot svg,#trail .trail-foot img{display:none}
 }
 @media(max-aspect-ratio:4/5){
-  #game header #fly,#game header #skirmish{
+  #game header #fly,#game header #raidDoor,#game header #skirmish{
     --size:clamp(34px,8.5vw,49px);top:max(12vw,46px);width:28%;padding:0;translate:0;
     font-size:clamp(13px,3.42vw,20px);gap:.16em
   }
@@ -34,17 +34,17 @@
   #game header #make span:after{content:'出题';font-size:clamp(14px,3.6vw,20px)}
 }
 @media(max-width:354px) and (max-aspect-ratio:3/5){
-  #game header #fly,#game header #skirmish{top:43px;--size:31px}
+  #game header #fly,#game header #raidDoor,#game header #skirmish{top:43px;--size:31px}
   #game header #skirmish img,#game header #fly img{width:1.62em}
   #game header #mapButton svg{width:1.25em}
 }
 @media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
-  #game header #fly,#game header #skirmish{top:8dvh;--size:6dvh;font-size:min(3.5vw,2.38dvh)}
+  #game header #fly,#game header #raidDoor,#game header #skirmish{top:8dvh;--size:6dvh;font-size:min(3.5vw,2.38dvh)}
   #game header #make span:after{font-size:min(3.58vw,2.38dvh)}
 }
 /* 云上菜园 */
 #flight{
-  width:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;overflow:auto;border:0;
+  width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;overflow:auto;border:0;
   border-radius:0;background:#5ed9ff;box-shadow:none;overscroll-behavior:contain;
   color:#173c4f;font-size:clamp(14px,min(2.22dvh,2.22vw),32px);
 }
@@ -81,10 +81,10 @@
 #duHearts{gap:.08em}
 #duHearts i{display:block;width:.8em;height:1.23em;background:#4f285a;border-radius:.21em;border:1px solid #341435}
 #duHearts i.on{background:linear-gradient(#ffb194,#ff5550,#ff2d63);box-shadow:inset 0 .11em #ffe8c4}
-#duScene{position:relative;align-self:stretch;width:min(98%,144dvh);min-height:0;container-type:size}
+#duScene{position:relative;align-self:stretch;width:98%;width:min(98%,144dvh);min-height:0;container-type:size}
 #duTeam,#duEnemy,#duFloat,#duPlane,.duHull,.duRotor,.duGrab,#duCable,.duLight,#duFx,#duScene .wingOne,#duScene .wingTwo{position:absolute}
-#duTeam{left:1%;width:min(48%,147cqh);aspect-ratio:1.5;top:48%;translate:0 -50%}
-#duEnemy{width:min(32%,100cqh);height:86%;top:6%;right:5%;filter:drop-shadow(0 .34em .17em #183a6b4d)}
+#duTeam{left:1%;width:48%;width:min(48%,147cqh);aspect-ratio:1.5;top:48%;translate:0 -50%}
+#duEnemy{width:32%;width:min(32%,100cqh);height:86%;top:6%;right:5%;filter:drop-shadow(0 .34em .17em #183a6b4d)}
 #duDoctor{display:block;height:100%;width:100%;object-fit:contain}
 #duFloat,#duPlane,#duFx,.duHull,.duRotor,.duGrab{inset:0;width:100%;height:100%}
 #duFloat{filter:drop-shadow(0 .33em .15em #16336555)}
@@ -149,8 +149,9 @@
 .duKey:active{transform:translateY(.12em)}
 #duSky:not([data-stage=quiz]) .duKey{font-size:1.38em;padding:0 1.1em;border-radius:1.66em}
 #duSky[data-stage=ready] .duKey{width:75%;background:linear-gradient(#ffe96b,#ff9e09);color:#672601;-webkit-text-stroke:0;text-shadow:0 .06em #ffe29b;font-size:1.65em}
-#duSky[data-stage=won] #duEnemy{visibility:hidden}
-#duSky[data-stage=won] #duTeam{left:46%;translate:-50% -50%}
+#duSky[data-stage=won] #duEnemy{animation:none;filter:grayscale(.62) drop-shadow(0 .2em .2em #24356955)}
+#duSky[data-stage=won] #duDoctor{transform:rotate(12deg) scale(.82)}
+
 #duGuide{display:grid;place-items:center;position:absolute;inset:0;background:#071e4d91;z-index:6;backdrop-filter:blur(5px)}
 #duGuide>div{width:min(92vw,25em);text-align:left;border-radius:1.45em;padding:1.1em 1.4em;background:#fff4ce;border:3px solid #79401a;box-shadow:0 .35em #bd6c1e;max-height:94dvh;overflow:auto}
 #duGuide h3{text-align:center;margin:0;color:#247627;font-size:1.4em}
@@ -192,7 +193,7 @@
 }
 @media(max-aspect-ratio:4/5){
   #duSky{grid-template-rows:10% 12% 1fr 43%;background-position:80% 60%}
-  #duSky[data-stage=won] #duTeam{width:min(76%,134cqh)}
+  
   #flight .duTop h2:before,#flight .duTop h2:after{display:none}
   #flight .duTop .face{--size:clamp(34px,5dvh,58px);padding:0 .6em}
   #flight .duTop .round{padding:0}

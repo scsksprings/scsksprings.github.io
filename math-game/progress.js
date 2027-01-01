@@ -9,19 +9,19 @@
   const within = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
 
   function clean(raw) {
-    const { seeds, plant, zombie } = H.clean(raw);
+    const { seeds, plant, zombie, raidCleared } = H.clean(raw);
     const coins = within(raw?.coins, 0, Number.MAX_SAFE_INTEGER) ? raw.coins : 0;
     const ranks = {};
     for (const item of plants) {
       const rank = raw?.ranks?.[item.id];
-      ranks[item.id] = item.cost <= seeds && within(rank, 1, bonuses.length) ? rank : 1;
+      ranks[item.id] = H.owned(item,raw) && within(rank, 1, bonuses.length) ? rank : 1;
     }
     const cleared = within(raw?.cleared, 0, lastLevel) ? raw.cleared : 0;
     const frontier = Math.min(lastLevel, cleared + 1);
     const current = within(raw?.current, 1, frontier) ? raw.current : frontier;
     const cp = raw?.checkpoint;
     const checkpoint = cp && typeof cp === 'object' && !Array.isArray(cp) ? cp : null;
-    return { seeds, plant, zombie, coins, ranks, current, cleared, checkpoint };
+    return { seeds, plant, zombie, raidCleared, coins, ranks, current, cleared, checkpoint };
   }
 
   function migrate(v11) {
@@ -33,7 +33,7 @@
 
   function rankOf(data, hero) {
     const item = plants.find(p => p.id === hero);
-    if (!item || item.cost > data.seeds) return 0;
+    if (!H.owned(item,data)) return 0;
     return data.ranks[hero];
   }
   function price(data, hero) {
@@ -60,7 +60,7 @@
     const gain = Math.min(10 + bonus(state, hero ?? state.plant), Number.MAX_SAFE_INTEGER - state.coins);
     state.coins += gain;
     state.seeds = Math.min(Number.MAX_SAFE_INTEGER - 1, state.seeds + 2);
-    const unlocked = H.roster.find(r => r.cost === state.seeds) || null;
+    const unlocked = H.roster.find(r => r.cost === state.seeds && !H.owned(r,data)) || null;
     if (unlocked) state[unlocked.type] = unlocked.id;
     if (level > 0) {
       state.cleared = Math.max(state.cleared, level);

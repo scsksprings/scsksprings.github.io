@@ -6,7 +6,7 @@
   const lesson=s=>[19,25,31,32,103,104,105,105][s.turn%8];
   const prize=30;
   const root=$('arena');
-  const short={cuke:'大嘴瓜',pea:'豌豆',ice:'寒冰菇',berry:'草莓',lotus:'莲花',cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹',jelly:'果冻',giant:'巨人',star:'星星',diver:'潜水',miner:'矿工',astro:'太空',storm:'雷云',flame:'火焰',boss:'博士'};
+  const short={cuke:'大嘴瓜',pea:'豌豆',ice:'寒冰菇',berry:'草莓',lotus:'莲花',cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹',nut:'高坚果',radish:'萝卜',bell:'星铃花',jelly:'果冻',giant:'巨人',star:'星星',diver:'潜水',miner:'矿工',astro:'太空',storm:'雷云',flame:'火焰',boss:'博士'};
   const sprites={storm:'⚡',flame:'🔥',jelly:'●',star:'★',boss:'☁',giant:'◆',diver:'◉',miner:'⛏',astro:'✦'};
   function next(state,hero,target){
     const ready=S.heroes(state), alive=S.targets(state);
@@ -113,12 +113,21 @@
       $('aHeroName').textContent=look(hero).name+' · '+ranks[hero]+' 级';
       $('aFoeName').textContent=name(target)+' · '+state.hp[target]+'/'+S.max[target];
       heroBody.firstElementChild.src=portrait(hero,'ready');
-      foeBody.firstElementChild.src=rival(target);
+      if(boss)window.Doctor.mount(foeBody.firstElementChild,spec());
+      else window.Doctor.plain(foeBody.firstElementChild,rival(target));
       $('aAbility').textContent=S.moves[hero];
-      $('aEffect').textContent=boss?(hero==='ice'||hero==='berry'?'挡住博士的烟雾弹':'打败'+spec().name):S.skills[hero];
+      $('aEffect').textContent=boss?(hero==='ice'||hero==='berry'||hero==='nut'?'挡住博士的烟雾弹':'打败'+spec().name):S.skills[hero];
       $('aGang').classList.toggle('lastWave',boss);
       function fill(ids,list,ally){
         const parent=$(list);
+        if(!ally&&boss&&parent.firstElementChild?.id==='chip-boss'&&parent.firstElementChild.firstElementChild.dataset.ride===spec().art){
+          const card=parent.firstElementChild;
+          window.Doctor.mount(card.firstElementChild,spec());
+          card.classList.remove('aDamage','counter');
+          card.querySelector('small').textContent='♥ '+state.hp.boss;
+          card.setAttribute('aria-label','咕噜博士，体力 '+state.hp.boss);
+          return;
+        }
         parent.replaceChildren();
         for(const id of ids){
           const card=document.createElement('button');
@@ -136,7 +145,8 @@
           card.setAttribute('aria-pressed',String(selected));
           card.disabled=out;
           const badge=out?(ally?'歇一次':'✓'):ally?S.moves[id]:(shield?'盾 ':'')+'♥ '+hp;
-          card.innerHTML='<img alt="" draggable="false" src="'+art+'"><span><b>'+(id==='boss'?spec().name:short[id])+'</b><small>'+badge+'</small></span>';
+          card.innerHTML='<img alt="" draggable="false" '+(id==='boss'?'':'src="'+art+'"')+'><span><b>'+(id==='boss'?spec().name:short[id])+'</b><small>'+badge+'</small></span>';
+          if(id==='boss')window.Doctor.mount(card.firstElementChild,spec());
           card.onclick=()=>{
             if(busy||out)return;
             const keyboard=card.matches(':focus-visible');

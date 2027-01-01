@@ -10,6 +10,9 @@
     { id: 'cactus', type: 'plant', name: '仙人球', cost: 20, art: 'cactus-ready', detail: '飞刺能同时攻击一群僵尸！' },
     { id: 'dragon', type: 'plant', name: '火龙果', cost: 32, art: 'dragon-ready', detail: '火球会弹向下一只僵尸！' },
     { id: 'bamboo', type: 'plant', name: '雷电竹', cost: 48, art: 'bamboo-ready', detail: '闪电能追击两只小僵尸！' },
+    { id:'nut', type:'plant', name:'高坚果', cost:10, gate:3, art:'nut-1.png', detail:'坚果盾能挡住眩晕，用盾反击！' },
+    { id:'radish', type:'plant', name:'旋风萝卜', cost:18, gate:6, art:'radish-1.png', detail:'卷起旋风，打到队伍两端！' },
+    { id:'bell', type:'plant', name:'星铃花', cost:26, gate:9, art:'bell-1.png', detail:'星光优先追击体力最高的僵尸。' },
     { id: 'jelly', type: 'zombie', name: '果冻小队', cost: 0, art: 'blue', detail: '蹦蹦跳跳，排好队等你数！' },
     { id: 'giant', type: 'zombie', name: '巨人僵尸', cost: 4, art: 'giant', detail: '换上一只大个子，也只算一只！' },
     { id: 'star', type: 'zombie', name: '星星僵尸', cost: 12, art: 'star', detail: '换上一只闪亮小星星，也算一只！' },
@@ -24,15 +27,18 @@
     return Number.isSafeInteger(n) && n >= 0 && n % 2 === 0 ? n : 0;
   }
 
+  const cleared=n=>Number.isInteger(n)&&n>=0&&n<=9?n:0;
+  const owned=(item,data)=>!!item && (item.cost<=seedCount(data?.seeds)||
+    (!!item.gate && cleared(data?.raidCleared)>=item.gate));
   function clean(data, levelCount=6) {
     const seeds = seedCount(data?.seeds);
     const level = data?.level;
     function choice(type, fallback) {
-      return roster.some(r => r.type === type && r.id === data?.[type] && r.cost <= seeds)
+      return roster.some(r => r.type === type && r.id === data?.[type] && owned(r,data))
         ? data[type] : fallback;
     }
     return {
-      seeds,
+      seeds,raidCleared:cleared(data?.raidCleared),
       plant: choice('plant', 'cuke'),
       zombie: choice('zombie', 'jelly'),
       level: Number.isInteger(level) && level >= 0 && level < levelCount ? level : 0
@@ -67,12 +73,12 @@
   function reward(data, levelCount=6) {
     const state = clean(data,levelCount);
     state.seeds += 2;
-    const unlocked = roster.find(r => r.cost === state.seeds) || null;
+    const unlocked = roster.find(r => r.cost === state.seeds && !owned(r,data)) || null;
     if (unlocked) state[unlocked.type] = unlocked.id;
     return { state, unlocked };
   }
 
-  const api = Object.freeze({ roster, clean, question, answer, reward });
+  const api = Object.freeze({ roster, owned, clean, question, answer, reward });
   if (typeof window !== 'undefined') window.Harvest = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

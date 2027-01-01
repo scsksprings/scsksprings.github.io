@@ -69,3 +69,7 @@
   background:linear-gradient(110deg,#ffb000,#ffef5e 43%,#fff);border-radius:0;
   clip-path:polygon(46% 0,86% 0,62% 38%,94% 34%,12% 100%,38% 58%,8% 62%)
 }
+
+.boss-fx.fx-nut{--tint:#ffe46e;--edge:#12b99e}
+.boss-fx.fx-radish{--tint:#b8ffff;--edge:#248aff}
+.boss-fx.fx-bell{--tint:#fff373;--edge:#dc59ff}

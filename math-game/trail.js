@@ -81,9 +81,10 @@
         item.title='咕噜博士 · '+boss.name+' · '+hint;
         item.setAttribute('aria-label',lead+'首领咕噜博士，'+boss.name+'，'+hint);
         item.classList.add('boss-stop',ongoing?'ongoing':won?'defeated':locked?'waiting':'challenge');
-        item.innerHTML=`<img src="./art/${boss.art}.webp" alt="" draggable="false">
+        item.innerHTML=`<img alt="" draggable="false">
           <span class="boss-flag">${badge}</span>
           <span class="boss-no">${no}${locked?lock:won?crown:''}</span>`;
+        window.Doctor.mount(item.querySelector('img'),boss);
       } else {
         item.setAttribute('aria-label',lead+(passed?'已过关':locked?'未解锁':'可以挑战'));
         item.textContent=no;
@@ -120,6 +121,7 @@
         <button class="face gold resume" data-stage="${here}">${resumeLabel}第 ${here} 关<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
         <button class="face team-play" data-stage="200">${battleIcon}混合战场</button>
         <button class="face launchDudu" data-stage="201"><img src="./art/dudu.webp" alt="">嘟嘟机甲</button>
+        <button class="face raidLaunch" data-stage="202"><img src="./art/nut-1.png" alt="">僵尸反攻</button>
       </div>`;
 
     // 翻页只切换展示内容。只有点关卡、练习或战场时才交给游戏主流程。

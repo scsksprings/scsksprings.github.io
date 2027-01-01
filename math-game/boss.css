@@ -8,9 +8,9 @@
   display:flex;flex-direction:column;align-items:center;
   font-size:clamp(14px,calc(1.44 * var(--unit)),30px);line-height:1.25
 }
-#vehicle{width:100%;flex:1;min-height:0;position:relative;isolation:isolate;margin-top:.3em}
+#vehicle{width:100%;flex:1 1 auto;min-height:44px;min-width:0;position:relative;isolation:isolate;margin-top:.3em}
 #vehicle::before{content:"";position:absolute;left:15%;bottom:-2%;width:70%;height:14%;border-radius:100%;background:#32300c45;filter:blur(2px);z-index:-1}
-#vehicle img{width:100%;height:100%;object-fit:contain;object-position:center bottom;animation:rumble 2s ease-in-out infinite;transform-origin:50% 88%;filter:drop-shadow(0 3px 1px #43271344)}
+#vehicle img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;animation:rumble 2s ease-in-out infinite;transform-origin:50% 88%;filter:drop-shadow(0 3px 1px #43271344)}
 #game[data-zone=orchard] #vehicle img{animation:floatShip 3s ease-in-out infinite}
 @keyframes rumble{50%{transform:translateY(-1.4%) rotate(-1.5deg)}}
 @keyframes floatShip{50%{transform:translateY(-5%) rotate(2.5deg)}}

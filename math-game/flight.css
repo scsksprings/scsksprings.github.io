@@ -1,0 +1,239 @@
+/* 菜园和地图都可以直接起飞。 */
+#words{grid-row:2/11}
+.launchDudu{--rim:#0d5067;--tint:#d7fffb;--bottom:#46e2f2;--lip:#08a6c6}
+.launchDudu img{width:2.45em;height:1.85em;object-fit:contain}
+#fly{position:absolute;top:min(8.1vw,14.4dvh);right:0;font-size:clamp(15px,calc(var(--unit)*1.5),27px);--size:clamp(40px,calc(var(--unit)*3.95),72px);padding:0 .72em 0 .24em;gap:.2em}
+#trail .trail-foot{gap:min(1em,1.5vw)}
+#trail .trail-foot .face{min-width:0;padding-inline:.72em}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:5/4){
+  #fly{top:10vw;font-size:clamp(13px,1.8vw,24px);--size:4.9vw}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #fly{top:11.5dvh;--size:8.5dvh;font-size:clamp(12px,3.35dvh,16px)}
+}
+@media(orientation:landscape) and (max-height:390px){
+  #fly{top:12.5dvh;--size:8dvh;font-size:12px}
+}
+@media(max-width:650px),(max-height:456px){
+  #trail .trail-foot .face{font-size:clamp(13px,3.45vw,16px);padding-inline:.65em}
+  #trail .trail-foot svg,#trail .trail-foot img{display:none}
+}
+@media(max-aspect-ratio:4/5){
+  #game header #fly,#game header #skirmish{
+    --size:clamp(34px,8.5vw,49px);top:max(12vw,46px);width:28%;padding:0;translate:0;
+    font-size:clamp(13px,3.42vw,20px);gap:.16em
+  }
+  #game header #fly{left:52.5%}
+  #game header #skirmish{left:22.4%}
+  #game header #skirmish img,#game header #fly img{width:2.05em}
+  #game header #mapButton,#game header #make{padding:0}
+  #game header #mapButton{width:20%}
+  #game header #make{width:17%}
+  #game #make svg{display:none}
+  #game header #make span{display:block;font-size:0}
+  #game header #make span:after{content:'出题';font-size:clamp(14px,3.6vw,20px)}
+}
+@media(max-width:354px) and (max-aspect-ratio:3/5){
+  #game header #fly,#game header #skirmish{top:43px;--size:31px}
+  #game header #skirmish img,#game header #fly img{width:1.62em}
+  #game header #mapButton svg{width:1.25em}
+}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
+  #game header #fly,#game header #skirmish{top:8dvh;--size:6dvh;font-size:min(3.5vw,2.38dvh)}
+  #game header #make span:after{font-size:min(3.58vw,2.38dvh)}
+}
+/* 云上菜园 */
+#flight{
+  width:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;overflow:auto;border:0;
+  border-radius:0;background:#5ed9ff;box-shadow:none;overscroll-behavior:contain;
+  color:#173c4f;font-size:clamp(14px,min(2.22dvh,2.22vw),32px);
+}
+#duSky{
+  background:linear-gradient(#0074a325,transparent 35%,#fff1 68%,#4889bc40),url(art/clouds.webp) center/cover;
+  position:relative;isolation:isolate;width:100%;height:100%;min-height:320px;overflow:hidden;display:grid;
+  grid-template-rows:10% 10% 1fr 41%;justify-items:center;
+  padding:max(env(safe-area-inset-top),1dvh) max(env(safe-area-inset-left),env(safe-area-inset-right),2vw) max(2dvh,env(safe-area-inset-bottom));
+}
+#flight .duTop{display:flex;position:relative;justify-content:space-between;align-items:center;width:100%;z-index:2}
+#flight .duTop h2{
+  margin:0;position:absolute;left:50%;transform:translateX(-50%) rotate(-2deg);font-size:clamp(23px,min(5.1dvh,7.6vw),83px);letter-spacing:.05em;line-height:1.2;
+  text-shadow:0 .1em #103d53,0 .16em .14em #08415f80;-webkit-text-stroke:.15em #0c465c;paint-order:stroke fill;color:#ffec60;white-space:nowrap;
+}
+#flight .duTop h2:before,#flight .duTop h2:after{content:'✦';font-size:.52em;margin:0 .52em;vertical-align:21%;color:white}
+#flight .duTop .face{--size:clamp(34px,5.9dvh,86px);font-size:1em;line-height:1}
+#flight .duTop .round{font-size:1.4em}
+#duStats{
+  display:flex;justify-content:space-between;align-items:center;text-align:center;align-self:center;
+  width:min(77vw,121dvh);gap:1vw;position:relative;z-index:1;
+}
+.duMeter{
+  display:flex;align-items:center;justify-content:space-evenly;min-width:0;width:39%;gap:.4em;padding:.26em .7em .26em .85em;
+  border:.15em solid #10475d;border-radius:3em;color:white;line-height:1.32;background:linear-gradient(#0d9b9c,#14616c);
+  text-shadow:0 2px #003648;box-shadow:inset 0 2px #fffa,0 3px #002f4c,0 6px 5px #00619950;white-space:nowrap
+}
+.duMeter b{font-size:.96em}
+.duLife{background:linear-gradient(#975199,#663579);border-color:#4e255d;text-shadow:0 2px #41264c;box-shadow:inset 0 2px #fffa,0 3px #41264c,0 6px 5px #00619950}
+.duDash{font:italic 1000 1.8em/1 Arial;color:#fff4ac;-webkit-text-stroke:.17em #b6561f;paint-order:stroke fill;text-shadow:0 .11em #7d2f0a;transform:rotate(-7deg)}
+#duStars,#duHearts{display:flex;align-items:center;justify-content:center;gap:.12em;height:1.72em}
+#duStars svg{width:1.52em;height:1.52em;fill:#065166;stroke:#75caca;overflow:visible}
+#duStars svg.on{fill:#ffca25;stroke:#fff299;filter:drop-shadow(0 0 .18em #fff887)}
+#duStars svg:not(.on) path:last-child{display:none}
+#duHearts{gap:.08em}
+#duHearts i{display:block;width:.8em;height:1.23em;background:#4f285a;border-radius:.21em;border:1px solid #341435}
+#duHearts i.on{background:linear-gradient(#ffb194,#ff5550,#ff2d63);box-shadow:inset 0 .11em #ffe8c4}
+#duScene{position:relative;align-self:stretch;width:min(98%,144dvh);min-height:0;container-type:size}
+#duTeam,#duEnemy,#duFloat,#duPlane,.duHull,.duRotor,.duGrab,#duCable,.duLight,#duFx,#duScene .wingOne,#duScene .wingTwo{position:absolute}
+#duTeam{left:1%;width:min(48%,147cqh);aspect-ratio:1.5;top:48%;translate:0 -50%}
+#duEnemy{width:min(32%,100cqh);height:86%;top:6%;right:5%;filter:drop-shadow(0 .34em .17em #183a6b4d)}
+#duDoctor{display:block;height:100%;width:100%;object-fit:contain}
+#duFloat,#duPlane,#duFx,.duHull,.duRotor,.duGrab{inset:0;width:100%;height:100%}
+#duFloat{filter:drop-shadow(0 .33em .15em #16336555)}
+#duPlane{z-index:1}
+.duHull{clip-path:polygon(0 0,21% 0,21% 19%,46.2% 19%,46.2% 14%,49.2% 14%,49.2% 19%,73% 19%,73% 0,100% 0,100% 21.99%,89% 21.99%,89% 42%,100% 42%,100% 100%,0 100%)}
+.duRotor{clip-path:polygon(21% 0,73% 0,73% 19%,49.2% 19%,49.2% 14.5%,46.2% 14.5%,46.2% 19%,21% 19%);transform-origin:47.75% 12.2%}
+.duGrab{clip-path:polygon(89% 29%,100% 29%,100% 41%,89% 41%)}
+#duCable{background:linear-gradient(90deg,#764a0b,#ffb80b 50%,#75410e);top:19.2%;left:93.6%;width:1.26%;height:12%;translate:-50%;transform-origin:50% 0;z-index:-1}
+.duLight{left:11.8%;top:15.3%;width:1.6%;aspect-ratio:1;background:#fff9bd;border-radius:50%;box-shadow:0 0 .62em .4em #ffdf00}
+#duScene .wingOne,#duScene .wingTwo{width:20%;height:auto;z-index:2;right:-21%;top:8%}
+#duScene .wingTwo{top:65%;right:-2%;width:22%}
+#duFx{pointer-events:none;z-index:5}
+#duFx i{position:absolute;display:grid;place-items:center;translate:-50% -50%;font-style:normal}
+.duShot{width:2.1em;height:2.1em;border-radius:50%;box-shadow:inset 0 0 .24em #ffffed,0 0 .49em .22em #fff9a7;border:.11em solid #985422;background:radial-gradient(circle at 32% 25%,#fff 5%,#f7ff8b 16%,#acc71a 56%,#438d04)}
+.duIce{background:radial-gradient(circle at 30% 23%,white 8%,#52f5ff 22%,#0871fb 75%);border-color:#0b4bb3;box-shadow:0 0 .8em #fff}
+.duSun{background:radial-gradient(circle,#fffccc 15%,#ffcf0e,#ff5e19);box-shadow:0 0 .75em .3em #ffdf4d}
+.duBurst{width:.48em;height:.48em;color:#fff275;background:currentColor;font-size:1.57em;border-radius:50%;line-height:1;text-shadow:0 0 .4em orange}
+.duBurst:not(:empty){background:none}
+.duBurst.duB1{color:#fff}.duBurst.duB2{color:#93ff5b}
+.duMinus{font:1000 2.8em/1 Arial;color:#fff97c;-webkit-text-stroke:.13em #be341d;paint-order:stroke fill}
+#duCockpit{
+  position:relative;z-index:2;width:min(45vw,74dvh);height:100%;display:grid;grid-template-rows:65% 1fr;gap:2.1dvh;
+  padding-bottom:max(.9dvh,6px);align-self:end;justify-items:center
+}
+#duCard{
+  position:relative;padding:1.72em .5em .5em;width:100%;height:100%;border:.18em solid #764120;border-radius:1.8em;
+  background:linear-gradient(#fffef0,#fff2c6);color:#633713;
+  box-shadow:inset 0 0 0 .17em #fff,0 .24em #e79c45,0 .38em #713819,0 .54em .66em #25193444
+}
+#duPrompt{
+  position:absolute;left:50%;top:0;transform:translate(-50%,-48%) rotate(-1deg);white-space:nowrap;
+  padding:.23em 1.36em .3em;font-size:1.12em;border:.14em solid #0a4d69;line-height:1.28;
+  color:white;text-shadow:0 .1em #093c63;background:linear-gradient(#13bace,#00768f);
+  border-radius:2em;box-shadow:inset 0 .1em #fff8,0 .12em #063654;
+}
+#duPrompt.duTry{background:linear-gradient(#ffad45,#b64b11);border-color:#893400}
+#duPrompt.duGood{background:linear-gradient(#90cf2a,#459519);border-color:#28641a}
+#duExercise,#duFinish{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:.12em}
+#duEquation{margin:0;white-space:nowrap;font:1000 min(6.55dvh,4.4vw)/1.1 'Arial Rounded MT Bold',Arial,sans-serif;color:#813d13}
+#duEquation span{display:inline-grid;place-items:center;min-width:1.35em;height:1.1em;background:#ffd658;color:#8e360e;line-height:1;border-radius:.3em;box-shadow:0 .065em #df8b17}
+#duEquation .duRight{color:#155d05;background:#beee72;box-shadow:0 .065em #6d9f34}
+#duDots{font-size:min(3.65dvh,3.38vw);display:grid;gap:.12em;justify-items:center}
+#duDots.two{font-size:min(2.92dvh,2.8vw)}
+#duDots span{display:flex;align-items:center;gap:.13em}
+#duDots i{display:block;width:1em;height:1em;border-radius:50%;border:.058em solid #407000;background:radial-gradient(circle at 35% 25%,white 3%,#d5f769 19%,#88c717 51%,#4a9007 80%)}
+#duDots i:nth-child(6){margin-left:.22em}
+#duDots .empty{border:.083em dashed #bd732d;background:#ffdf9a77}
+#duDots .extra{border-color:#c55607;background:radial-gradient(circle at 35% 25%,white 3%,#fff16d 22%,#ffad0a 52%,#f26603 90%)}
+#duCue,#duFinish p{font-size:1.02em;line-height:1.32}
+#duFinish strong{font-size:1.9em;color:#357e13}
+#duFinish p{display:flex;align-items:center;justify-content:center;gap:.25em}
+#duChoices{display:flex;gap:1em;align-items:center;justify-content:center;width:100%;min-height:0}
+.duKey{
+  --edge:#94331a;--cap:#ffa36e;--low:#ff553c;--side:#dc3626;
+  height:min(100%,10.5dvh);min-width:24%;padding-inline:.45em;border:.065em solid var(--edge);border-radius:.5em;
+  font:1000 min(5.5dvh,4.5vw)/1 'Arial Rounded MT Bold',Arial,sans-serif;color:white;
+  background:linear-gradient(var(--cap),var(--low));box-shadow:inset 0 .08em #fff8,0 .09em var(--side),0 .16em var(--edge),0 .25em .2em #15345555;
+  -webkit-text-stroke:.065em var(--edge);paint-order:stroke fill;text-shadow:0 .05em var(--edge)
+}
+.duKey:nth-child(2){--edge:#346015;--cap:#d6f866;--low:#84c216;--side:#5e9703}
+.duKey:nth-child(3){--edge:#104385;--cap:#62deff;--low:#1495fb;--side:#0972cd}
+.duKey:active{transform:translateY(.12em)}
+#duSky:not([data-stage=quiz]) .duKey{font-size:1.38em;padding:0 1.1em;border-radius:1.66em}
+#duSky[data-stage=ready] .duKey{width:75%;background:linear-gradient(#ffe96b,#ff9e09);color:#672601;-webkit-text-stroke:0;text-shadow:0 .06em #ffe29b;font-size:1.65em}
+#duSky[data-stage=won] #duEnemy{visibility:hidden}
+#duSky[data-stage=won] #duTeam{left:46%;translate:-50% -50%}
+#duGuide{display:grid;place-items:center;position:absolute;inset:0;background:#071e4d91;z-index:6;backdrop-filter:blur(5px)}
+#duGuide>div{width:min(92vw,25em);text-align:left;border-radius:1.45em;padding:1.1em 1.4em;background:#fff4ce;border:3px solid #79401a;box-shadow:0 .35em #bd6c1e;max-height:94dvh;overflow:auto}
+#duGuide h3{text-align:center;margin:0;color:#247627;font-size:1.4em}
+#duGuide p{margin:.68em auto}
+#duOkay{display:flex;--size:2.35em;font-size:1.12em;margin:auto}
+#duUnsaved{background:#ffe8b2;color:#652700;position:absolute;bottom:0;right:0;z-index:3;font-size:11px}
+@media(prefers-reduced-motion:no-preference){
+  #duTeam{animation:duEnter .64s cubic-bezier(.19,.9,.32,1.12)}
+  #duFloat{animation:duHover 3.3s ease-in-out infinite}
+  .duRotor{animation:duSpin 1.35s linear infinite}
+  #duEnemy{animation:duHover 3.5s .4s ease-in-out infinite reverse}
+  #duScene .wingOne,#duScene .wingTwo{animation:duWing 2.2s ease-in-out infinite}
+  #duScene .wingTwo{animation-delay:-1.2s}
+  #duDots.duHint :is(.empty,.extra){animation:duJump .55s ease-in-out 2}
+  .duLight,#duSky[data-stage=ready] .duKey{animation:duGlint 1.2s ease-in-out infinite}
+  #duStars .on{animation:duJump .45s ease-out}
+  #duSky[data-stage=won] #duTeam{transition:left .45s,translate .45s}
+}
+@keyframes duEnter{from{transform:translateX(-115%)}to{transform:none}}
+@keyframes duSpin{to{transform:rotateY(360deg)}}
+@keyframes duHover{50%{translate:0 -3.8%}}
+@keyframes duWing{50%{translate:0 -13%;rotate:-4deg}}
+@keyframes duJump{50%{translate:0 -14%;scale:1.12}}
+@keyframes duGlint{50%{filter:brightness(1.2);scale:1.04}}
+@media(max-aspect-ratio:6/5){
+  #flight{font-size:clamp(14px,min(2.09dvh,3.95vw),26px)}
+  #duSky{grid-template-rows:10% 11% 1fr 42%;background-size:auto 100%}
+  #duStats{width:95%}
+  .duMeter{flex-direction:column;gap:.16em;padding:.34em .45em;border-radius:1.05em;width:41%}
+  #duTeam{width:min(51%,142cqh);left:0}
+  #duEnemy{right:0;width:36%}
+  #duCockpit{width:min(90vw,67dvh);grid-template-rows:64% 1fr;gap:2.4dvh}
+  #duEquation{font-size:min(5.9dvh,9.9vw)}
+  #duDots{font-size:min(4.35dvh,6.85vw)}
+  #duDots.two{font-size:min(3.12dvh,6.05vw)}
+  #duChoices{gap:.8em}
+  .duKey{font-size:min(5.2dvh,9.3vw);min-width:25.2%}
+  #duHearts i{width:.88em}
+}
+@media(max-aspect-ratio:4/5){
+  #duSky{grid-template-rows:10% 12% 1fr 43%;background-position:80% 60%}
+  #duSky[data-stage=won] #duTeam{width:min(76%,134cqh)}
+  #flight .duTop h2:before,#flight .duTop h2:after{display:none}
+  #flight .duTop .face{--size:clamp(34px,5dvh,58px);padding:0 .6em}
+  #flight .duTop .round{padding:0}
+  #duCard{padding:1.45em .4em .45em}
+  #duCue{font-size:min(3.9vw,2.32dvh)}
+  #duStats{width:98%}
+  #duStars svg{width:1.35em;height:1.35em}
+  #duHearts i{height:1em}
+  #duScene .wingOne{width:21%;top:-2%;right:-18%}
+  #duScene .wingTwo{width:25%}
+  #duFx{font-size:.68em}
+}
+@media(max-height:620px) and (min-aspect-ratio:6/5){
+  #flight{font-size:clamp(12px,3.05dvh,17px)}
+  #duSky{grid-template-rows:12% 9% 1fr 39%;padding-top:.5dvh}
+  #duStats{width:84%}
+  .duMeter{width:auto;padding:.1em .59em;gap:.52em}
+  #duStars svg{width:1.3em;height:1.3em}
+  #duHearts i{width:.69em;height:1em}
+  #duCockpit{width:min(86vw,142dvh);grid-template-rows:55% 1fr;gap:2.8dvh;padding-bottom:1.4dvh}
+  #duCard{padding:1.18em .6em .27em}
+  #duExercise{display:grid;grid-template-columns:46% 54%;grid-template-rows:1fr 1.36em;align-items:center;justify-items:center}
+  #duEquation{font-size:6.79dvh}
+  #duDots{font-size:4.7dvh}
+  #duDots.two{font-size:3.55dvh}
+  #duCue{grid-column:1/-1}
+  #duPrompt{font-size:1.02em;padding:.15em 1.15em}
+  .duKey{height:100%;font-size:6.48dvh;min-width:19%}
+  #duFinish strong{font-size:1.45em}
+  #duFx{font-size:.78em}
+}
+@media(max-height:420px) and (min-aspect-ratio:6/5){
+  #flight .duTop .face{--size:8.5dvh}
+  #duStats{width:min(85vw,137dvh)}
+  #duDots.two{font-size:3.01dvh}
+  #duExercise{grid-template-rows:1fr 1.18em}
+  #duCue{font-size:1em}
+}
+@media(hover:hover){.duKey:hover{filter:brightness(1.09)}}
+/* 旋翼转到侧面时仍保留金色轴承。 */
+#duPlane:after{content:'';position:absolute;inset:0;clip-path:polygon(44.1% 8.3%,51.4% 8.3%,51.4% 16%,44.1% 16%);background:url(art/dudu.webp) center/contain no-repeat}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
+  #game header #collection,#game header #audio,#game header #help{--size:clamp(33px,6.5dvh,55px)}
+}

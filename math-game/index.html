@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#75cfef">
-<title>大嘴瓜吃僵尸 · 数学小菜园 V1.4</title>
-<meta name="description" content="点一点，数一数。闯过 36 关，学分合、比多少、20 以内加减和两步运算。带上八株植物，在混合战场挑战咕噜博士。">
+<title>大嘴瓜吃僵尸 · 嘟嘟机甲 V1.5</title>
+<meta name="description" content="驾驶嘟嘟机甲，和小蓝双飞队一起凑十、集星星、打败咕噜博士！闯过 36 关，学分合、比多少、20 以内加减和两步运算。带上八株植物，在混合战场挑战咕噜博士。">
 <!-- 亲子创作区
   每个整数代表这一关出现的果冻僵尸数量。可以把前五关的数量改成 2 至 10 的整数。
   孩子想改过关时说的话，也可以直接点游戏右上角的问号。
@@ -18,25 +18,30 @@
 </script>
 <link rel="icon" href="./art/ready.webp">
 <link rel="preload" as="image" href="./art/garden.webp">
-<link rel="stylesheet" href="./style.css?v=1.4">
-<link rel="stylesheet" href="./garden.css?v=1.4">
-<link rel="stylesheet" href="./trail.css?v=1.4">
-<link rel="stylesheet" href="./boss.css?v=1.4">
-<link rel="stylesheet" href="./attacks.css?v=1.4">
-<link rel="stylesheet" href="./adventure.css?v=1.4">
-<link rel="stylesheet" href="./arena.css?v=1.4">
+<link rel="stylesheet" href="./style.css?v=1.5">
+<link rel="stylesheet" href="./garden.css?v=1.5">
+<link rel="stylesheet" href="./trail.css?v=1.5">
+<link rel="stylesheet" href="./boss.css?v=1.5">
+<link rel="stylesheet" href="./attacks.css?v=1.5">
+<link rel="stylesheet" href="./adventure.css?v=1.5">
+<link rel="stylesheet" href="./arena.css?v=1.5">
+<link rel="stylesheet" href="./flight.css?v=1.5">
 <script src="./rules.js" defer></script>
-<script src="./feedback.js?v=1.4" defer></script>
-<script src="./harvest.js?v=1.4" defer></script>
-<script src="./learning.js?v=1.4" defer></script>
-<script src="./progress.js?v=1.4" defer></script>
-<script src="./battles.js?v=1.4" defer></script>
-<script src="./attacks.js?v=1.4" defer></script>
-<script src="./trail.js?v=1.4" defer></script>
-<script src="./steps.js?v=1.4" defer></script>
-<script src="./squad.js?v=1.4" defer></script>
-<script src="./arena.js?v=1.4" defer></script>
-<script src="./game.js?v=1.4" defer></script>
+<script src="./feedback.js?v=1.5" defer></script>
+<script src="./harvest.js?v=1.5" defer></script>
+<script src="./learning.js?v=1.5" defer></script>
+<script src="./progress.js?v=1.5" defer></script>
+<script src="./battles.js?v=1.5" defer></script>
+<script src="./attacks.js?v=1.5" defer></script>
+<script src="./trail.js?v=1.5" defer></script>
+<script src="./steps.js?v=1.5" defer></script>
+<script src="./squad.js?v=1.5" defer></script>
+<script src="./arena.js?v=1.5" defer></script>
+<script src="./flightmath.js?v=1.5" defer></script>
+<script src="./escorts.js?v=1.5" defer></script>
+<script src="./thrusters.js?v=1.5" defer></script>
+<script src="./flight.js?v=1.5" defer></script>
+<script src="./game.js?v=1.5" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -78,6 +83,7 @@
     <nav aria-label="游戏工具">
       <button class="face" id="mapButton" aria-haspopup="dialog" aria-label="关卡地图" title="关卡地图与加减法练习"><svg aria-hidden="true"><use href="#mapArt"/></svg>地图</button>
       <button class="face" id="skirmish" aria-haspopup="dialog" aria-label="混合战场"><img src="./art/dragon-ready.webp" alt="">混合战场</button>
+      <button class="face launchDudu" id="fly" aria-label="嘟嘟机甲" aria-haspopup="dialog"><img alt="" src="./art/dudu.webp">嘟嘟机甲</button>
       <button class="face" id="collection" aria-haspopup="dialog">
         <img class="bank" src="./art/bag.webp" alt=""><b id="amount">0</b>
         <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="wallet">0</b>
@@ -148,6 +154,7 @@
   <div id="sparkles" aria-hidden="true"></div>
   <span class="sr-only" id="live" aria-live="polite"></span>
 </main>
+<dialog id="flight" aria-label="嘟嘟机甲"></dialog>
 <dialog id="arena" aria-label="混合战场"></dialog>
 <dialog id="trail" aria-labelledby="trailTitle"></dialog>
 <dialog id="album" aria-labelledby="albumtitle">
@@ -178,6 +185,7 @@
   <div class="guide"><img src="./art/boss-pumpkin.webp" alt=""><p><b>挑战咕噜博士</b>每个场景最后一关，答对一题就攻击一次。体力条空了就赢啦！答错可以再试，升级能打掉更多格。</p></div>
   <div class="guide"><img src="./art/lotus-ready.webp" alt=""><p><b>分两步算</b>第 19 关起，先算左边，再接着加或减。算完两步才出招。自由练习也能选题型。</p></div>
   <div class="guide"><img src="./art/bamboo-ready.webp" alt=""><p><b>混合战场</b>八株植物都可以试用。点植物和目标，算对就出招。打赢八只僵尸，再挑战博士。</p></div>
+  <div class="guide"><img src="./art/dudu.webp" alt=""><p><b>嘟嘟机甲</b>填对一个空，点亮一颗星。集满五颗，点一下合体大招！</p></div>
   <form id="words">
     <label for="cheer">过关时说什么？</label>
     <div><input type="text" id="cheer" autocomplete="off" maxlength="12" aria-describedby="limit"><button id="restore" type="button">恢复默认</button></div>

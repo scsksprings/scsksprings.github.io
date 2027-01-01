@@ -22,7 +22,7 @@
   const H = window.Harvest;
   const P=window.Progress, L=window.Learning;
   const B=window.Battles;
-  const saveKey='math-game-garden-v14';
+  const saveKey='math-game-garden-v15';
   const stages=[6,12,18,24,30,36], steps=window.Steps;
   const zones=['garden','orchard','snow','pond','dune','stars'];
   const free=['加法','减法','连加','连减','加减混合'];
@@ -33,7 +33,7 @@
   function readSave(key){
     try {return JSON.parse(localStorage.getItem(key));} catch {return null;}
   }
-  const latest=readSave(saveKey);
+  const latest=readSave(saveKey) || readSave('math-game-garden-v14');
   const raw=latest || readSave('math-game-garden-v13') || readSave('math-game-garden-v12');
   data=raw && typeof raw==='object' && !Array.isArray(raw) ? P.clean(raw) : P.migrate(readSave('math-game-garden-v11'));
   // 各场未结束的首领战单独保存。旧版通关记录继续有效，金冠从首次打赢时算起。
@@ -72,9 +72,23 @@
     });
   }
   $('skirmish').onclick=enterArena;
+  let flightSave=window.Flight.restore(latest?.flight);
+  function openFlight(){
+    if (busy || $('arena').open || $('flight').open) return;
+    window.Flight.open(flightSave,(record,prize=0)=>{
+      flightSave=record;
+      if(prize){
+        data.coins=Math.min(Number.MAX_SAFE_INTEGER,data.coins+prize);
+        updateCounter();
+      }
+      storeState();
+      return memoryOK;
+    });
+  }
+  $('fly').onclick=openFlight;
   const combo=rank=>['','单发','双连击','三连击'][rank];
   function storeState(){
-    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,arena:arenaSave}));memoryOK=true;} catch {memoryOK=false;}
+    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,arena:arenaSave,flight:flightSave}));memoryOK=true;} catch {memoryOK=false;}
     $('storageNote').hidden=memoryOK;
   }
   function updateCounter() {
@@ -392,7 +406,7 @@
   }
   function setBusy(on) {
     busy = on;
-    for(const b of [...tray.children,...answers.children,collection,$('mapButton'),$('skirmish'),$('holdStill'),$('make'),$('help'),$('undo')]) b.disabled = on;
+    for(const b of [...tray.children,...answers.children,collection,$('mapButton'),$('skirmish'),$('fly'),$('holdStill'),$('make'),$('help'),$('undo')]) b.disabled = on;
     pack.setAttribute('aria-busy',String(on));
   }
   function mark(jelly) {
@@ -859,6 +873,7 @@
     if(busy)return;
     fx.play('open');
     window.Trail.open({current:data.current,cleared:data.cleared,saved:memoryOK,battles,medals,onPick:id=>{
+      if(id===201){openFlight();return;}
       if(id===200){enterArena();return;}
       if(id>=101&&id<=105){
         secret=null;
@@ -880,7 +895,7 @@
     resume();
   };
   document.addEventListener('keydown',e=>{
-    if(e.ctrlKey || e.altKey || e.metaKey || e.repeat || busy || album.open || tutorial.open || $('trail').open || $('arena').open || !/^[1-5]$/.test(e.key))return;
+    if(e.ctrlKey || e.altKey || e.metaKey || e.repeat || busy || album.open || tutorial.open || $('trail').open || $('arena').open || $('flight').open || !/^[1-5]$/.test(e.key))return;
     if(editor.open){if(draft.length<2) pick(+e.key);}
     else if(!won && !exercise) eat(+e.key,tray.children[+e.key-1]);
   });
@@ -889,5 +904,19 @@
   makeKeys($('picker'),pick);
   const completed=data.cleared===36&&data.current===36&&!battles[36];
   resume(completed);
-  if(arenaSave?.active)enterArena();else if(completed)openMap();
+  function followLink(){
+    if(location.hash!=='#dudu') return false;
+    // 游戏快捷入口只决定首次展示。回菜园再刷新，依旧回到原有进度。
+    if (document.querySelector('dialog[open]:not(#trail):not(#flight)') || busy) return false;
+    if($('trail').open)$('trail').close();
+    try { history.replaceState(history.state,'',location.pathname+location.search); }catch{}
+    openFlight();
+    return true;
+  }
+  window.addEventListener('hashchange',followLink);
+  if(!followLink()){
+    if(flightSave?.active)openFlight();
+    else if(arenaSave?.active)enterArena();
+    else if(completed)openMap();
+  }
 })();

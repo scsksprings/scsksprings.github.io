@@ -64,6 +64,20 @@
           break;
         case 'hint': pop(0, 365, 188, 0.29, 0.55); break;
         case 'open': pop(0, 180, 665, 0.25, 0.75); break;
+        case 'takeoff':
+          for(let i=0;i<7;i++)puff(i*.065,.082,.28+i*.024);
+          pop(0,80,340,.48,.48,'triangle');
+          break;
+        case 'cable':
+          pop(0,880,195,.22,.4);
+          puff(.02,.17,.42);
+          pop(.29,180,1370,.34,.45);
+          break;
+        case 'comet':
+          pop(0,150,1480,.39,.46);puff(.18,.65,.47);
+          pop(.44,350,78,.33,.7,'triangle');
+          for(let i=0;i<4;i++)pop(.51+.063*i,900+Math.random()*370,350,.14,.34);
+          break;
         case 'pea':
           pop(0, 156, 806, 0.15, 0.74, 'triangle');
           pop(0.033, 520, 103, 0.14, 0.47);

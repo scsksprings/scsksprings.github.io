@@ -22,9 +22,9 @@
   const H = window.Harvest;
   const P=window.Progress, L=window.Learning;
   const B=window.Battles;
-  const saveKey='math-game-garden-v17';
-  const stages=[6,12,18,24,30,36], steps=window.Steps;
-  const zones=['garden','orchard','snow','pond','dune','stars'];
+  const saveKey='math-game-garden-v18', lastLevel=P.lastLevel;
+  const steps=window.Steps;
+  const zones=['garden','orchard','snow','pond','dune','stars','sky','reef','aurora'];
   const free=['加法','减法','连加','连减','加减混合'];
   let second=false;
   let battle=null;
@@ -36,11 +36,12 @@
       return value && typeof value==='object' && !Array.isArray(value)?value:null;
     } catch {return null;}
   }
-  const latest=readSave(saveKey) || readSave('math-game-garden-v16') || readSave('math-game-garden-v15') || readSave('math-game-garden-v14');
+  const currentSave=readSave(saveKey);
+  const latest=currentSave || readSave('math-game-garden-v17') || readSave('math-game-garden-v16') || readSave('math-game-garden-v15') || readSave('math-game-garden-v14');
   const raw=latest || readSave('math-game-garden-v13') || readSave('math-game-garden-v12');
   data=raw && typeof raw==='object' && !Array.isArray(raw) ? P.clean(raw) : P.migrate(readSave('math-game-garden-v11'));
   // 各场未结束的首领战单独保存。旧版通关记录继续有效，金冠从首次打赢时算起。
-  for(const stage of stages){
+  for(let stage=6;stage<=lastLevel;stage+=6){
     const saved=raw?.battles?.[stage];
     if(stage<=data.cleared+1 && B.valid(stage,saved) && saved.hp>0)battles[stage]=saved;
     if(stage<=data.cleared && Array.isArray(raw?.medals) && raw.medals.includes(stage))medals.push(stage);
@@ -49,8 +50,14 @@
     data.current=19;
     data.checkpoint=null;
   }
+  // 仅迁移旧版停留在终点的存档。正在重玩旧关或续战的玩家原地继续。
+  if(!currentSave && data.cleared===36 && data.current===36 && !battles[36]){
+    data.current=37;
+    data.checkpoint=null;
+  }
   const isCampaign=()=>!secret && !practice;
-  const campaignComplete=()=>data.cleared===36 && data.current===36 && !battles[36];
+  const campaignComplete=()=>data.cleared===lastLevel && data.current===lastLevel && !battles[lastLevel];
+  const atEnd=()=>level+1===lastLevel;
   const levelId=()=>practice || level+1;
   const answers=$('answers');
   const album=$('album'), guide=$('info'), collection=$('collection');
@@ -104,7 +111,55 @@
       return memoryOK;
     },key,openFlight);
   }
-  $('fly').onclick=()=>openFlight();
+  // 闯关的出战伙伴和独立机甲练习各自存档。换伙伴不会重新生成题目。
+  const hangar=$('hangar');
+  const wingNames={dudu:'嘟嘟机甲',missile:'导弹机甲'};
+  let wing=['missile','dudu'].includes(currentSave?.wing)?currentSave.wing:null;
+  const partner=()=>isCampaign()?wing:null;
+  const power=()=>B.damage(data.ranks[chosenPlant],partner());
+  function renderWing(){
+    const active=partner(), fly=$('fly');
+    const label=isCampaign()?'机甲出战':'机甲练习';
+    $('game').dataset.wing=active||'';
+    $('wingHull').hidden=!active||won;
+    if(active)$('wingArt').src=asset(active);
+    fly.querySelector('img').src=asset(active||lastMech);
+    fly.querySelector('span').textContent=label;
+    fly.setAttribute('aria-label',label+(active?'，当前是'+wingNames[active]:''));
+  }
+  function openHangar(){
+    if(busy||hangar.open)return;
+    if(!isCampaign()){openFlight();return;}
+    fx.play('open');
+    for(const key of ['dudu','missile']){
+      const button=$(key==='dudu'?'wingDudu':'wingMissile');
+      button.setAttribute('aria-pressed',String(wing===key));
+      button.querySelector('strong').textContent=wing===key?'✓ 已出战':'出战';
+    }
+    $('wingLead').textContent=won?'选好机甲，下一关一起出发！':'选一台机甲，和'+look(data.plant).name+'一起闯关！';
+    hangar.showModal();
+    $(wing==='missile'?'wingMissile':'wingDudu').focus({preventScroll:true});
+  }
+  function deploy(key){
+    if(!hangar.open||busy)return;
+    wing=key;
+    hangar.close();
+    storeState();
+    renderWing();
+    if(!won){setRank(chosenPlant);instruct();}
+    const label=key?wingNames[key]+'出战！':'植物单独出战！';
+    $('live').textContent=label;
+    fx.play(key?'takeoff':'tap');
+    if(key&&!won&&motion()&&$('wingHull').animate){
+      $('wingHull').animate([{translate:'-65% -15%',opacity:0},{translate:'4% 0',offset:.78},{translate:'0 0',opacity:1}],
+        {duration:465,easing:'ease-out'});
+    }
+  }
+  $('fly').onclick=openHangar;
+  $('wingDudu').onclick=()=>deploy('dudu');
+  $('wingMissile').onclick=()=>deploy('missile');
+  $('wingNone').onclick=()=>deploy(null);
+  $('wingPractice').onclick=()=>{hangar.close();openFlight();};
   let raidSave=window.Patrol.recover(latest?.raid,data.raidCleared);
   function openRaid(){
     if(busy || $('arena').open || $('flight').open || $('raid').open)return;
@@ -139,7 +194,7 @@
   $('baseDoor').onclick=$('fromBook').onclick=openBase;
   const combo=rank=>['','单发','双连击','三连击','四连击','五连击'][rank];
   function storeState(){
-    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,arena:arenaSave,flight:mechs.dudu,missile:mechs.missile,lastMech,raid:raidSave}));memoryOK=true;} catch {memoryOK=false;}
+    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,wing,arena:arenaSave,flight:mechs.dudu,missile:mechs.missile,lastMech,raid:raidSave}));memoryOK=true;} catch {memoryOK=false;}
     $('storageNote').hidden=memoryOK;
   }
   function updateCounter() {
@@ -189,9 +244,10 @@
   };
   function setRank(id) {
     const rank=data.ranks[id];
-    const label=(rank>=4&&!battle?form(id,rank)+' · ':'')+rank+' 级'+(battle?' · 攻击 '+B.damage(rank):'');
+    const team=partner();
+    const label=(rank>=4&&!battle&&!team?form(id,rank)+' · ':'')+rank+' 级'+(battle?' · 攻击 '+power():'');
     $('rankTag').textContent=label;
-    plant.setAttribute('aria-label',rank>=4&&!battle?label:form(id,rank)+'，'+label);
+    plant.setAttribute('aria-label',team?wingNames[team]+'和'+form(id,rank)+'，'+label:rank>=4&&!battle?label:form(id,rank)+'，'+label);
     plant.dataset.rank=rank;
   }
   function drawUpgrade(){
@@ -300,6 +356,7 @@
   };
   function setScene(id){
     $('game').dataset.phase=id;
+    renderWing();
     $('game').classList.toggle('chain',!!exercise?.op2);
     $('harvest').hidden=id!=='compare';
     $('field').hidden=id==='compare';
@@ -370,7 +427,7 @@
   function advance(){
     if(!won || busy || comparing || document.querySelector('dialog[open]'))return;
     cancelAdvance();
-    if(isCampaign()?level===35:campaignComplete()){
+    if(isCampaign()?atEnd():campaignComplete()){
       $('next').textContent='查看地图';
       openMap();
       return;
@@ -381,7 +438,7 @@
   function autoAdvance(){
     cancelAdvance();
     if(!isCampaign())return;
-    const last=level===35, label=last?'查看地图':'下一关';
+    const last=atEnd(), label=last?'查看地图':'下一关';
     const destination=last?'返回闯关地图':'进入第 '+data.current+' 关';
     $('live').textContent+='，3 秒后自动'+destination;
     let remaining=3;
@@ -398,7 +455,7 @@
   }
   function showWin(unlocked,a,b,gain,pods) {
     setScene('result');
-    $('level').querySelector('span').textContent=secret?'亲子挑战':practice?free[practice-101]+'练习':level===35?'全部过关！':'第 '+(level+1)+' 关';
+    $('level').querySelector('span').textContent=secret?'亲子挑战':practice?free[practice-101]+'练习':atEnd()?'全部过关！':'第 '+(level+1)+' 关';
     message('');
     goal.textContent=cheer!==defaultCheer ? cheer : exercise ? '算对啦！' : chosenPlant!=='cuke' ? '两次刚刚好！' : cheer;
     $('podPrize').querySelector('em').textContent='+'+pods;
@@ -437,8 +494,7 @@
     puzzle=null;
     const payout=P.reward(data,isCampaign()?level+1:0,chosenPlant);
     data=payout.state;
-    // 提前保存下一场首领战，保留已有战况。全通后重玩第 35 关，
-    // 即使在结算动画中刷新，也能区分「将要打第 36 关」和「刚打完第 36 关」。
+    // 提前存下次首领战。刷新时可以区分将要挑战最终关和已经打完最终关。
     if(isCampaign() && B.spec(data.current) && !battles[data.current]){
       battles[data.current]=B.start(data.current);
     }
@@ -585,13 +641,14 @@
       }
       message(value(a)+' '+op+' '+value(b)+' = <span>?</span>');
       if(battle){
-        const left=Math.ceil(battle.hp/B.damage(data.ranks[chosenPlant]));
+        const left=Math.ceil(battle.hp/power());
         prompt.textContent=(battle.solved?'再答对 ':'答对 ')+left+' 题就赢啦！';
       }else prompt.textContent=op==='+'?'合起来有几颗？':'还剩几颗？';
       if(exercise.op2){
         const step=second?'第 2 步':'第 1 步';
-        const left=battle?Math.ceil(battle.hp/B.damage(data.ranks[chosenPlant])):0;
-        prompt.textContent=step+' · '+(battle?'还要答对 '+left+' 题':second?(op==='+'?'接着加':'接着减'):'先算左边');
+        const left=battle?Math.ceil(battle.hp/power()):0;
+        const clue=L.lesson(levelId(),second)||(second?(op==='+'?'接着加':'接着减'):'先算左边');
+        prompt.textContent=step+' · '+(battle?'还要答对 '+left+' 题':clue);
       }
       return;
     }
@@ -715,9 +772,10 @@
       return;
     }
     if(battle)return attackBoss(n,keyboard);
-    const target=pack.lastElementChild, rect=target.getBoundingClientRect(), origin=plant.getBoundingClientRect();
+    const target=pack.lastElementChild, rect=target.getBoundingClientRect();
     const moving=motion()&&!!target.animate;
     plant.className='eating';
+    const origin=attackOrigin().getBoundingClientRect();
     prompt.textContent=chosenPlant==='ice'?'雪花冻住它啦！':'答对啦！';
     await fireAt(target);
     if(chosenPlant==='ice')await freeze(target,moving);
@@ -736,12 +794,21 @@
     $('health').textContent=state.hp+' / '+max;
     bar.innerHTML='<i></i>'.repeat(state.hp)+'<i class="spent"></i>'.repeat(max-state.hp);
   }
+  function attackOrigin(){
+    return partner()?plant.querySelector('.bite'):plant;
+  }
   function fireAt(target,win=false){
-    return window.Attacks.fire({hero:chosenPlant,rank:data.ranks[chosenPlant],origin:plant,
-      target,layer:$('sparkles'),win,motion:motion()});
+    const layer=$('sparkles'), moving=motion(), team=partner();
+    const plantShot=window.Attacks.fire({hero:chosenPlant,rank:data.ranks[chosenPlant],origin:attackOrigin(),
+      target,layer,win,motion:moving});
+    if(!team||!window.Wing)return plantShot;
+    const symbol=exercise?.op2||exercise?.op;
+    const combo=win || !symbol || symbol===(team==='dudu'?'+':'−');
+    // 动画不可用时也要让答题流程走完。
+    return Promise.allSettled([plantShot,window.Wing.fire({team,combo,origin:$('wingHull'),target,layer,motion:moving})]);
   }
   async function attackBoss(n,keyboard){
-    const rank=data.ranks[chosenPlant], next={...B.hit(battle,n,rank),second:false};
+    const rank=data.ranks[chosenPlant], next={...B.hit(battle,n,rank,Math.random,partner()),second:false};
     second=false;
     const dealt=battle.hp-next.hp;
     const victory=next.hp===0;
@@ -755,7 +822,7 @@
     }else battles[battle.stage]=next;
     storeState();
     plant.className='eating';
-    prompt.textContent=attackName(chosenPlant)+(rank>1?' · '+combo(rank):'')+'！';
+    prompt.textContent=partner()?(wing==='dudu'?'种子炮':'彩虹导弹')+' · 合击！':attackName(chosenPlant)+(rank>1?' · '+combo(rank):'')+'！';
     const effect=fireAt($('vehicle'),victory);
     await wait(motion()?410:80);
     showHealth(next);
@@ -811,12 +878,12 @@
     const ranged=chosenPlant!=='cuke';
     message((ranged?(chosenPlant==='ice'?'冰冻了 ':chosenPlant==='berry'?'泡泡捉住 ':attackName(chosenPlant)+'击中 '):'啊呜！吃掉 ') + value(n) + ' 只！');
     // 飞向嘴巴的弧线取决于角色在当前屏幕上的实际位置。
-    const target = plant.getBoundingClientRect();
+    const target = attackOrigin().getBoundingClientRect();
     const w = Math.min(target.width, target.height * 438 / 494);
     const mouthX = target.left + target.width/2 + w*.21;
     const mouthY = target.bottom - w*494/438*.49;
     // 升级后对首个目标发动连击，捉到的数量仍按孩子选的数字计算。
-    const empowered=data.ranks[chosenPlant]>1 || ['lotus','cactus','dragon','bamboo','nut','radish','bell'].includes(chosenPlant);
+    const empowered=!!partner() || data.ranks[chosenPlant]>1 || ['lotus','cactus','dragon','bamboo','nut','radish','bell'].includes(chosenPlant);
     if(empowered)await fireAt(selected[0]);
     await Promise.all(selected.map(async (j,i) => {
       const rect = j.getBoundingClientRect(), dx = mouthX - rect.left - rect.width/2, dy = mouthY-rect.top-rect.height/2;
@@ -978,7 +1045,7 @@
         secret=null;
         practice=id;
         start();
-      }else if(id>=1&&id<=Math.min(36,data.cleared+1)){
+      }else if(id>=1&&id<=Math.min(lastLevel,data.cleared+1)){
         if(id!==data.current){
           data.current=id;
           data.checkpoint=null;
@@ -990,7 +1057,7 @@
   $('mapButton').onclick=openMap;
   $('next').onclick=advance;
   document.addEventListener('keydown',e=>{
-    if(e.ctrlKey || e.altKey || e.metaKey || e.repeat || busy || album.open || tutorial.open || $('trail').open || $('arena').open || $('flight').open || $('raid').open || $('base').open || !/^[1-5]$/.test(e.key))return;
+    if(e.ctrlKey || e.altKey || e.metaKey || e.repeat || busy || hangar.open || album.open || tutorial.open || $('trail').open || $('arena').open || $('flight').open || $('raid').open || $('base').open || !/^[1-5]$/.test(e.key))return;
     if(editor.open){if(draft.length<2) pick(+e.key);}
     else if(!won && !exercise) eat(+e.key,tray.children[+e.key-1]);
   });
@@ -1007,17 +1074,18 @@
     const raidLink=location.hash==='#raid';
     const baseLink=location.hash==='#base';
     const mechLink=location.hash==='#missile'?'missile':location.hash==='#dudu'?'dudu':null;
-    if(!raidLink && !baseLink && !mechLink) return false;
+    const hangarLink=location.hash==='#hangar';
+    if(!raidLink && !baseLink && !mechLink && !hangarLink) return false;
     // 游戏快捷入口只决定首次展示。回菜园再刷新，依旧回到原有进度。
     if (document.querySelector('dialog[open]:not(#trail)') || busy) return false;
     if($('trail').open)$('trail').close();
     try { history.replaceState(history.state,'',location.pathname+location.search); }catch{}
     if(arenaSave)arenaSave.active=false;
-    if(baseLink){
+    if(baseLink || hangarLink){
       parkMechs();
       if(raidSave)raidSave.active=false;
       storeState();
-      openBase();
+      if(baseLink)openBase();else openHangar();
     }else if(raidLink){
       parkMechs();
       openRaid();

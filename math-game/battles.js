@@ -9,14 +9,21 @@
     [18, Object.freeze({name:'冰晶雪橇', art:'boss-ice', hp:14})],
     [24, Object.freeze({name:'荷叶潜艇', art:'boss-pond', hp:9})],
     [30, Object.freeze({name:'流沙钻车', art:'boss-dune', hp:10})],
-    [36, Object.freeze({name:'星月飞碟', art:'boss-stars', hp:12})]
+    [36, Object.freeze({name:'星月飞碟', art:'boss-stars', hp:12})],
+    [42, Object.freeze({name:'风车飞艇', art:'boss-sky', hp:14})],
+    [48, Object.freeze({name:'螃蟹潜艇', art:'boss-reef', hp:16})],
+    [54, Object.freeze({name:'极光飞龙', art:'boss-aurora', hp:18})]
   ]);
   const spec = stage => bosses.get(stage) || null;
-  // 最小的座驾也有 8 点体力，满级单次打 6 点，仍然需要至少两道题。
-  const damage = rank => Number.isInteger(rank) && rank >= 1 && rank <= 5 ? rank + 1 : 0;
+  // 机甲随植物一起出击，多打 1 点。满级合击最多 7 点，仍需至少两道题。
+  const isWing = wing => wing === 'dudu' || wing === 'missile';
+  function damage(rank, wing = null) {
+    if (!Number.isInteger(rank) || rank < 1 || rank > 5 || (wing !== null && !isWing(wing))) return 0;
+    return rank + 1 + (wing === null ? 0 : 1);
+  }
   const limit = stage => stage >= 18 ? 20 : 10;
 
-  // 连加不重复使用同一组数，连减不交换后两个数重出。混合关轮流先加、先减。
+  // 连加不重复使用同一组数，连减不交换后两个数重出。
   function chainKey(q) {
     if (q.op !== q.op2) return ''+q.a+q.op+q.b+q.op2+q.c;
     if (q.op === '+') return [q.a,q.b,q.c].sort((a,b)=>a-b).join('+');
@@ -25,11 +32,17 @@
   const chains = new Map();
   function chainPool(stage, turn) {
     if (!chains.has(stage)) {
-      const items = learning.chainBank(stage).map(q => ({key:chainKey(q), q}));
-      chains.set(stage, stage === 36 ?
-        ['+', '−'].map(op => items.filter(item => item.q.op === op)) : [items,items]);
+      // 按题库中各组合首次出现的顺序轮换，兼容第 36 关先加后减、先减后加的旧存档。
+      const groups = new Map();
+      for (const q of learning.chainBank(stage)) {
+        const pattern = q.op + q.op2;
+        if (!groups.has(pattern)) groups.set(pattern, []);
+        groups.get(pattern).push({key:chainKey(q), q});
+      }
+      chains.set(stage, [...groups.values()]);
     }
-    return chains.get(stage)[turn % 2];
+    const rounds = chains.get(stage);
+    return rounds[turn % rounds.length];
   }
 
   // 用同一组数拼出的 2+3、3+2、5−2 和 5−3，在一场战斗里只出一道。
@@ -87,14 +100,17 @@
       for (const n of choices) if (!Number.isInteger(n) || n < 0 || n > limit(stage)) return false;
     }
 
-    // 只保存已用的分合组合与每次攻击的等级。换植物后，既有伤害不变。
+    // 无机甲沿用旧记录 [题目, 等级]。逐次还原合击，换植物或机甲不影响已有伤害。
     let remaining = boss.hp;
     const used = new Set();
     for (let i = 0; i < solved; i++) {
       const entry = history[i];
-      if (!remaining || !Array.isArray(entry) || entry.length !== 2 || !damage(entry[1])) return false;
+      if (!remaining || !Array.isArray(entry)) return false;
+      if (entry.length !== 2 && !(entry.length === 3 && isWing(entry[2]))) return false;
+      const power = damage(entry[1], entry[2]);
+      if (!power) return false;
       if (!pool(stage, i, used).some(item => item.key === entry[0])) return false;
-      remaining = Math.max(0, remaining - damage(entry[1]));
+      remaining = Math.max(0, remaining - power);
       used.add(entry[0]);
     }
     if (hp !== remaining) return false;
@@ -107,13 +123,14 @@
       item.q.a === q.a && item.q.b === q.b && item.q.op === q.op && item.q.answer === q.answer);
   }
 
-  function hit(state, choice, rank, random = Math.random) {
-    if (!valid(state?.stage, state) || !state.hp || !damage(rank) || choice !== state.q.answer) return state;
+  function hit(state, choice, rank, random = Math.random, wing = null) {
+    const power = damage(rank, wing);
+    if (!valid(state?.stage, state) || !state.hp || !power || choice !== state.q.answer) return state;
     const {stage, q} = state;
     const total = q.op === '+' ? q.answer : q.a;
     const key = stage > 18 ? chainKey(q) : total + '/' + Math.min(q.b, total - q.b);
-    const history = [...state.history, [key, rank]];
-    const hp = Math.max(0, state.hp - damage(rank));
+    const history = [...state.history, wing === null ? [key, rank] : [key, rank, wing]];
+    const hp = Math.max(0, state.hp - power);
     return {stage, hp, solved:history.length, q:hp ? question(stage, history, random) : q, history};
   }
 

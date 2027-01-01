@@ -33,7 +33,7 @@
     pools.set(level, bank.filter(rules[level]));
   }
 
-  // 先在 10 以内练两步，再以 10 为桥，最后练跨十和交换运算顺序。
+  // 每关依次列出运算组合、选题条件和第一步的提示。首领战按组合顺序轮换。
   const chainRules = new Map([
     [19, ['++', q => q.answer <= 10]],
     [20, ['++', q => q.mid === 10]],
@@ -53,10 +53,40 @@
     [34, ['−+', q => q.mid >= 10]],
     [35, ['+− −+', q => q.op === '+' ? q.a < 10 && q.mid > 10 : q.a > 10 && q.mid < 10]],
     [36, ['+− −+', q => q.op === '+' ? q.mid > 10 && q.answer < 10 : q.mid < 10 && q.answer > 10]],
+    // 天空岛：第一步到 10，再找出能合成 10 的一对数，最后凑满两排。
+    [37, ['+−', q => q.mid === 10, '想想还差几颗满十']],
+    [38, ['−+', q => q.mid === 10, '先减掉个位上的数']],
+    [39, ['++', q => q.a < 10 && q.b + q.c === 10, '先加第一把豆子']],
+    [40, ['−−', q => q.a > 10 && q.b + q.c === 10, '先拿走第一把豆子']],
+    [41, ['++', q => q.a < 10 && q.answer === 20, '两排豆子快满啦']],
+    [42, ['+− −+ ++ −−', q => q.op !== q.op2 ? q.mid === 10 : q.answer === (q.op === '+' ? 20 : 10), '找一找整十数']],
+    // 珊瑚湾：借 10 算 9，然后看加、减的数量相抵后还差多少。
+    [43, ['+−', q => q.a >= 2 && q.a < 10 && q.b === 9, '加十再少一颗']],
+    [44, ['−+', q => q.a >= 10 && q.a <= 18 && q.b === 9, '减十再添一颗']],
+    [45, ['+− −+', q => q.b === q.c, '记住最开始的数']],
+    [46, ['+− −+', q => Math.abs(q.b - q.c) === 1, '先算亮起来的部分']],
+    [47, ['+− −+', q => inRange(Math.abs(q.b - q.c), 2, 3) && crossesTen(q.a, q.mid), '先想办法凑到十']],
+    [48, ['+− −+', q => q.b >= 3 && q.c >= 3 && Math.abs(q.b - q.c) <= 3, '比一比加和减']],
+    // 极光城：先连加、连减，再练两种混合顺序，最后把四种组合放在一起。
+    [49, ['++', q => Math.abs(q.mid - 10) === 1 && q.c >= 3, '先算到十附近']],
+    [50, ['−−', q => Math.abs(q.mid - 10) === 1 && q.c >= 3, '先减到十附近']],
+    [51, ['+−', q => q.a < 10 && q.mid > 10 && q.answer < 10, '先添豆子再拿走']],
+    [52, ['−+', q => q.a > 10 && q.mid < 10 && q.answer > 10, '先拿走再添豆子']],
+    [53, ['++ −− +− −+', q => q.b >= 3 && q.c >= 3 && q.mid !== 10, '看清两步的符号']],
+    [54, ['++ −− +− −+', q => q.op === q.op2
+      ? crossesTen(q.a, q.answer) && q.mid !== 10 && Math.max(q.a, q.answer) >= 14
+      : crossesTen(q.a, q.mid) && crossesTen(q.mid, q.answer), '一步一步跨过十']],
     [103, ['++', () => true]],
     [104, ['−−', () => true]],
     [105, ['+− −+', () => true]]
   ]);
+  // 孩子已经完成左边的算式后，再提示两次变化之间的关系。
+  const hints = {
+    39:'两次一共加了十',40:'两次一共减了十',
+    45:'加减一样多，会回到几？',46:'比开头多一还是少一？',47:'加的多还是减的多？'
+  };
+  const lesson = (level,second=false) => second ? hints[level] || '' : chainRules.get(level)?.[2] || '';
+  const crossesTen = (a, b) => (a < 10 && b > 10) || (a > 10 && b < 10);
   const step = (a, op, b) => op === '+' ? a+b : a-b;
   const maxFor = level => level < 13 || [19,25,31,32].includes(level) ? 10 : 20;
 
@@ -72,7 +102,8 @@
             const mid = step(a, op, b);
             if (!inRange(mid, 0, 20)) continue;
             for (let c=1; c<=9; c++) {
-              if (op !== op2 && b === c) continue;
+              // 仅珊瑚湾的抵消练习和对应的首领战包含 +n−n、−n+n。
+              if (op !== op2 && b === c && level !== 45 && level !== 48) continue;
               const answer = step(mid, op2, c);
               if (!inRange(answer, 0, 20)) continue;
               const q = {a, op, b, mid, op2, c, answer};
@@ -125,7 +156,7 @@
       x.answer === q.answer && (!chain || x.mid === q.mid && x.c === q.c && x.op2 === q.op2));
   }
 
-  const api = Object.freeze({make, valid, chainBank, withChoices});
+  const api = Object.freeze({make, valid, chainBank, withChoices, lesson});
   if (typeof window !== 'undefined') window.Learning = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

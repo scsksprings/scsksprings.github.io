@@ -3,7 +3,7 @@
   const H = typeof module !== 'undefined' && module.exports
     ? require('./harvest.js') : window.Harvest;
   const plants = H.roster.filter(r => r.type === 'plant');
-  const lastLevel = 36;
+  const lastLevel = 54;
   const plotCount = 12;
   const costs = [
     { coins: 20, pods: 0 }, { coins: 40, pods: 0 },
@@ -124,7 +124,7 @@
     return { state, unlocked, gain, pods };
   }
 
-  const api = Object.freeze({ clean, migrate, price, podCost, bonus, canUpgrade, upgrade, place, addPods, reward });
+  const api = Object.freeze({ lastLevel, clean, migrate, price, podCost, bonus, canUpgrade, upgrade, place, addPods, reward });
   if (typeof window !== 'undefined') window.Progress = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -12,14 +12,22 @@
     ['雪山', '20 以内加减', 6],
     ['莲花湖', '连加', 70],
     ['金沙谷', '连减', 38],
-    ['星光林', '加减混合', 6]
+    ['星光林', '加减混合', 6],
+    ['天空岛', '凑整十', 70],
+    ['珊瑚湾', '巧算两步', 38],
+    ['极光城', '综合挑战', 6]
   ];
   const practice = [
     ['加法','9 + 6'], ['减法','13 − 5'], ['连加','4 + 3 + 5'],
     ['连减','16 − 4 − 3'], ['混合','8 + 7 − 5']
   ];
-  const pageSize=points.length, stageCount=zones.length*6;
-  const tabs=['1–18 关','19–36 关','自由练习'];
+  const pageSize=points.length, zoneSize=6, stageCount=window.Progress.lastLevel;
+  const practicePage=Math.ceil(stageCount/pageSize);
+  const tabs=Array.from({length:practicePage},(_,i)=>{
+    const first=i*pageSize, last=Math.min(first+pageSize,stageCount);
+    return {label:`${first+1}–${last} 关`, areas:zones.slice(first/zoneSize,Math.ceil(last/zoneSize))};
+  });
+  tabs.push({label:'自由练习'});
   const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" stroke="#60451f" stroke-width="3" fill="none"/><rect x="3" y="10" width="18" height="13" rx="3" fill="#704a23"/><path d="M12 15v3" stroke="#ffe9a4" stroke-width="3" stroke-linecap="round"/></svg>';
   const crown = '<svg viewBox="0 0 28 24" aria-hidden="true" fill="#ffdb25" stroke="#85400b" stroke-width="2" stroke-linejoin="round"><path d="M2 5l7 5 5-8 5 8 7-5-3 16H5Z"/><path d="M5 17h18" stroke="#c37209"/><path d="M14 8l3 4-3 3-3-3Z" fill="#ec5722" stroke="none"/></svg>';
@@ -43,7 +51,7 @@
   function fillPage(panel,page,{here,done,last,inBattle,battles,medals}){
     panel.dataset.page=page;
     panel.setAttribute('aria-labelledby','trail-tab-'+page);
-    if (page===2) {
+    if (page===practicePage) {
       panel.innerHTML=`
         <div class="practice-picks">
           <h3><svg aria-hidden="true"><use href="#pencil"/></svg>20 以内，选一种练习</h3>
@@ -55,16 +63,17 @@
       return;
     }
     const first=page*pageSize;
-    const names=zones.slice(first/6,first/6+3);
+    const names=tabs[page].areas;
     panel.innerHTML=`
       ${names.map(([name,lesson,top],i)=>`<h3 class="zone zone-${i}" style="--top:${top}%"><b>${name}</b><span>${lesson}</span></h3>`).join('')}
       <div class="terrain">${track()}</div>`;
     const land=panel.querySelector('.terrain');
     points.forEach(([x,y],index)=>{
       const no=first+index+1;
+      if (no>stageCount) return;
       const passed=no<=done, active=no===here, locked=no>last;
       const item=document.createElement('button');
-      const zone=names[Math.floor(index/6)];
+      const zone=names[Math.floor(index/zoneSize)];
       const boss=window.Battles.spec(no);
       item.dataset.stage=no;
       item.className='stop '+(passed?'passed':locked?'locked':'next');
@@ -104,7 +113,6 @@
     const inBattle=no=>no<=last && battles[no]?.hp>0;
     const finished=done===stageCount && here===stageCount && !inBattle(here);
     const resumeLabel=finished?'从第 1 关开始':(inBattle(here)?'续战':here<=done?'重玩':'继续')+'第 '+here+' 关';
-    const descriptions=[0,3].map(i=>zones.slice(i,i+3).map(z=>z[0]).join(' · '));
     dialog.innerHTML=`
       <div class="trail-head">
         <div class="trail-summary">
@@ -112,8 +120,8 @@
           <p>${done===stageCount?'全部通关！':'已过 '+done+' / '+stageCount+' 关'}<span class="${saved?'':'temp'}">${saved?check:''}${status}</span></p>
         </div>
         <div class="trail-tabs" role="tablist" aria-label="地图和练习">
-          ${tabs.map((label,i)=>`
-            <button role="tab" id="trail-tab-${i}" aria-controls="trailPage">${label}${descriptions[i]?`<small>${descriptions[i]}</small>`:''}</button>`).join('')}
+          ${tabs.map(({label,areas},i)=>`
+            <button role="tab" id="trail-tab-${i}" aria-controls="trailPage">${label}${areas?`<small>${areas.map(z=>z[0]).join(' · ')}</small>`:''}</button>`).join('')}
         </div>
       </div>
       <button class="face round trail-close" aria-label="关闭地图"><svg aria-hidden="true"><use href="#cross"/></svg></button>
@@ -121,7 +129,7 @@
       <div class="trail-foot">
         <button class="face gold resume" data-stage="${finished?1:here}">${resumeLabel}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
         <button class="face team-play" data-stage="200">${battleIcon}混合战场</button>
-        <button class="face launchDudu" data-stage="201"><img src="./art/missile.webp" alt="">机甲出击</button>
+        <button class="face launchDudu" data-stage="201"><img src="./art/missile.webp" alt="">机甲练习</button>
         <button class="face raidLaunch" data-stage="202"><img src="./art/nut-1.png" alt="">僵尸反攻</button>
       </div>`;
 

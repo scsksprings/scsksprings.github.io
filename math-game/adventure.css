@@ -1,11 +1,18 @@
-/* 新的三片地图 */
+/* 每片地图和对应的关卡牌。 */
 #game[data-zone=pond]{background-image:url(art/pond.webp)}
 #game[data-zone=dune]{background-image:url(art/dune.webp)}
 #game[data-zone=stars]{background-image:url(art/stars.webp)}
+#game[data-zone=sky]{background-image:url(art/sky.webp);background-color:#9bdcff}
+#game[data-zone=reef]{background-image:url(art/reef.webp);background-color:#67d4d4}
+#game[data-zone=aurora]{background-image:url(art/aurora.webp);background-color:#58589d}
 #game[data-zone=pond]:not(.fight) #level{background:linear-gradient(#35c2bd,#067979);border-color:#084855;text-shadow:0 2px #06614c}
 #game[data-zone=dune]:not(.fight) #level{background:linear-gradient(#ee882a,#b04b0e);border-color:#753914;text-shadow:0 2px #7c310a}
 #game[data-zone=stars]:not(.fight) #level{background:linear-gradient(#8c80ed,#4841ab);border-color:#37266b;text-shadow:0 2px #35206a}
-#game[data-zone=stars] #vehicle img{animation:floatShip 2.5s ease-in-out infinite}
+#game[data-zone=sky]:not(.fight) #level{background:linear-gradient(#348eda,#1456aa);border-color:#164d82;text-shadow:0 2px #154677}
+#game[data-zone=reef]:not(.fight) #level{background:linear-gradient(#e86969,#ab2855);border-color:#71344c;text-shadow:0 2px #932742}
+#game[data-zone=aurora]:not(.fight) #level{background:linear-gradient(#7770dc,#422394);border-color:#3e287d;text-shadow:0 2px #372278}
+#game:is([data-zone=stars],[data-zone=sky],[data-zone=reef]) #vehicle img{animation:floatShip 2.5s ease-in-out infinite}
+#game[data-zone=aurora] #vehicle img{animation:floatShip 3.2s ease-in-out infinite;filter:drop-shadow(0 2px 5px #83ffea9c)}
 #game.chain #level mark{text-shadow:none}
 #game.chain #level{padding-inline:.7em;font-size:clamp(15px,calc(1.65 * var(--unit)),32px)}
 #game.chain #level svg{display:none}

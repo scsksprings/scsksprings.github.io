@@ -217,5 +217,7 @@
     }
     return {fire,reset};
   }
-  window.Missiles=Object.freeze({markup,setup});
+  // 闯关合击沿用同一枚叶翼小导弹，轨迹和伤害结算交给主线。
+  const launchSmall=(g,curve,t,r,color)=>rocket(g,curve,t,r,color,null,0);
+  window.Missiles=Object.freeze({markup,setup,launchSmall});
 })();

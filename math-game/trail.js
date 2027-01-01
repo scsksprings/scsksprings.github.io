@@ -102,7 +102,8 @@
     const here=Number.isInteger(current) && current>0 && current<=last ? current : last;
     const status=saved ? '已自动存档' : '进度仅在本页保留';
     const inBattle=no=>no<=last && battles[no]?.hp>0;
-    const resumeLabel=inBattle(here)?'续战':here<=done?'重玩':'继续';
+    const finished=done===stageCount && here===stageCount && !inBattle(here);
+    const resumeLabel=finished?'从第 1 关开始':(inBattle(here)?'续战':here<=done?'重玩':'继续')+'第 '+here+' 关';
     const descriptions=[0,3].map(i=>zones.slice(i,i+3).map(z=>z[0]).join(' · '));
     dialog.innerHTML=`
       <div class="trail-head">
@@ -118,7 +119,7 @@
       <button class="face round trail-close" aria-label="关闭地图"><svg aria-hidden="true"><use href="#cross"/></svg></button>
       <div class="trail-land" id="trailPage" role="tabpanel"></div>
       <div class="trail-foot">
-        <button class="face gold resume" data-stage="${here}">${resumeLabel}第 ${here} 关<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
+        <button class="face gold resume" data-stage="${finished?1:here}">${resumeLabel}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
         <button class="face team-play" data-stage="200">${battleIcon}混合战场</button>
         <button class="face launchDudu" data-stage="201"><img src="./art/missile.webp" alt="">机甲出击</button>
         <button class="face raidLaunch" data-stage="202"><img src="./art/nut-1.png" alt="">僵尸反攻</button>
@@ -163,7 +164,7 @@
     dialog.onkeydown=event=>event.stopPropagation();
     show(Math.floor((here-1)/pageSize),false);
     dialog.showModal();
-    dialog.querySelector('[aria-current]').focus({preventScroll:true});
+    dialog.querySelector(finished?'.resume':'[aria-current]').focus({preventScroll:true});
   }
   window.Trail=Object.freeze({open});
 })();

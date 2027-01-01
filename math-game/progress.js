@@ -116,8 +116,9 @@
     const unlocked = H.roster.find(r => r.cost === state.seeds && !H.owned(r,data)) || null;
     if (unlocked) state[unlocked.type] = unlocked.id;
     if (level > 0) {
+      // 最高通关数只决定地图解锁范围。重玩旧关也从刚打完的关卡往下走。
       state.cleared = Math.max(state.cleared, level);
-      state.current = Math.min(lastLevel, state.cleared + 1);
+      state.current = Math.min(lastLevel, level + 1);
       state.checkpoint = null;
     }
     return { state, unlocked, gain, pods };

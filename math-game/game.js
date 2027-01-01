@@ -50,6 +50,7 @@
     data.checkpoint=null;
   }
   const isCampaign=()=>!secret && !practice;
+  const campaignComplete=()=>data.cleared===36 && data.current===36 && !battles[36];
   const levelId=()=>practice || level+1;
   const answers=$('answers');
   const album=$('album'), guide=$('info'), collection=$('collection');
@@ -361,6 +362,40 @@
         .finished.then(()=>img.remove(),()=>img.remove());
     }
   }
+  let advanceTimer;
+  function cancelAdvance(){
+    clearTimeout(advanceTimer);
+    advanceTimer=undefined;
+  }
+  function advance(){
+    if(!won || busy || comparing || document.querySelector('dialog[open]'))return;
+    cancelAdvance();
+    if(isCampaign()?level===35:campaignComplete()){
+      $('next').textContent='查看地图';
+      openMap();
+      return;
+    }
+    fx.play('open');
+    resume();
+  }
+  function autoAdvance(){
+    cancelAdvance();
+    if(!isCampaign())return;
+    const last=level===35, label=last?'查看地图':'下一关';
+    const destination=last?'返回闯关地图':'进入第 '+data.current+' 关';
+    $('live').textContent+='，3 秒后自动'+destination;
+    let remaining=3;
+    function tick(){
+      // 看图鉴、选关或暂时切到别的窗口时，不在后台换题。
+      if(!document.hidden && !document.querySelector('dialog[open]')){
+        if(!remaining){advance();return;}
+        $('next').textContent=label+' · '+remaining+'秒';
+        remaining--;
+      }
+      advanceTimer=setTimeout(tick,1000);
+    }
+    tick();
+  }
   function showWin(unlocked,a,b,gain,pods) {
     setScene('result');
     $('level').querySelector('span').textContent=secret?'亲子挑战':practice?free[practice-101]+'练习':level===35?'全部过关！':'第 '+(level+1)+' 关';
@@ -385,6 +420,7 @@
     $('live').textContent=$('relation').textContent+'，获得两粒金种子、'+pods+'颗进化种子和'+gain+'枚金币，'+$('announcement').textContent;
     fx.play(unlocked?'unlock':'win');
     confetti();
+    autoAdvance();
   }
   async function compareChoice(side) {
     if(!comparing || busy || !puzzle || album.open || tutorial.open)return;
@@ -401,6 +437,11 @@
     puzzle=null;
     const payout=P.reward(data,isCampaign()?level+1:0,chosenPlant);
     data=payout.state;
+    // 提前保存下一场首领战，保留已有战况。全通后重玩第 35 关，
+    // 即使在结算动画中刷新，也能区分「将要打第 36 关」和「刚打完第 36 关」。
+    if(isCampaign() && B.spec(data.current) && !battles[data.current]){
+      battles[data.current]=B.start(data.current);
+    }
     storeState();
     source.classList.add('rightAnswer');
     $('tips').className='';
@@ -575,14 +616,15 @@
     storeState();
   }
   const goodPuzzle=q=>q&&[q.left,q.right].every(n=>Number.isInteger(n)&&n>=1&&n<=5)&&['more','less'].includes(q.ask);
-  function resume(preview=false){
+  function resume(){
     practice=0;
     secret=null;
     level=data.current-1;
     const cp=data.checkpoint;
-    start(null,cp?.level===level+1?cp:null,preview);
+    start(null,cp?.level===level+1?cp:null);
   }
   function start(previous=null,cp=null,preview=false){
+    cancelAdvance();
     releaseIce();
     recent=previous;
     won=false;
@@ -819,7 +861,6 @@
     won = true;
     pack.hidden = true;
     plant.className = 'full';
-    const end = isCampaign() && level===35;
     const {a,b,op,answer}=exercise || {a:first,b:n,op:'+',answer:total};
     $('solved').querySelector('.equation').innerHTML='<b>'+a+'</b> '+op+' <b>'+b+'</b> = <b>'+answer+'</b>';
     if(exercise?.op2)$('solved').querySelector('.equation').textContent=steps.full(exercise)+' = '+answer;
@@ -829,7 +870,7 @@
     else if(recent) compare.textContent = first === recent[0] ? '和上次的分法一样！' : '上次是 ' + recent[0] + ' + ' + recent[1] + ' = ' + total;
     $('live').textContent = exercise?.op2 ? steps.full(exercise)+' 等于 '+answer : a + (op==='+'?' 加 ':' 减 ') + b + ' 等于 ' + answer + (compare.hidden?'':'，'+compare.textContent);
     $('again').textContent = secret ? '再出一题' : exercise?'再练一题':pairs(total).length>1?'换个方法':'再玩一次';
-    $('next').textContent = !isCampaign() ? '回去闯关' : end ? '查看地图' : level+1<data.cleared ? '继续闯关':'下一关';
+    $('next').textContent = isCampaign()?'下一关':campaignComplete()?'查看地图':'回去闯关';
     if(payout){
       $('again').textContent='再战一次';
       showWin(payout.unlocked,null,null,payout.gain,payout.pods);
@@ -920,6 +961,7 @@
   };
   $('undo').onclick = () => {if(!busy){fx.play('tap');start(recent);}};
   $('again').onclick = () => {
+    if(!won || busy || comparing)return;
     if(secret){openEditor();return;}
     fx.play('open');
     if(isCampaign())data.current=level+1;
@@ -946,11 +988,7 @@
     }});
   }
   $('mapButton').onclick=openMap;
-  $('next').onclick = () => {
-    if(isCampaign()&&level===35){openMap();return;}
-    fx.play('open');
-    resume();
-  };
+  $('next').onclick=advance;
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey || e.altKey || e.metaKey || e.repeat || busy || album.open || tutorial.open || $('trail').open || $('arena').open || $('flight').open || $('raid').open || $('base').open || !/^[1-5]$/.test(e.key))return;
     if(editor.open){if(draft.length<2) pick(+e.key);}
@@ -959,8 +997,12 @@
   updateCounter();
   makeKeys(tray,eat);
   makeKeys($('picker'),pick);
-  const completed=data.cleared===36&&data.current===36&&!battles[36];
-  resume(completed);
+  const completed=campaignComplete();
+  if(completed){
+    // 关闭通关地图后从第一关开始，直到真正操作才写入新一轮的进度。
+    level=0;
+    start(null,null,true);
+  }else resume();
   function followLink(){
     const raidLink=location.hash==='#raid';
     const baseLink=location.hash==='#base';

@@ -1,12 +1,14 @@
 (() => {
   'use strict';
-  const MathDeck=window.FlightMath, fx=window.GameFX;
+  const fx=window.GameFX;
   const podPrize=3;
   const vehicles=[12,36,6,24,30,18];
-  const powers=['种子炮','能量抓钩','蓝翼合击','能量抓钩','种子连发','五星合体炮'];
+  const rocketPowers=['青芽导弹','双弹齐射','冲天导弹','回旋追击','三弹连发','五星导弹雨'];
+  const duduPowers=['种子炮','能量抓钩','蓝翼合击','能量抓钩','种子连发','五星合体炮'];
   const star='<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M24 3Q26 3 32 16L45 18Q48 19 44 23L35 31 37 43Q37 47 32 44L24 39 13 44Q10 46 11 41L13 31 3 21Q1 18 6 17L17 16Q22 3 24 3Z" stroke-width="3" stroke-linejoin="round"/><path d="m22 14-2 5-7 1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
-  function fresh(round=0){return {round,questions:MathDeck.make(),step:0,active:true};}
-  function restore(record){
+  const deck=key=>key==='missile'?window.MissileMath:window.FlightMath;
+  function restore(record,key='dudu'){
+    const MathDeck=deck(key);
     if(!record || !MathDeck.valid(record.questions) ||
        !Number.isSafeInteger(record.round) || record.round<0 ||
        !Number.isInteger(record.step) || record.step<0 || record.step>6)return null;
@@ -15,17 +17,25 @@
     if(state.step===6&&record.podPrize===podPrize)state.podPrize=podPrize;
     return state;
   }
-  function open(saved,persist){
+  function open(saved,persist,key='dudu',switchMech){
+    const missile=key==='missile';
+    const driver=missile?window.Missiles:window.Thrusters;
+    const title=missile?'导弹机甲':'嘟嘟机甲';
+    const powers=missile?rocketPowers:duduPowers;
+    const fresh=(round=0)=>({round,questions:deck(key).make(),step:0,active:true});
     const root=document.getElementById('flight');
     if(root.open)return;
-    let state=restore(saved)||fresh(), busy=false, closed=false, help=false;
+    let state=restore(saved,key)||fresh(), busy=false, closed=false, help=false;
     state.active=true;
     if(state.step===6 && !saved?.active)state=fresh((state.round+1)%6);
     root.innerHTML=`
-      <div id="duSky">
+      <div id="duSky" data-mech="${key}">
         <div class="duTop">
           <button class="face" id="duBack">‹ 回菜园</button>
-          <h2>嘟嘟机甲</h2>
+          <div id="duSelect" role="group" aria-label="选择机甲">
+            <button id="duDudu" aria-pressed="${!missile}" aria-label="嘟嘟机甲，加法"><img src="./art/dudu.webp" alt="">嘟嘟机甲<b>＋</b></button>
+            <button id="duMissile" aria-pressed="${missile}" aria-label="导弹机甲，减法"><img src="./art/missile.webp" alt="">导弹机甲<b>−</b></button>
+          </div>
           <button class="face round" id="duHelp" aria-label="机甲怎么玩" aria-pressed="false">?</button>
         </div>
         <div id="duStats">
@@ -34,7 +44,7 @@
           <div class="duMeter duLife"><b id="duVehicle"></b><span id="duHearts" role="progressbar" aria-label="博士的体力" aria-valuemax="7" aria-valuemin="0">${'<i></i>'.repeat(7)}</span></div>
         </div>
         <div id="duScene">
-          <div id="duTeam"><div id="duFloat" role="img" aria-label="小绿苗驾驶嘟嘟机甲">${window.Thrusters.markup()}</div></div>
+          <div id="duTeam"><div id="duFloat" role="img" aria-label="小绿苗驾驶${title}">${driver.markup()}</div></div>
           <div id="duEnemy"><img id="duDoctor" draggable="false" alt=""></div>
           <div id="duFx" aria-hidden="true"></div>
         </div>
@@ -51,18 +61,22 @@
           <div id="duChoices" role="group" aria-label="选择答案"></div>
         </div>
         <div id="duGuide" hidden>
-          <div><h3>小机长，准备起飞！</h3>
-            <p>数一数空圈，选出缺的数。填对一个空，机甲就会出招，点亮一颗星。</p>
-            <p>集齐五颗星，点「合体大招」，和两架小蓝僚机一起打败博士！</p>
+          <div><h3>${title} · ${missile?'减法挑战':'加法挑战'}</h3>
+            ${missile?`<p>数一数没被划掉的蓝点，答对就能发射导弹。</p>
+            <p>遇到 14 − 7，先看看拿走几个黄点能剩 10。拿走 4 个，还要拿走 3 个。</p>
+            <p>答对五题，点「五星导弹雨」，五枚导弹一起出击！</p>`:
+            `<p>数一数空圈，选出缺的数。填对一个空，机甲就会出招，点亮一颗星。</p>
+            <p>集齐五颗星，点「合体大招」，和两架小蓝僚机一起打败博士！</p>`}
             <p>每打赢一场，得 20 金币和 ${podPrize} 颗进化种子。</p>
-            <p>答错可以再试。离开后再点嘟嘟机甲，就能接着玩。</p>
+            <p>答错可以再试。点上方的机甲切换加减法，两边的星星分开保存。</p>
             <button id="duOkay" class="face gold">知道啦</button>
           </div>
         </div>
         <small id="duUnsaved" hidden>浏览器无法存档，进度仅在本页保留</small>
       </div>`;
     const el=id=>root.querySelector('#du'+id);
-    const anim=window.Thrusters.setup(el('Scene'));
+    root.setAttribute('aria-label',title);
+    const anim=driver.setup(el('Scene'));
     const save=(prize=0)=>el('Unsaved').hidden=persist(state,prize);
     function close(){
       if(closed)return;
@@ -70,12 +84,19 @@
       anim.reset();state.active=false;save();
       root.close();root.replaceChildren();fx.play('tap');
     }
+    function change(next){
+      if(!switchMech||next===key||busy||closed||help)return;
+      close();
+      switchMech(next);
+    }
+    el('Dudu').onclick=()=>change('dudu');
+    el('Missile').onclick=()=>change('missile');
     function guide(on){
       if(busy)return;
       help=on;
       el('Guide').hidden=!on;
       el('Help').setAttribute('aria-pressed',String(on));
-      for(const key of ['Cockpit','Back','Help']) el(key).inert=on;
+      for(const key of ['Cockpit','Back','Help','Select']) el(key).inert=on;
       el(on?'Okay':'Help').focus({preventScroll:true});
       fx.play('tap');
     }
@@ -100,9 +121,32 @@
       const blank='<span class="duHole">?</span>';
       const shown='<span class="duRight">'+q.answer+'</span>';
       const box=done?shown:blank;
-      el('Equation').innerHTML=q.a+' + '+(q.blank==='b'?box:q.b)+' = '+(q.blank==='total'?box:q.total);
+      el('Equation').innerHTML=q.a+(missile?' − ':' + ')+(q.blank==='b'?box:q.b)+' = '+(q.blank==='total'?box:q.total);
+    }
+    // 先减到十的题保留整排十个蓝点，待拿走的零头单独摆成一排。
+    function minusBeads(q,done){
+      const split=q.blank==='b';
+      let dots='';
+      for(let n=0;n<q.a;n++){
+        if(n%10===0)dots+='<span>';
+        const kind=n<q.total?'kept':split&&!done?'extra':'removed';
+        dots+='<i class="'+kind+'"></i>';
+        if(n%10===9||n===q.a-1)dots+='</span>';
+      }
+      el('Dots').innerHTML=dots;
+      el('Dots').classList.toggle('two',q.a>10);
+      if(split){
+        el('Cue').textContent=done?q.extra+' 分成 '+q.b+' 和 '+(q.extra-q.b)+'，先减 '+q.b:
+          q.from+' − '+q.extra+'，先拿走几个黄点能剩 10？';
+      }else if(q.from!==undefined){
+        el('Cue').textContent=done?q.from+' − '+q.extra+' = '+q.total+'，算对啦！':
+          q.from+' − '+q.extra+'，已减 '+(q.extra-q.b)+'，再减 '+q.b;
+      }else{
+        el('Cue').textContent=done?'拿走 '+q.b+' 个，还剩 '+q.total+' 个':'划掉的不算，还剩几个蓝点？';
+      }
     }
     function beads(q,done=false){
+      if(missile)return minusBeads(q,done);
       const split=q.extra!==undefined&&q.blank==='b';
       let dots='';
       for(let n=0;n<q.total;n++){
@@ -144,7 +188,7 @@
     }
     function draw(){
       const {questions,step,round}=state;
-      const ride=window.Battles.spec(vehicles[round%6]);
+      const ride=window.Battles.spec(vehicles[(round%6+(missile?1:0))%6]);
       const panel=el('Sky');
       panel.dataset.stage=step<5?'quiz':step===5?'ready':'won';
       window.Doctor.mount(el('Doctor'),ride);
@@ -154,20 +198,25 @@
       el('Exercise').hidden=step>=5;
       el('Finish').hidden=step<5;
       el('Choices').replaceChildren();
+      el('Dots').classList.remove('duHint');
       if(step<5){
         const q=questions[step];
         equation(q,false);beads(q);
-        const label=['凑成 10','填一填','先凑十','再相加','最后一题'][step];
+        const label=(missile?['数一数','从 10 里减','先减到 10','再减剩下的','最后一题']:
+          ['凑成 10','填一填','先凑十','再相加','最后一题'])[step];
         message('第 '+(step+1)+' 题  ·  '+label);
-        let cue='数一数，还缺几个圆点？';
-        if(step===2)cue=q.from+' + '+q.extra+'，拿几个黄点凑成 10？';
-        if(step===3)cue=q.from+' + '+q.extra+'，凑成 10，还剩 '+q.b+' 个。';
-        el('Cue').textContent=cue;
+        if(!missile){
+          let cue='数一数，还缺几个圆点？';
+          if(step===2)cue=q.from+' + '+q.extra+'，拿几个黄点凑成 10？';
+          if(step===3)cue=q.from+' + '+q.extra+'，凑成 10，还剩 '+q.b+' 个。';
+          el('Cue').textContent=cue;
+        }
         for(const n of q.choices)button(n,()=>answer(n),'答案 '+n);
       }else if(step===5){
         message('五颗星，集齐啦！','duGood');
-        el('Finish').innerHTML='<strong>五星合体炮</strong><p>点下方大招，和小蓝队一起出击！</p>';
-        button('合体大招',ultimate);
+        el('Finish').innerHTML=missile?'<strong>导弹已就位！</strong><p>点下面的按钮，一次发射五枚导弹！</p>':
+          '<strong>五星合体炮</strong><p>点下方大招，和小蓝队一起出击！</p>';
+        button(missile?'五星导弹雨':'合体大招',ultimate);
       }else{
         message('打败咕噜博士啦！','duGood');
         const pods=state.podPrize?'<span><img src="./art/pod.webp" alt=""> +'+state.podPrize+' 进化种子</span>':'';
@@ -184,6 +233,7 @@
       busy=true;
       el('Choices').inert=true;
       el('Help').disabled=true;
+      el('Select').inert=true;
       state.step=step+1;
       if(award)state.podPrize=podPrize;
       save(award);
@@ -192,7 +242,7 @@
       try{await anim.fire(step);}
       finally{
         if(!closed){
-          busy=false;el('Choices').inert=false;el('Help').disabled=false;
+          busy=false;el('Choices').inert=false;el('Help').disabled=false;el('Select').inert=false;
           if(state.step===6)fx.play('win');
           draw();
         }
@@ -203,7 +253,9 @@
       const {questions,step}=state,q=questions[step];
       if(n!==q.answer){
         fx.play('hint');
-        message(q.blank==='total'?'把两排一起数一数':'再数一数空圈吧','duTry');
+        const hint=missile?(q.blank==='b'?'数数第二排的黄点':'只数没划掉的蓝点'):
+          (q.blank==='total'?'把两排一起数一数':'再数一数空圈吧');
+        message(hint,'duTry');
         el('Dots').classList.remove('duHint');void el('Dots').offsetWidth;
         el('Dots').classList.add('duHint');
         return;

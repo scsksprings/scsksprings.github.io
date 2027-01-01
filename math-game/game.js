@@ -78,11 +78,22 @@
     });
   }
   $('skirmish').onclick=enterArena;
-  let flightSave=window.Flight.restore(latest?.flight);
-  function openFlight(){
-    if (busy || $('arena').open || $('flight').open) return;
-    window.Flight.open(flightSave,(record,prize=0)=>{
-      flightSave=record;
+  // 老存档里的 flight 仍是嘟嘟机甲。两台机甲各记题目、星星和下一场的座驾。
+  const mechs={
+    dudu:window.Flight.restore(latest?.flight,'dudu'),
+    missile:window.Flight.restore(latest?.missile,'missile')
+  };
+  let lastMech=latest?.lastMech==='dudu'?'dudu':'missile';
+  function parkMechs(){
+    for(const record of Object.values(mechs))if(record)record.active=false;
+  }
+  function openFlight(key=lastMech){
+    if(busy || $('arena').open || $('flight').open || $('raid').open)return;
+    lastMech=key;
+    window.Flight.open(mechs[key],(record,prize=0)=>{
+      const other=mechs[key==='missile'?'dudu':'missile'];
+      if(other)other.active=false;
+      mechs[key]=record;
       if(prize){
         data=P.addPods(data,3);
         data.coins=Math.min(Number.MAX_SAFE_INTEGER,data.coins+prize);
@@ -90,9 +101,9 @@
       }
       storeState();
       return memoryOK;
-    });
+    },key,openFlight);
   }
-  $('fly').onclick=openFlight;
+  $('fly').onclick=()=>openFlight();
   let raidSave=window.Patrol.recover(latest?.raid,data.raidCleared);
   function openRaid(){
     if(busy || $('arena').open || $('flight').open || $('raid').open)return;
@@ -127,7 +138,7 @@
   $('baseDoor').onclick=$('fromBook').onclick=openBase;
   const combo=rank=>['','单发','双连击','三连击','四连击','五连击'][rank];
   function storeState(){
-    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,arena:arenaSave,flight:flightSave,raid:raidSave}));memoryOK=true;} catch {memoryOK=false;}
+    try {localStorage.setItem(saveKey,JSON.stringify({...data,battles,medals,arena:arenaSave,flight:mechs.dudu,missile:mechs.missile,lastMech,raid:raidSave}));memoryOK=true;} catch {memoryOK=false;}
     $('storageNote').hidden=memoryOK;
   }
   function updateCounter() {
@@ -953,30 +964,32 @@
   function followLink(){
     const raidLink=location.hash==='#raid';
     const baseLink=location.hash==='#base';
-    if(!raidLink && !baseLink && location.hash!=='#dudu') return false;
+    const mechLink=location.hash==='#missile'?'missile':location.hash==='#dudu'?'dudu':null;
+    if(!raidLink && !baseLink && !mechLink) return false;
     // 游戏快捷入口只决定首次展示。回菜园再刷新，依旧回到原有进度。
     if (document.querySelector('dialog[open]:not(#trail)') || busy) return false;
     if($('trail').open)$('trail').close();
     try { history.replaceState(history.state,'',location.pathname+location.search); }catch{}
     if(arenaSave)arenaSave.active=false;
     if(baseLink){
-      if(flightSave)flightSave.active=false;
+      parkMechs();
       if(raidSave)raidSave.active=false;
       storeState();
       openBase();
     }else if(raidLink){
-      if(flightSave)flightSave.active=false;
+      parkMechs();
       openRaid();
     }else{
-      raidSave.active=false;
-      openFlight();
+      if(raidSave)raidSave.active=false;
+      openFlight(mechLink);
     }
     return true;
   }
   window.addEventListener('hashchange',followLink);
   if(!followLink()){
     if(raidSave?.active)openRaid();
-    else if(flightSave?.active)openFlight();
+    else if(mechs.missile?.active)openFlight('missile');
+    else if(mechs.dudu?.active)openFlight('dudu');
     else if(arenaSave?.active)enterArena();
     else if(completed)openMap();
   }

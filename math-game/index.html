@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#75cfef">
-<title>大嘴瓜吃僵尸 · 超级进化 V1.7</title>
-<meta name="description" content="在植物基地摆放伙伴，收集进化种子，把大嘴瓜培养成黄金巨瓜王。驾驶嘟嘟机甲，和小蓝双飞队一起凑十、集星星、打败咕噜博士！闯过 36 关，学分合、比多少、20 以内加减和两步运算。混合战场可选十一株植物。僵尸反攻新增 9 关，挑战高坚果、旋风萝卜和星铃花。">
+<title>大嘴瓜吃僵尸 · 双机甲出击 V1.7.1</title>
+<meta name="description" content="在植物基地摆放伙伴，收集进化种子，把大嘴瓜培养成黄金巨瓜王。驾驶嘟嘟机甲练加法，驾驶导弹机甲练减法，集齐五星打败咕噜博士！闯过 36 关，学分合、比多少、20 以内加减和两步运算。混合战场可选十一株植物。僵尸反攻新增 9 关，挑战高坚果、旋风萝卜和星铃花。">
 <!-- 亲子创作区
   每个整数代表这一关出现的果冻僵尸数量。可以把前五关的数量改成 2 至 10 的整数。
   孩子想改过关时说的话，也可以直接点游戏右上角的问号。
@@ -25,7 +25,8 @@
 <link rel="stylesheet" href="./attacks.css?v=1.7">
 <link rel="stylesheet" href="./adventure.css?v=1.7">
 <link rel="stylesheet" href="./arena.css?v=1.7">
-<link rel="stylesheet" href="./flight.css?v=1.7">
+<link rel="stylesheet" href="./flight.css?v=1.7.1">
+<link rel="stylesheet" href="./missiles.css?v=1.7.1">
 <link rel="stylesheet" href="./raid.css?v=1.7">
 <link rel="stylesheet" href="./base.css?v=1.7">
 <script src="./rules.js" defer></script>
@@ -35,20 +36,22 @@
 <script src="./progress.js?v=1.7" defer></script>
 <script src="./battles.js?v=1.7" defer></script>
 <script src="./attacks.js?v=1.7" defer></script>
-<script src="./trail.js?v=1.7" defer></script>
+<script src="./trail.js?v=1.7.1" defer></script>
 <script src="./steps.js?v=1.7" defer></script>
 <script src="./squad.js?v=1.7" defer></script>
 <script src="./arena.js?v=1.7" defer></script>
 <script src="./flightmath.js?v=1.7" defer></script>
 <script src="./escorts.js?v=1.7" defer></script>
 <script src="./thrusters.js?v=1.7" defer></script>
-<script src="./flight.js?v=1.7" defer></script>
+<script src="./missilemath.js?v=1.7.1" defer></script>
+<script src="./missiles.js?v=1.7.1" defer></script>
+<script src="./flight.js?v=1.7.1" defer></script>
 <script src="./doctor.js?v=1.7" defer></script>
 <script src="./patrol.js?v=1.7" defer></script>
 <script src="./raid-fx.js?v=1.7" defer></script>
 <script src="./raid.js?v=1.7" defer></script>
-<script src="./base.js?v=1.7" defer></script>
-<script src="./game.js?v=1.7" defer></script>
+<script src="./base.js?v=1.7.1" defer></script>
+<script src="./game.js?v=1.7.1" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -90,7 +93,7 @@
     <nav aria-label="游戏工具">
       <button class="face" id="mapButton" aria-haspopup="dialog" aria-label="关卡地图" title="关卡地图与加减法练习"><svg aria-hidden="true"><use href="#mapArt"/></svg>地图</button>
       <button class="face" id="skirmish" aria-haspopup="dialog" aria-label="混合战场"><img src="./art/dragon-ready.webp" alt="">混合战场</button>
-      <button class="face launchDudu" id="fly" aria-label="嘟嘟机甲" aria-haspopup="dialog"><img alt="" src="./art/dudu.webp">嘟嘟机甲</button>
+      <button class="face launchDudu" id="fly" aria-label="机甲出击，嘟嘟机甲和导弹机甲" aria-haspopup="dialog"><img alt="" src="./art/missile.webp">机甲出击</button>
       <button class="face raidLaunch" id="raidDoor" aria-haspopup="dialog"><img src="./art/nut-1.png" alt="">僵尸反攻</button>
       <button class="face" id="baseDoor" aria-label="植物基地" aria-haspopup="dialog"><img alt="" src="./art/pod.webp"><span><span>植物</span>基地</span></button>
       <button class="face" id="collection" aria-haspopup="dialog">
@@ -166,7 +169,7 @@
 </main>
 <dialog id="base" aria-label="植物基地"></dialog>
 <dialog id="raid" aria-label="僵尸反攻"></dialog>
-<dialog id="flight" aria-label="嘟嘟机甲"></dialog>
+<dialog id="flight" aria-label="机甲出击"></dialog>
 <dialog id="arena" aria-label="混合战场"></dialog>
 <dialog id="trail" aria-labelledby="trailTitle"></dialog>
 <dialog id="album" aria-labelledby="albumtitle">
@@ -199,7 +202,7 @@
   <div class="guide"><img src="./art/lotus-ready.webp" alt=""><p><b>分两步算</b>第 19 关起，先算左边，再接着加或减。算完两步才出招。自由练习也能选题型。</p></div>
   <div class="guide"><img src="./art/nut-1.png" alt=""><p><b>僵尸反攻</b>点僵尸看招式，亮星星时能用上特长。比较数字，算对就出招！闯过第 3、6、9 关，把高坚果、旋风萝卜和星铃花带回菜园。</p></div>
   <div class="guide"><img src="./art/bamboo-ready.webp" alt=""><p><b>混合战场</b>十一株植物都可以试用。点植物和目标，算对就出招。打赢八只僵尸，再挑战博士。</p></div>
-  <div class="guide"><img src="./art/dudu.webp" alt=""><p><b>嘟嘟机甲</b>填对一个空，点亮一颗星。集满五颗，点一下合体大招！</p></div>
+  <div class="guide"><img src="./art/missile.webp" alt=""><p><b>机甲出击</b>嘟嘟机甲练加法，导弹机甲练减法。答对五题，点亮五颗星就能放大招！两台机甲可以随时换。</p></div>
   <form id="words">
     <label for="cheer">过关时说什么？</label>
     <div><input type="text" id="cheer" autocomplete="off" maxlength="12" aria-describedby="limit"><button id="restore" type="button">恢复默认</button></div>

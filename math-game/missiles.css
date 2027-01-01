@@ -1,0 +1,23 @@
+/* 发射架坐标以原画 1056 × 860 为准。上方留出竖发转弯空间，底部留给浮台。 */
+#duSky[data-mech=missile] #duTeam{
+  aspect-ratio:1056 / 860;width:min(49%,94cqh);top:54%;
+  left:clamp(0%,23% - 47cqh,10%);
+}
+#duSky[data-mech=missile] .msShip,
+#duSky[data-mech=missile] .msHull,
+#duSky[data-mech=missile] .msAir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#duSky[data-mech=missile] .msHover{
+  position:absolute;inset:92% 17% 1% 3%;border-radius:50%;background:#caffff;
+  box-shadow:0 .09em .14em #ffffff,0 .23em .36em #76ffe9,0 .28em .6em #00d5ff;
+}
+#duSky[data-mech=missile] .msHover i{
+  position:absolute;top:75%;left:8%;width:19%;height:217%;border-radius:50%;
+  background:radial-gradient(ellipse at center top,#fff 8%,#87fffa 39%,#08d4ff73 63%,transparent 72%);
+  filter:blur(.08em);transform-origin:top;
+}
+#duSky[data-mech=missile] .msHover i:nth-child(2){left:40%;animation-delay:-.12s}
+#duSky[data-mech=missile] .msHover i:nth-child(3){left:72%;animation-delay:-.26s}
+@media(prefers-reduced-motion:no-preference){
+  #duSky[data-mech=missile] .msHover i{animation:msSteam .36s ease-in-out infinite alternate}
+}
+@keyframes msSteam{to{scale:1.06 .67;opacity:.83}}

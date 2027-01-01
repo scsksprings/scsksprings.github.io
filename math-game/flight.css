@@ -55,11 +55,25 @@
   padding:max(env(safe-area-inset-top),1dvh) max(env(safe-area-inset-left),env(safe-area-inset-right),2vw) max(2dvh,env(safe-area-inset-bottom));
 }
 #flight .duTop{display:flex;position:relative;justify-content:space-between;align-items:center;width:100%;z-index:2}
-#flight .duTop h2{
-  margin:0;position:absolute;left:50%;transform:translateX(-50%) rotate(-2deg);font-size:clamp(23px,min(5.1dvh,7.6vw),83px);letter-spacing:.05em;line-height:1.2;
-  text-shadow:0 .1em #103d53,0 .16em .14em #08415f80;-webkit-text-stroke:.15em #0c465c;paint-order:stroke fill;color:#ffec60;white-space:nowrap;
+#duSelect{
+  display:flex;align-items:stretch;gap:.35em;padding:.2em;border-radius:2.4em;
+  background:#0a587bc9;border:.13em solid #0a4665;box-shadow:0 .15em #053c59ad,inset 0 2px 4px #072e6170;
+  font-size:clamp(13px,min(2.46dvh,2.52vw),34px);margin-right:2.5em
 }
-#flight .duTop h2:before,#flight .duTop h2:after{content:'✦';font-size:.52em;margin:0 .52em;vertical-align:21%;color:white}
+#duSelect button{
+  display:flex;align-items:center;justify-content:center;gap:.28em;line-height:1;white-space:nowrap;
+  background:linear-gradient(#dafaff,#91d8fa);color:#0c486a;border:.1em solid #74b7cf;border-radius:2em;
+  padding:.08em .68em .08em .35em;min-height:2.4em;transition:filter .15s;
+  box-shadow:inset 0 .13em #ffffff9c;text-shadow:0 .06em #fff8;font-weight:1000
+}
+#duSelect button[aria-pressed=true]{
+  color:#743411;background:linear-gradient(#fff498,#ffbe1d);border-color:#ffda47;
+  box-shadow:inset 0 .12em #fffed4,0 .12em #ae581c,0 0 .72em #ffed7d8c
+}
+#duSelect button:active{filter:brightness(1.12)}
+#duSelect img{width:2.76em;height:2.17em;object-fit:contain;filter:drop-shadow(0 2px 1px #193a4a70)}
+#duSelect b{width:1.3em;height:1.3em;display:grid;place-items:center;color:white;background:#0d608a;border-radius:50%;font:1000 1em/1 Arial;text-shadow:none}
+#duSelect button[aria-pressed=true] b{background:#a84f11}
 #flight .duTop .face{--size:clamp(34px,5.9dvh,86px);font-size:1em;line-height:1}
 #flight .duTop .round{font-size:1.4em}
 #duStats{
@@ -198,7 +212,7 @@
 @media(max-aspect-ratio:4/5){
   #duSky{grid-template-rows:10% 12% 1fr 43%;background-position:80% 60%}
   
-  #flight .duTop h2:before,#flight .duTop h2:after{display:none}
+  #duSelect{margin-right:0}
   #flight .duTop .face{--size:clamp(34px,5dvh,58px);padding:0 .6em}
   #flight .duTop .round{padding:0}
   #duCard{padding:1.45em .4em .45em}
@@ -241,4 +255,39 @@
 #duPlane:after{content:'';position:absolute;inset:0;clip-path:polygon(44.1% 8.3%,51.4% 8.3%,51.4% 16%,44.1% 16%);background:url(art/dudu.webp) center/contain no-repeat}
 @media(max-aspect-ratio:4/5) and (min-aspect-ratio:3/5){
   #game header #collection,#game header #audio,#game header #help{--size:clamp(33px,6.5dvh,55px)}
+}
+
+/* 减法用斜线标出拿走的点，凑整十的那一步先点亮多出来的一排。 */
+#duSky[data-mech=missile] .duEnergy{background:linear-gradient(#198eca,#155aa3);border-color:#073f68}
+#duSky[data-mech=missile] #duStars svg:not(.on){fill:#09476f;stroke:#82d3fd}
+#duDots .kept{background:radial-gradient(circle at 34% 23%,#fff 3%,#7eeaff 20%,#22b5ff 48%,#1262c4 81%);border-color:#134fa1}
+#duDots .removed{position:relative;border-color:#c59873;background:#f2e3ca}
+#duDots .removed:after{
+  content:"";position:absolute;top:42%;left:-20%;width:140%;height:15%;border-radius:1em;rotate:-46deg;
+  background:#c84a2d;box-shadow:0 0 0 1px #fff8e3
+}
+@media(prefers-reduced-motion:no-preference){
+  #duDots.duHint .kept{animation:duJump .55s ease-in-out 2}
+}
+@media(max-width:670px){
+  #duSelect{margin-right:0;font-size:clamp(12px,3.6vw,16px)}
+  #duSelect img{width:2.2em;height:2em}
+  #duSelect button{padding-inline:.26em .44em;gap:.12em}
+  #flight .duTop #duBack{font-size:.92em}
+}
+@media(max-width:500px){
+  #duSelect{font-size:clamp(12px,3.54vw,16px);gap:.21em}
+  #duSelect b{display:none}
+  #duSelect button{padding-inline:.18em .38em;min-height:2.62em}
+  #duSelect img{width:2.07em}
+  #flight .duTop #duBack{font-size:.88em;padding-inline:.48em}
+}
+@media(max-width:360px){
+  #duSelect img{width:1.65em}
+  #flight .duTop #duBack{font-size:12px;padding-inline:.28em}
+}
+@media(max-height:460px) and (min-aspect-ratio:6/5){
+  #duSelect{font-size:clamp(11px,3.1dvh,14px);margin-right:2.8em}
+  #duSelect button{min-height:2.22em;padding-block:0}
+  #duSelect img{height:1.88em;width:2.35em}
 }

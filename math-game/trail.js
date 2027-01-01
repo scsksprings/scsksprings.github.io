@@ -120,7 +120,7 @@
       <div class="trail-foot">
         <button class="face gold resume" data-stage="${here}">${resumeLabel}第 ${here} 关<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>
         <button class="face team-play" data-stage="200">${battleIcon}混合战场</button>
-        <button class="face launchDudu" data-stage="201"><img src="./art/dudu.webp" alt="">嘟嘟机甲</button>
+        <button class="face launchDudu" data-stage="201"><img src="./art/missile.webp" alt="">机甲出击</button>
         <button class="face raidLaunch" data-stage="202"><img src="./art/nut-1.png" alt="">僵尸反攻</button>
       </div>`;
 

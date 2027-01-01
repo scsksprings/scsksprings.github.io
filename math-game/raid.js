@@ -55,7 +55,7 @@
               }).join('')}</div>
             </section>`).join('')}
         </div>
-        <div class="rFoot"><b>打赢守关植物，就能带它回菜园！</b>
+        <div class="rFoot"><b>打赢首领，带它回菜园！<small>进化种子　普通关 +1　首领关 +3</small></b>
           <button class="face gold" id="rNext">${cleared===9?'再战第 9 关':'第 '+(cleared+1)+' 关　▶'}</button>
         </div>`;
       $('Exit').onclick=leave;
@@ -192,10 +192,11 @@
       page='win';
       const stage=R.stage(n);
       const name=look(stage.id).name;
-      $('Info').textContent=(stage.boss?name+'加入菜园啦！':'通过第 '+n+' 关啦！');
+      $('Info').textContent=(stage.boss?name+'加入菜园啦！快去图鉴选它吧！':'通过第 '+n+' 关啦！');
       shell.querySelector('.rDesk').innerHTML=`<div id="rPrize">
         <h3>${n===9?'三座花园，全部过关！':stage.boss?'拿到守护徽章！':'挑战成功！'}</h3>
-        <p>${svg} +${gain} 金币${stage.boss?'　图鉴里可以选'+name:''}</p>
+        <p><span>${svg} +${gain} 金币</span>
+          <span><img src="./art/pod.webp" alt=""> +${stage.boss?3:1} 进化种子</span></p>
         <div><button class="face" id="rHome">回菜园</button>
         <button class="face gold" id="rContinue">${n<9?'下一关 ▶':'反攻地图'}</button></div></div>`;
       $('Home').onclick=leave;

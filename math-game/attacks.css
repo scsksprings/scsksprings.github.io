@@ -73,3 +73,30 @@
 .boss-fx.fx-nut{--tint:#ffe46e;--edge:#12b99e}
 .boss-fx.fx-radish{--tint:#b8ffff;--edge:#248aff}
 .boss-fx.fx-bell{--tint:#fff373;--edge:#dc59ff}
+
+/* 进化后的攻击保留各植物的颜色，五级再加一层金光。 */
+.boss-fx.tier-4 .fx-bolt{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--tint))}
+.boss-fx.tier-5 .fx-bolt{filter:drop-shadow(0 0 3px #fff9b8) drop-shadow(0 0 6px #ff9915)}
+.boss-fx.tier-5 .fx-glint{background:#ffe04b}
+.boss-fx.tier-5 .fx-ring{border-color:#ffdc36;box-shadow:inset 0 0 0 3px #fff,0 0 11px #ffae14,0 0 0 2px #ba6814}
+.boss-fx:is(.tier-4,.tier-5) .fx-last:after{
+  content:"";position:absolute;inset:-15%;border-radius:50%;border:.22em double var(--tint);
+  box-shadow:0 0 0 1px var(--edge),inset 0 0 3px #fff
+}
+.boss-fx.fx-cuke.tier-4{--tint:#ff8f16;--edge:#b92808;--skin:#ff5c0a}
+.boss-fx.fx-cuke.tier-5{--tint:#fff061;--edge:#aa5200;--skin:#ffcc00}
+.boss-fx.fx-cuke:is(.tier-4,.tier-5) :is(.vine-top,.vine-low) path:first-child{
+  fill:var(--skin);stroke:var(--edge)
+}
+.boss-fx.fx-cuke:is(.tier-4,.tier-5) .fx-vine path:first-child{stroke:var(--edge)}
+.boss-fx.fx-cuke:is(.tier-4,.tier-5) .fx-vine path:last-child{stroke:var(--tint)}
+.boss-fx.fx-cuke:is(.tier-4,.tier-5) .fx-splinter{
+  background:linear-gradient(45deg,var(--edge),var(--tint) 56%,#fff8b0);box-shadow:0 0 6px var(--skin)
+}
+.boss-fx .fx-jaw{
+  width:100%;height:clamp(65px,34%,32vw);left:0;z-index:3;
+  filter:drop-shadow(0 0 5px #ffba0a)
+}
+.boss-fx .fx-upper{top:0}
+.boss-fx .fx-lower{bottom:0}
+.boss-fx .fx-lower svg{transform:scaleY(-1)}

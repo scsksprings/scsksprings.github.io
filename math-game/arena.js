@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const lesson=s=>[19,25,31,32,103,104,105,105][s.turn%8];
-  const prize=30;
+  const prize=30,podPrize=3;
   const root=$('arena');
   const short={cuke:'大嘴瓜',pea:'豌豆',ice:'寒冰菇',berry:'草莓',lotus:'莲花',cactus:'仙人球',dragon:'火龙果',bamboo:'雷电竹',nut:'高坚果',radish:'萝卜',bell:'星铃花',jelly:'果冻',giant:'巨人',star:'星星',diver:'潜水',miner:'矿工',astro:'太空',storm:'雷云',flame:'火焰',boss:'博士'};
   const sprites={storm:'⚡',flame:'🔥',jelly:'●',star:'★',boss:'☁',giant:'◆',diver:'◉',miner:'⛏',astro:'✦'};
@@ -19,6 +19,8 @@
     if(!S.valid(raw?.state))return null;
     const {state,q,hero,target,second,active}=raw;
     const result=next(state,hero,target);
+    // 早期版本已结算的战局只显示当时领到的金币。
+    if(!state.hp.boss && raw.podPrize===podPrize)result.podPrize=podPrize;
     if(state.hp.boss && L.valid(lesson(state),q)){
       result.q=q;
       result.second=second===true;
@@ -32,7 +34,9 @@
     let game=restore(record)||next(S.start(),'dragon','jelly'),busy=false;
     const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
     const spec=()=>window.Battles.spec(game.state.stage);
-    const name=id=>id==='boss'?'咕噜博士':look(id).name;
+    const name=id=>id==='boss'?'咕噜博士':ranks[id]>=4?window.PlantBase.name(id,ranks[id]):look(id).name;
+    const move=id=>S.moveFor(id,ranks[id]);
+    const skill=id=>S.skillFor(id,ranks[id]);
     const rival=id=>asset(id==='boss'?spec().art:look(id).art);
     root.innerHTML=`
       <div id="arenaFloor">
@@ -67,6 +71,10 @@
           <h3>守住菜园啦！</h3>
           <img id="aChampion" alt="">
           <p id="aSummary"></p>
+          <div id="aPrizes">
+            <b><svg aria-hidden="true"><use href="#goldCoin"/></svg> +${prize} 金币</b>
+            <b id="aPods"><img src="./art/pod.webp" alt=""> +${podPrize} 颗进化种子</b>
+          </div>
           <button class="face gold" id="aReplay">再战一局</button>
           <button class="face" id="aHome">回到菜园</button>
         </div>
@@ -78,7 +86,7 @@
         <p>① 点一株植物，再点想打的僵尸。也可以用已经选好的搭档。</p>
         <p>② 先算左边，再接着算。答对两步就出招，答错可以重试。</p>
         <p>③ 僵尸会反击。植物休息一回合就能回来，护盾能挡 1 点伤害。</p>
-        <p>④ 打完小队再打博士，赢一局得 30 金币。下次博士会换座驾！</p>
+        <p>④ 打完小队再打博士。赢一局得 ${prize} 金币和 ${podPrize} 颗进化种子，回菜园给植物升级吧！</p>
         <button class="face gold" id="aGot">知道啦！</button>
       </dialog>`;
     const floor=$('arenaFloor'), heroBody=$('aHeroBody'), foeBody=$('aFoeBody'), log=$('aLog');
@@ -110,13 +118,14 @@
       const alive=S.targets(state);
       $('aScore').textContent='第 '+(state.round+1)+' 战';
       $('aWave').textContent=boss?'博士来啦':'剩 '+alive.length+' 只';
-      $('aHeroName').textContent=look(hero).name+' · '+ranks[hero]+' 级';
+      $('aHeroName').textContent=name(hero)+' · '+ranks[hero]+' 级';
+      heroBody.dataset.rank=ranks[hero];
       $('aFoeName').textContent=name(target)+' · '+state.hp[target]+'/'+S.max[target];
       heroBody.firstElementChild.src=portrait(hero,'ready');
       if(boss)window.Doctor.mount(foeBody.firstElementChild,spec());
       else window.Doctor.plain(foeBody.firstElementChild,rival(target));
-      $('aAbility').textContent=S.moves[hero];
-      $('aEffect').textContent=boss?(hero==='ice'||hero==='berry'||hero==='nut'?'挡住博士的烟雾弹':'打败'+spec().name):S.skills[hero];
+      $('aAbility').textContent=move(hero);
+      $('aEffect').textContent=boss?(hero==='ice'||hero==='berry'||hero==='nut'?'挡住博士的烟雾弹':'打败'+spec().name):skill(hero);
       $('aGang').classList.toggle('lastWave',boss);
       function fill(ids,list,ally){
         const parent=$(list);
@@ -136,15 +145,16 @@
           const shield=!ally&&state.guard===id;
           const hp=state.hp[id];
           const art=ally?portrait(id,'ready'):rival(id);
-          const title=ally?S.skills[id]:S.powers[id];
-          const label=out?(ally?'休息一次':'已击败'):ally?S.moves[id]:(shield?'护盾，':'')+'体力 '+hp;
+          const title=ally?skill(id):S.powers[id];
+          const label=out?(ally?'休息一次':'已击败'):ally?move(id):(shield?'护盾，':'')+'体力 '+hp;
           card.id='chip-'+id;
+          if(ally)card.dataset.rank=ranks[id];
           card.className='aCard'+(out?' isOut':'')+(shield?' guard':'');
           card.title=name(id)+' · '+title;
-          card.setAttribute('aria-label',name(id)+'，'+label);
+          card.setAttribute('aria-label',name(id)+'，'+(ally?ranks[id]+' 级，':'')+label);
           card.setAttribute('aria-pressed',String(selected));
           card.disabled=out;
-          const badge=out?(ally?'歇一次':'✓'):ally?S.moves[id]:(shield?'盾 ':'')+'♥ '+hp;
+          const badge=out?(ally?'歇一次':'✓'):ally?move(id):(shield?'盾 ':'')+'♥ '+hp;
           card.innerHTML='<img alt="" draggable="false" '+(id==='boss'?'':'src="'+art+'"')+'><span><b>'+(id==='boss'?spec().name:short[id])+'</b><small>'+badge+'</small></span>';
           if(id==='boss')window.Doctor.mount(card.firstElementChild,spec());
           card.onclick=()=>{
@@ -187,7 +197,9 @@
       floor.dataset.zone=['garden','orchard','snow','pond','dune','stars'][game.state.stage/6-1];
       if(won){
         $('aChampion').src=portrait(game.hero,'happy');
-        $('aSummary').textContent='答对 '+game.state.turn+' 道两步题，获得 '+prize+' 金币！';
+        $('aChampion').alt=name(game.hero);
+        $('aSummary').textContent=name(game.hero)+'和你答对了 '+game.state.turn+' 道两步题！';
+        $('aPods').hidden=!game.podPrize;
         $('aScore').textContent='第 '+(game.state.round+1)+' 战';
         if(keyboard)$('aReplay').focus();
         return;
@@ -221,11 +233,11 @@
     async function perform(prev,result){
       const {hero,target}=prev;
       heroBody.firstElementChild.src=portrait(hero,'bite');
-      status(name(hero)+'发动'+S.moves[hero]+'！');
+      status(name(hero)+'发动'+move(hero)+'！');
       await window.Attacks.fire({hero,rank:ranks[hero],origin:heroBody,target:foeBody,layer:$('aParticles'),win:result.win,motion:motion()});
       for(const hit of result.hits){
         const chip=$('chip-'+hit.id);
-        if(hit.id!==target)fly(foeBody,chip,hero==='dragon'?'🔥':hero==='bamboo'?'⚡':'✦','hit');
+        if(hit.id!==target)fly(foeBody,chip,hero==='dragon'||(hero==='cuke'&&ranks[hero]===4)?'🔥':hero==='bamboo'?'⚡':'✦','hit');
         chip.querySelector('small').textContent='−'+hit.damage;
         chip.classList.add('aDamage');
         burst(chip,[{translate:'-7px'},{translate:'6px'},{translate:'0'}],340);
@@ -271,7 +283,8 @@
       const result=S.hit(prev.state,prev.hero,prev.target,ranks[prev.hero]);
       if(!result){freeze(false);return;}
       game=next(result.state,prev.hero,prev.target);
-      // 先整体保存回合与奖励，再播放命中和反击。关闭网页不会重发金币。
+      if(result.win)game.podPrize=podPrize;
+      // 先整体保存回合与奖励，再播放命中和反击。关闭网页不会重发奖励。
       persist(result.win?prize:0);
       try{await perform(prev,result);}
       finally{

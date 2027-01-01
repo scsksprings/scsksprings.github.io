@@ -136,6 +136,10 @@
 #duCue,#duFinish p{font-size:1.02em;line-height:1.32}
 #duFinish strong{font-size:1.9em;color:#357e13}
 #duFinish p{display:flex;align-items:center;justify-content:center;gap:.25em}
+#duSky[data-stage=won] #duFinish strong{font-size:min(1.9em,5.5dvh,7vw);line-height:1.12}
+#duFinish .duRewards{font-size:min(1.02em,3.9dvh);gap:.3em .9em;flex-wrap:wrap}
+#duFinish .duRewards span{display:inline-flex;align-items:center;gap:.25em;white-space:nowrap}
+#duFinish .duRewards img{width:1.5em;height:1.5em;object-fit:contain}
 #duChoices{display:flex;gap:1em;align-items:center;justify-content:center;width:100%;min-height:0}
 .duKey{
   --edge:#94331a;--cap:#ffa36e;--low:#ff553c;--side:#dc3626;

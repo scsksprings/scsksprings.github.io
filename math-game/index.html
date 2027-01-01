@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#75cfef">
-<title>大嘴瓜吃僵尸 · 僵尸反攻 V1.6.1</title>
-<meta name="description" content="驾驶嘟嘟机甲，和小蓝双飞队一起凑十、集星星、打败咕噜博士！闯过 36 关，学分合、比多少、20 以内加减和两步运算。混合战场可选十一株植物。僵尸反攻新增 9 关，挑战高坚果、旋风萝卜和星铃花。">
+<title>大嘴瓜吃僵尸 · 超级进化 V1.7</title>
+<meta name="description" content="在植物基地摆放伙伴，收集进化种子，把大嘴瓜培养成黄金巨瓜王。驾驶嘟嘟机甲，和小蓝双飞队一起凑十、集星星、打败咕噜博士！闯过 36 关，学分合、比多少、20 以内加减和两步运算。混合战场可选十一株植物。僵尸反攻新增 9 关，挑战高坚果、旋风萝卜和星铃花。">
 <!-- 亲子创作区
   每个整数代表这一关出现的果冻僵尸数量。可以把前五关的数量改成 2 至 10 的整数。
   孩子想改过关时说的话，也可以直接点游戏右上角的问号。
@@ -18,35 +18,37 @@
 </script>
 <link rel="icon" href="./art/ready.webp">
 <link rel="preload" as="image" href="./art/garden.webp">
-<link rel="stylesheet" href="./style.css?v=1.6">
-<link rel="stylesheet" href="./garden.css?v=1.6">
-<link rel="stylesheet" href="./trail.css?v=1.6">
-<link rel="stylesheet" href="./boss.css?v=1.6">
-<link rel="stylesheet" href="./attacks.css?v=1.6">
-<link rel="stylesheet" href="./adventure.css?v=1.6">
-<link rel="stylesheet" href="./arena.css?v=1.6">
-<link rel="stylesheet" href="./flight.css?v=1.6">
-<link rel="stylesheet" href="./raid.css?v=1.6.1">
+<link rel="stylesheet" href="./style.css?v=1.7">
+<link rel="stylesheet" href="./garden.css?v=1.7">
+<link rel="stylesheet" href="./trail.css?v=1.7">
+<link rel="stylesheet" href="./boss.css?v=1.7">
+<link rel="stylesheet" href="./attacks.css?v=1.7">
+<link rel="stylesheet" href="./adventure.css?v=1.7">
+<link rel="stylesheet" href="./arena.css?v=1.7">
+<link rel="stylesheet" href="./flight.css?v=1.7">
+<link rel="stylesheet" href="./raid.css?v=1.7">
+<link rel="stylesheet" href="./base.css?v=1.7">
 <script src="./rules.js" defer></script>
-<script src="./feedback.js?v=1.6.1" defer></script>
-<script src="./harvest.js?v=1.6" defer></script>
-<script src="./learning.js?v=1.6" defer></script>
-<script src="./progress.js?v=1.6" defer></script>
-<script src="./battles.js?v=1.6" defer></script>
-<script src="./attacks.js?v=1.6.1" defer></script>
-<script src="./trail.js?v=1.6" defer></script>
-<script src="./steps.js?v=1.6" defer></script>
-<script src="./squad.js?v=1.6" defer></script>
-<script src="./arena.js?v=1.6" defer></script>
-<script src="./flightmath.js?v=1.6" defer></script>
-<script src="./escorts.js?v=1.6" defer></script>
-<script src="./thrusters.js?v=1.6" defer></script>
-<script src="./flight.js?v=1.6" defer></script>
-<script src="./doctor.js?v=1.6" defer></script>
-<script src="./patrol.js?v=1.6.1" defer></script>
-<script src="./raid-fx.js?v=1.6.1" defer></script>
-<script src="./raid.js?v=1.6.1" defer></script>
-<script src="./game.js?v=1.6" defer></script>
+<script src="./feedback.js?v=1.7" defer></script>
+<script src="./harvest.js?v=1.7" defer></script>
+<script src="./learning.js?v=1.7" defer></script>
+<script src="./progress.js?v=1.7" defer></script>
+<script src="./battles.js?v=1.7" defer></script>
+<script src="./attacks.js?v=1.7" defer></script>
+<script src="./trail.js?v=1.7" defer></script>
+<script src="./steps.js?v=1.7" defer></script>
+<script src="./squad.js?v=1.7" defer></script>
+<script src="./arena.js?v=1.7" defer></script>
+<script src="./flightmath.js?v=1.7" defer></script>
+<script src="./escorts.js?v=1.7" defer></script>
+<script src="./thrusters.js?v=1.7" defer></script>
+<script src="./flight.js?v=1.7" defer></script>
+<script src="./doctor.js?v=1.7" defer></script>
+<script src="./patrol.js?v=1.7" defer></script>
+<script src="./raid-fx.js?v=1.7" defer></script>
+<script src="./raid.js?v=1.7" defer></script>
+<script src="./base.js?v=1.7" defer></script>
+<script src="./game.js?v=1.7" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -90,10 +92,11 @@
       <button class="face" id="skirmish" aria-haspopup="dialog" aria-label="混合战场"><img src="./art/dragon-ready.webp" alt="">混合战场</button>
       <button class="face launchDudu" id="fly" aria-label="嘟嘟机甲" aria-haspopup="dialog"><img alt="" src="./art/dudu.webp">嘟嘟机甲</button>
       <button class="face raidLaunch" id="raidDoor" aria-haspopup="dialog"><img src="./art/nut-1.png" alt="">僵尸反攻</button>
+      <button class="face" id="baseDoor" aria-label="植物基地" aria-haspopup="dialog"><img alt="" src="./art/pod.webp"><span><span>植物</span>基地</span></button>
       <button class="face" id="collection" aria-haspopup="dialog">
         <img class="bank" src="./art/bag.webp" alt=""><b id="amount">0</b>
         <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="wallet">0</b>
-        <span class="divider"></span><img class="journal" src="./art/book.webp" alt=""><span class="bookname">图鉴升级</span>
+        <span class="divider"></span><img class="journal" src="./art/book.webp" alt=""><span class="bookname">图鉴</span>
       </button>
       <button class="face gold" id="make" title="我来出题" aria-label="我来出题"><svg aria-hidden="true"><use href="#pencil"/></svg><span>我来出题</span></button>
       <button class="face round" id="audio" aria-label="音效" aria-pressed="true" title="关闭音效"><svg aria-hidden="true"><use href="#soundOn"/></svg></button>
@@ -129,6 +132,7 @@
       <p id="compare" hidden></p>
       <div id="receipt">
         <b id="relation"></b><span><img src="./art/seed.webp" alt="金种子"> +2</span>
+        <span id="podPrize"><img src="./art/pod.webp" alt="进化种子"><em></em></span>
         <span aria-label="获得金币" id="coinPrize"><svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><em></em></span>
       </div>
       <p id="announcement"></p>
@@ -141,7 +145,7 @@
       <button class="basket" id="right" aria-label="右边的篮子"><span class="pile"></span><b></b></button>
     </div>
     <p id="tips" role="status"></p>
-    <div id="prize"><img src="./art/seed.webp" alt="">选对收 2 粒种子和金币</div>
+    <div id="prize"><img src="./art/seed.webp" alt="">选对收金种子、进化种子和金币</div>
   </section>
   <div id="bottom">
     <div id="turn">
@@ -160,6 +164,7 @@
   <div id="sparkles" aria-hidden="true"></div>
   <span class="sr-only" id="live" aria-live="polite"></span>
 </main>
+<dialog id="base" aria-label="植物基地"></dialog>
 <dialog id="raid" aria-label="僵尸反攻"></dialog>
 <dialog id="flight" aria-label="嘟嘟机甲"></dialog>
 <dialog id="arena" aria-label="混合战场"></dialog>
@@ -167,7 +172,7 @@
 <dialog id="album" aria-labelledby="albumtitle">
   <button class="face round close" aria-label="关闭图鉴"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   <h2 id="albumtitle"><img src="./art/book.webp" alt="">菜园图鉴</h2>
-  <div class="balance"><img src="./art/seed.webp" alt="">已收集 <b id="stock">0</b> 粒 <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="goldCount">0</b> 金币<span id="forecast"></span></div>
+  <div class="balance"><img src="./art/seed.webp" alt=""><b id="stock">0</b> 金种子 <svg class="money" aria-hidden="true"><use href="#goldCoin"/></svg><b id="goldCount">0</b> 金币 <img src="./art/pod.webp" alt=""><b id="podCount">0</b> 进化种子<span id="forecast"></span></div>
   <p id="storageNote" hidden>浏览器未开启本地存储，进度仅在本页保留。</p>
   <div id="switchBook" role="group" aria-label="图鉴分类">
     <button id="pickPlants" aria-pressed="true">植物升级</button><button id="pickZombies" aria-pressed="false">僵尸图鉴</button>
@@ -179,6 +184,7 @@
     <section aria-labelledby="zombies"><h3 id="zombies">僵尸</h3><div class="entries" id="zombieList"></div></section>
   </div>
   <p id="info" role="status"></p>
+  <button class="face large" id="fromBook">植物基地</button>
   <button class="face gold large close">回到菜园</button>
 </dialog>
 <dialog id="tutorial" aria-labelledby="instructions">
@@ -188,7 +194,7 @@
   <div class="guide"><img src="./art/bag.webp" alt=""><p><b>比一比，收种子</b>按题目选多或少。一样多就点等号。答对收 2 粒，点图鉴换伙伴。</p></div>
   <div class="guide"><svg aria-hidden="true"><use href="#pencil"/></svg><p><b>我来出题</b>选两个数让家人猜。两次捉完就行！</p></div>
   <div class="guide"><svg aria-hidden="true"><use href="#mapArt"/></svg><p><b>地图和加减法</b>点地图可以闯关或自由练习。两色合起来，划掉的不用数。进度保存在这个浏览器。</p></div>
-  <div class="guide"><img src="./art/ice-ready.webp" alt=""><p><b>升级植物</b>收 6 粒种子解锁寒冰菇，点雪花能冻住僵尸慢慢数。过关得金币，点图鉴升级，换新装、学连击、赚更多金币。</p></div>
+  <div class="guide"><img src="./art/pod.webp" alt=""><p><b>植物基地</b>金种子解锁植物，金币用来升级。四、五级还要用进化种子。点植物再点空地，就能给它安家。每一级都能免费试招！</p></div>
   <div class="guide"><img src="./art/boss-pumpkin.webp" alt=""><p><b>挑战咕噜博士</b>每个场景最后一关，答对一题就攻击一次。体力条空了就赢啦！答错可以再试，升级能打掉更多格。</p></div>
   <div class="guide"><img src="./art/lotus-ready.webp" alt=""><p><b>分两步算</b>第 19 关起，先算左边，再接着加或减。算完两步才出招。自由练习也能选题型。</p></div>
   <div class="guide"><img src="./art/nut-1.png" alt=""><p><b>僵尸反攻</b>点僵尸看招式，亮星星时能用上特长。比较数字，算对就出招！闯过第 3、6、9 关，把高坚果、旋风萝卜和星铃花带回菜园。</p></div>

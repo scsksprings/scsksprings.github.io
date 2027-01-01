@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const MathDeck=window.FlightMath, fx=window.GameFX;
+  const podPrize=3;
   const vehicles=[12,36,6,24,30,18];
   const powers=['种子炮','能量抓钩','蓝翼合击','能量抓钩','种子连发','五星合体炮'];
   const star='<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M24 3Q26 3 32 16L45 18Q48 19 44 23L35 31 37 43Q37 47 32 44L24 39 13 44Q10 46 11 41L13 31 3 21Q1 18 6 17L17 16Q22 3 24 3Z" stroke-width="3" stroke-linejoin="round"/><path d="m22 14-2 5-7 1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -9,7 +10,10 @@
     if(!record || !MathDeck.valid(record.questions) ||
        !Number.isSafeInteger(record.round) || record.round<0 ||
        !Number.isInteger(record.step) || record.step<0 || record.step>6)return null;
-    return {step:record.step,round:record.round,questions:record.questions,active:record.active===true};
+    const state={step:record.step,round:record.round,questions:record.questions,active:record.active===true};
+    // 旧版已结算的胜利页没有进化种子，恢复时保留当时的实际奖励。
+    if(state.step===6&&record.podPrize===podPrize)state.podPrize=podPrize;
+    return state;
   }
   function open(saved,persist){
     const root=document.getElementById('flight');
@@ -50,6 +54,7 @@
           <div><h3>小机长，准备起飞！</h3>
             <p>数一数空圈，选出缺的数。填对一个空，机甲就会出招，点亮一颗星。</p>
             <p>集齐五颗星，点「合体大招」，和两架小蓝僚机一起打败博士！</p>
+            <p>每打赢一场，得 20 金币和 ${podPrize} 颗进化种子。</p>
             <p>答错可以再试。离开后再点嘟嘟机甲，就能接着玩。</p>
             <button id="duOkay" class="face gold">知道啦</button>
           </div>
@@ -165,7 +170,8 @@
         button('合体大招',ultimate);
       }else{
         message('打败咕噜博士啦！','duGood');
-        el('Finish').innerHTML='<strong>小机长，真棒！</strong><p>答对 5 题　<svg aria-hidden="true"><use href="#goldCoin"/></svg> +20 金币</p>';
+        const pods=state.podPrize?'<span><img src="./art/pod.webp" alt=""> +'+state.podPrize+' 进化种子</span>':'';
+        el('Finish').innerHTML='<strong>答对 5 题，真棒！</strong><p class="duRewards"><span><svg aria-hidden="true"><use href="#goldCoin"/></svg> +20 金币</span>'+pods+'</p>';
         button('回到菜园',close);
         button('下一战',()=>{
           if(busy||closed)return;
@@ -179,6 +185,7 @@
       el('Choices').inert=true;
       el('Help').disabled=true;
       state.step=step+1;
+      if(award)state.podPrize=podPrize;
       save(award);
       message(powers[step]+'！','duGood');
       meters();

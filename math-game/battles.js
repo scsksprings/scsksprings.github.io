@@ -12,7 +12,8 @@
     [36, Object.freeze({name:'星月飞碟', art:'boss-stars', hp:12})]
   ]);
   const spec = stage => bosses.get(stage) || null;
-  const damage = rank => Number.isInteger(rank) && rank >= 1 && rank <= 3 ? rank + 1 : 0;
+  // 最小的座驾也有 8 点体力，满级单次打 6 点，仍然需要至少两道题。
+  const damage = rank => Number.isInteger(rank) && rank >= 1 && rank <= 5 ? rank + 1 : 0;
   const limit = stage => stage >= 18 ? 20 : 10;
 
   // 连加不重复使用同一组数，连减不交换后两个数重出。混合关轮流先加、先减。

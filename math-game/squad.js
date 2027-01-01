@@ -16,6 +16,22 @@
     bamboo:'追击两只体力最少的僵尸',
     nut:'多打 1 点，举盾免休息',radish:'旋风再打队伍两端各 1 点',bell:'追击体力最高的另一只，打 2 点'
   });
+  // 每株植物保留原有特长，四、五级分别增加攻击范围或追击次数。
+  const advanced={
+    cuke:  [['烈焰围攻','烈焰波及附近三只，各 1 点'],['全屏吞噬','无视盾牌，其他小怪全掉 1 点']],
+    pea:   [['连环弹','再打两只，各 2 点'],['暴雨弹','再打三只，各 2 点']],
+    ice:   [['冰晶封印','冻住反击，再打另一只 1 点'],['极地冰封','冻住反击，再打两只各 1 点']],
+    berry: [['泡泡连环','再套两只，各 1 点，免休息'],['泡泡风暴','再套三只，各 1 点，免休息']],
+    lotus: [['莲光破盾','穿盾防新盾，再打两只各 1 点'],['莲光绽放','穿盾防新盾，再打三只各 1 点']],
+    cactus:[['飞刺阵','再打四只，各 1 点'],['飞刺雨','再打五只，各 1 点']],
+    dragon:[['火球连弹','余力弹向后两只'],['火焰连弹','余力弹向后三只']],
+    bamboo:[['连环雷','追击三只体力最少的小怪'],['雷电阵','追击四只体力最少的小怪']],
+    nut:   [['重盾击','再撞另一只 2 点，免休息'],['盾震波','再撞两只各 2 点，免休息']],
+    radish:[['双旋风','再打队伍两端，各 2 点'],['龙卷风','再打两端和中间，各 2 点']],
+    bell:  [['双星闪','追击体力最高的两只，各 2 点'],['流星阵','追击体力最高的三只，各 2 点']]
+  };
+  const moveFor=(id,rank)=>advanced[id]?.[rank-4]?.[0]??moves[id];
+  const skillFor=(id,rank)=>advanced[id]?.[rank-4]?.[1]??skills[id];
   const powers=Object.freeze({
     jelly:'黏黏糖让植物休息一次',giant:'石墙保护体力最强的伙伴',star:'星光让植物休息一次',
     diver:'用水泡保护自己',miner:'给体力最少的伙伴戴铁盔',astro:'用太空舱保护自己',
@@ -54,7 +70,8 @@
     const inWave=enemies.some(id=>hp[id]>0);
     const bossTurns=Math.ceil((max.boss-hp.boss)/4);
     const waveLoss=lost-(max.boss-hp.boss);
-    if((inWave && bossTurns) || turn>lost || turn<Math.ceil(waveLoss/7)+bossTurns)return false;
+    // 五级雷电竹单次上限为主目标 3 点，另四只各 2 点。
+    if((inWave && bossTurns) || turn>lost || turn<Math.ceil(waveLoss/11)+bossTurns)return false;
     if(blocked===null && guard===null)return true;
     if((blocked!==null && !plants.includes(blocked)) || (guard!==null && !enemies.includes(guard)))return false;
     // 护盾的对象和反击者由出手顺序与剩余体力决定。免休息的植物不能被存为休息中。
@@ -90,12 +107,12 @@
   // 两步都答对后才调用。选择无效时返回 null，原存档始终不变。
   function hit(s,hero,target,rank=1){
     if(!valid(s) || !heroes(s).includes(hero) || !targets(s).includes(target) ||
-        ![1,2,3].includes(rank))return null;
+        !Number.isInteger(rank)||rank<1||rank>5)return null;
     const hp={...s.hp};
     const state={...s,hp,turn:s.turn+1,blocked:null,guard:null};
     const hits=[];
     function strike(id,points){
-      const shield=s.guard===id && hero!=='lotus' ? 1:0;
+      const shield=s.guard===id && hero!=='lotus' && !(hero==='cuke'&&rank===5) ? 1:0;
       const force=Math.max(0,points-shield);
       const damage=Math.min(hp[id],force,id==='boss'?4:Infinity);
       hp[id]-=damage;
@@ -109,20 +126,44 @@
     const leftover=strike(target,base+extra);
     if(others.length){
       const weak=others.slice().sort((a,b)=>hp[a]-hp[b]);
+      const tier=Math.max(0,rank-3);
+      const splash=(list,count,points)=>list.slice(0,count).forEach(id=>strike(id,points));
       switch(hero){
-        case 'radish': strike(others[0],1);if(others.length>1)strike(others[others.length-1],1);break;
-        case 'bell': strike(weak[weak.length-1],2);break;
-        case 'pea': strike(others[0],2);break;
-        case 'berry': strike(weak[0],1);break;
-        case 'cactus': others.slice(0,3).forEach(id=>strike(id,1));break;
-        case 'dragon': if(leftover)strike(others[0],leftover);break;
-        case 'bamboo': weak.slice(0,2).forEach(id=>strike(id,rank===3?2:1));break;
+        case 'cuke':
+          if(rank===5)splash(others,others.length,1);
+          if(rank===4){
+            const distance=id=>Math.abs(enemies.indexOf(id)-enemies.indexOf(target));
+            splash(others.sort((a,b)=>distance(a)-distance(b)),3,1);
+          }
+          break;
+        case 'radish': {
+          const ends=[others[0],others[others.length-1]];
+          if(rank===5)ends.push(others[Math.floor(others.length/2)]);
+          for(const id of new Set(ends))strike(id,tier?2:1);
+          break;
+        }
+        case 'bell': splash(weak.reverse(),1+tier,2);break;
+        case 'pea': splash(others,1+tier,2);break;
+        case 'ice': splash(weak,tier,1);break;
+        case 'berry': splash(weak,1+tier,1);break;
+        case 'lotus': if(tier)splash(others,tier+1,1);break;
+        case 'nut': splash(others,tier,2);break;
+        case 'cactus': splash(others,3+tier,1);break;
+        case 'dragon': {
+          let fire=leftover;
+          for(const id of others.slice(0,1+tier)){
+            if(!fire)break;
+            fire=strike(id,fire);
+          }
+          break;
+        }
+        case 'bamboo': splash(weak,2+tier,rank>=3?2:1);break;
       }
     }
     const counter=retaliate(state,hero);
     if(counter)state[counter.kind==='guard'?'guard':'blocked']=counter.target;
     const win=hp.boss===0;
-    let text=moves[hero]+'击中 '+hits.length+' 只！';
+    let text=moveFor(hero,rank)+'击中 '+hits.length+' 只！';
     if(win)text='咕噜博士逃跑啦！';
     else if(target!=='boss' && targets(state)[0]==='boss')text='小队清空，博士来啦！';
     else if(counter?.kind==='block')text=blockMoves[counter.id]+'！'+plantNames[hero]+'歇一次';
@@ -134,7 +175,7 @@
     return {state,hits,counter,text,win};
   }
 
-  const api=Object.freeze({plants,enemies,max,moves,skills,powers,start,valid,heroes,targets,hit});
+  const api=Object.freeze({plants,enemies,max,moves,skills,moveFor,skillFor,powers,start,valid,heroes,targets,hit});
   if(typeof window!=='undefined')window.Squad=api;
   if(typeof module!=='undefined' && module.exports)module.exports=api;
 })();

@@ -90,6 +90,7 @@
 .rStop:disabled img,.rStop:disabled:before{filter:saturate(.28) brightness(.82)}
 .rStop:disabled small{background:#59435c}
 .rFoot>b{color:#fff6bb;text-shadow:0 .13em #1e1546}
+.rFoot small{display:block;color:white;font-size:.84em;line-height:1.35}
 .rFoot .gold{min-width:9em}
 
 /* 双方角色和血条分别占一格，素材的加载不会改变站位。 */
@@ -161,7 +162,9 @@
 }
 #raid .aKey{height:98%;width:min(27%,15dvh);font-size:min(5vw,6.7dvh)}
 #rPrize{display:flex;flex-direction:column;align-items:center;justify-content:center;grid-column:1/-1;background:radial-gradient(ellipse at top,#8242b8,#381858);gap:1.8em}
-#rPrize p{font-size:1.25em}
+#rPrize p{font-size:1.25em;gap:.3em .9em;flex-wrap:wrap}
+#rPrize p span{display:inline-flex;align-items:center;gap:.25em;white-space:nowrap}
+#rPrize p img{width:1.5em;height:1.5em;object-fit:contain}
 @media(hover:hover){
   #raid button:not(:disabled):hover{filter:brightness(1.08)}
   #raid .rStop:not(:disabled):hover{transform:translateY(-.38em) scale(1.04)}

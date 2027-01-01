@@ -16,6 +16,19 @@
     bamboo:{ms:348, size:1.25, sound:'bamboo'}
   };
   const jaw = '<path d="M7 50Q9 5 50 11Q81 13 93 43Q45 34 7 50Z" fill="#82ce24" stroke="#225323" stroke-width="5"/><path d="M23 43Q54 34 91 42L79 58 69 43 58 56 50 42 40 54Z" fill="#fffdd4" stroke="#36551b" stroke-width="3"/><path d="M21 31Q31 17 49 18" stroke="#f4ff97" stroke-width="6" stroke-linecap="round" fill="none"/>';
+  // 巨瓜王的上下颚沿屏幕边缘合拢，保留中间的目标。两颚用同一块金甲。
+  const teeth=Array.from({length:11},(_,i)=>{
+    const x=50+i*90, y=139+(i%2)*32;
+    return '<path d="M'+(x-44)+' 67L'+(x-5)+' '+y+'Q'+x+' '+(y+7)+' '+(x+5)+' '+y+'L'+(x+44)+' 67Z" fill="#fffdde" stroke="#98380e" stroke-width="6"/>'+
+      '<path d="M'+(x-31)+' 83L'+x+' '+(y-8)+'L'+(x-9)+' 86Z" fill="#ffcb63"/>';
+  }).join('');
+  const goldJaw='<svg viewBox="0 0 1000 180" preserveAspectRatio="none">'+teeth+
+    '<path d="M-10 -8H1010V86Q500 48 -10 86Z" fill="#ee880a" stroke="#86370c" stroke-width="8"/>'+
+    '<path d="M-10 5H1010V57Q500 31 -10 57Z" fill="#ffcf28"/>'+
+    '<path d="M-10 56Q500 27 1010 56" fill="none" stroke="#fff5a6" stroke-width="10"/>'+
+    '<path d="M404 5L460 32L500 -3L540 32L596 5L564 69L500 83L436 69Z" fill="#ffdd3c" stroke="#a85206" stroke-width="7"/>'+
+    '<path d="M500 10L538 44L500 76L462 44Z" fill="#30e9bd" stroke="#157270" stroke-width="6"/>'+
+    '<path d="M500 15L528 42H472Z" fill="#dcffff"/></svg>';
   const snow = Array.from({length:6},(_,i)=>'<path transform="rotate('+60*i+' 50 50)" d="M50 50V7M34 16 50 31 66 16"/>').join('');
   const petals = Array.from({length:6},(_,i)=>'<path transform="rotate('+60*i+' 50 50)" d="M50 50Q20 32 50 2Q80 32 50 50Z"/>').join('');
   const art = {
@@ -41,7 +54,7 @@
 
   async function fire({hero,rank,origin,target,layer,win=false,motion=true}={}) {
     const type=Object.prototype.hasOwnProperty.call(flights,hero)?hero:'cuke';
-    const count=[1,2,3].includes(rank)?rank:1;
+    const count=Number.isInteger(rank)&&rank>=1&&rank<=5?rank:1;
     const {ms,size,sound}=flights[type];
     const animations=[], timers=[];
     let group;
@@ -56,6 +69,7 @@
       const x0=a.left-box.left+a.width/2+dir*arm*.27, y0=a.bottom-box.top-arm*.53;
       const x1=b.left-box.left+b.width/2, y1=b.bottom-box.top-body*.52;
       const power=1+(count-1)*.15;
+      const moving=motion&&!!layer.animate&&arm>0&&body>0;
       group=document.createElement('div');
       group.className='boss-fx fx-'+type+' tier-'+count;
       group.setAttribute('aria-hidden','true');
@@ -68,8 +82,9 @@
         return el;
       }
       const play=()=>window.GameFX?.play?.(sound);
-      if(!motion||!group.animate||!arm||!body){
+      if(!moving){
         play();
+        if(count>=4)evolution(0);
         for(let i=0;i<count;i++){
           const mark=spot('fx-bolt',x1+(i-(count-1)/2)*unit,y1,unit*.88);
           mark.innerHTML=art[type]||'';
@@ -79,6 +94,48 @@
       }
       function tween(el,frames,delay,duration,fill='both'){
         animations.push(el.animate(frames,{delay,duration,fill}));
+      }
+
+      function evolution(impact){
+        if(type==='cuke'&&count===5){
+          for(const side of [-1,1]){
+            const plate=document.createElement('span');
+            plate.className='fx-jaw '+(side===1?'fx-lower':'fx-upper');
+            plate.innerHTML=goldJaw;
+            group.append(plate);
+            if(moving){
+              const travel=n=>'translateY('+side*n+'%)';
+              tween(plate,[{transform:travel(106),opacity:0},
+                {transform:travel(58),opacity:1,offset:.23},
+                {transform:travel(66),opacity:1,offset:.50},
+                {transform:travel(0),opacity:1,offset:.66},
+                {transform:travel(7),opacity:.95,offset:.73},
+                {transform:travel(103),opacity:0}],impact-462,700);
+            }else plate.style.height='10%';
+          }
+          return;
+        }
+        // 以每株植物自己的攻击图案围住受击点。烈焰巨瓜的火球沿半圈向外飞溅。
+        const flame=type==='cuke';
+        const dots=flame?7:count===5?8:5;
+        const w=Math.min(unit*(flame?1.38:.84),body*.29);
+        for(let i=0;i<dots;i++){
+          const theta=flame?(-.86+i*1.72/(dots-1))*Math.PI:2*Math.PI*i/dots;
+          const icon=spot('fx-bolt fx-orbit',x1,y1,w);
+          icon.innerHTML=art[flame?'dragon':type]||'';
+          const rotate=flame||type==='dragon'||type==='cactus';
+          function around(radius,angle,size){
+            return pose(body*radius*Math.cos(angle),body*radius*Math.sin(angle)*.84,size,rotate?angle*180/Math.PI:0);
+          }
+          const ring=flame?1.05:.58;
+          if(moving)tween(icon,[
+            {opacity:0,transform:around(.08,theta,.25)},
+            {opacity:1,transform:around(ring*.76,theta,1),offset:.34},
+            {opacity:.96,transform:around(ring,theta+(flame?0:.47),1),offset:.64},
+            {opacity:0,transform:around(ring*1.4,theta+(flame?0:.97),.35)}
+          ],impact-108,426);
+          else icon.style.transform=around(.50,theta,.83);
+        }
       }
 
       // 沿着弹道延展的藤蔓，命中后收回。上下两片叶子在咬合时合拢。
@@ -155,9 +212,11 @@
           {transform:pose(-dir*kick*.3,0,1.02,-dir*3),offset:.73},{transform:'none'}],time,final?216:139,'none');
       }
 
-      const spacing=155, start=65;
+      // 五连击也要给孩子留出看题的时间，四、五级略微缩短弹丸间隔。
+      const spacing=count===5?104:count===4?124:155, start=65;
+      const lanes=[[],[0],[-1,1],[-1,1,0],[-1.2,1.2,-.5,0],[-1.4,1.4,-.7,.7,0]];
       for(let i=0;i<count;i++){
-        const final=i===count-1, lane=count===1?0:[-1,1,0][i];
+        const final=i===count-1, lane=lanes[count][i];
         const launch=start+i*spacing, impact=launch+ms;
         const endX=x1+dir*body*(final?.01:-.10), endY=y1+lane*body*.123;
         const arc=Math.min(Math.abs(x1-x0)*.18,body*.25);
@@ -184,7 +243,7 @@
             fly(dart,points.map(([x,y],k)=>[x,y+side*(arc*1.4*Math.sin(k*Math.PI/20)+body*.12*k/20)]),launch,.76);
           }
         }
-        else for(let j=2;j<20;j+=2){
+        else for(let j=2;j<20;j+=count>=4?4:2){
           const [px,py]=points[j], w=radius*(j%4?.23:.35);
           const tail=spot(j%4?'fx-glint':'fx-splinter',px,py,w);
           tween(tail,[{opacity:0,transform:'scale(.5)'},{opacity:.94,offset:.20},
@@ -192,10 +251,11 @@
         }
         fly(bolt,points,launch);
         tween(origin,[{transform:'none'},{transform:pose(-dir*unit*.18,0,.97,-dir*3)},{transform:'none'}],launch-50,144,'none');
-        timers.push(setTimeout(play,type==='cuke'||type==='berry'?impact:launch));
+        if(count<=3 || i%2===0 || final)timers.push(setTimeout(play,type==='cuke'||type==='berry'?impact:launch));
         burst(endX,endY,impact,final);
       }
       const last=start+(count-1)*spacing+ms;
+      if(count>=4)evolution(last);
       if(win){
         // 座驾向右弹跳着离场，扬起一串小烟团。
         const distance=box.width-b.left+box.left+unit;
